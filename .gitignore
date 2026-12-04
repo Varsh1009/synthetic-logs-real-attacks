@@ -1,0 +1,30 @@
+# secrets
+.env
+*.env
+.env.*
+
+# OS / Python clutter
+.DS_Store
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# large or derived files kept out of git
+explorer_eval.zip
+presentation/
+*.parquet
+*.jsonl
+data/
+logs/
+
+# LaTeX build files
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/*.out
+paper/comment.cut
+
+# duplicates of final_results/
+/finalT_fold_tests.csv
+/fold_level_tests.csv

@@ -1,0 +1,15 @@
+train_on,comparison,mean_AUPRC_diff,p_wilcoxon,n_pairs
+real,GNN - TF-IDF logreg,0.12812165838434142,3.814697265625e-05,18
+real,GNN with timing - without timing,2.9586253728508538e-05,0.836138661741041,18
+llm_mistral:7b,GNN - TF-IDF logreg,-0.05092726577208865,0.010406494140625,18
+llm_mistral:7b,GNN with timing - without timing,-0.028001367966539688,0.0431671142578125,18
+real + llm_mistral:7b,GNN - TF-IDF logreg,0.13792243987308647,2.288818359375e-05,18
+real + llm_mistral:7b,GNN with timing - without timing,-0.028811374831782,0.014772349168537114,18
+llm_qwen2.5:7b,GNN - TF-IDF logreg,-0.07443759739548855,0.00104522705078125,18
+llm_qwen2.5:7b,GNN with timing - without timing,-0.01424684197872632,0.0076904296875,18
+real + llm_qwen2.5:7b,GNN - TF-IDF logreg,0.1400058084842667,1.52587890625e-05,18
+real + llm_qwen2.5:7b,GNN with timing - without timing,0.003926291428152922,0.32587002429697964,18
+llm_gpt-4.1-mini,GNN - TF-IDF logreg,-0.027489305143806594,0.18146514892578125,18
+llm_gpt-4.1-mini,GNN with timing - without timing,-0.006762310895409419,0.34654998779296875,18
+real + llm_gpt-4.1-mini,GNN - TF-IDF logreg,0.15690976244098204,7.62939453125e-06,18
+real + llm_gpt-4.1-mini,GNN with timing - without timing,-0.01569339788293661,0.08535194637057854,18
