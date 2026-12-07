@@ -1,0 +1,85 @@
+#!/usr/bin/env python3
+"""Turn the raw full-metrics runs into the tables used in the paper.
+
+Averaging: runs are averaged inside each round first, then the six rounds are averaged, so every round
+counts equally. "LR/RF/XGB" pools the word-based runs of a round (LR once, RF and XGBoost with five seeds
+each, so 11 runs), which is how the paper has always reported them.
+
+Paired tests: for each metric we compare two training sets round by round (six pairs) and report how many
+rounds A beats B and the two-sided Wilcoxon signed-rank p. With six rounds the smallest possible p is 0.031.
+"Beats" respects the metric's direction (lower is better for FPR, FNR, Brier, log loss, FPR at 90% recall).
+
+    python evaluation/summarize.py
+"""
+import os, sys
+import numpy as np, pandas as pd
+from scipy.stats import wilcoxon
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from metrics import ALL
+
+R = os.path.join(HERE, '..', 'final_results', 'full_metrics')
+LOWER_BETTER = {'FPR', 'FNR', 'brier', 'log_loss', 'FPR_at_90pct_recall'}
+METRICS = ALL + ['ad_' + m for m in ALL]
+
+
+def per_round(df):
+    """(detector, train_on, fold) -> metric, seeds averaged."""
+    cols = [c for c in df.columns if c in METRICS or c.startswith('FAR_own_twins_')]
+    out = df.groupby(['detector', 'train_on', 'fold'])[cols].mean()
+    if df.detector.isin(['logreg', 'random_forest', 'xgboost']).any():
+        words = df[df.detector.isin(['logreg', 'random_forest', 'xgboost'])].groupby(['train_on', 'fold'])[cols].mean()
+        words['detector'] = 'LR/RF/XGB'
+        out = pd.concat([out, words.reset_index().set_index(['detector', 'train_on', 'fold'])])
+    return out
+
+
+def paired(rounds, det, a, b):
+    rows = []
+    A, B = rounds.loc[(det, a)], rounds.loc[(det, b)]
+    for m in METRICS:
+        if m not in A: continue
+        d = (A[m] - B[m]).dropna()
+        sign = -1 if m.removeprefix('ad_') in LOWER_BETTER else 1
+        better = int((sign * d > 0).sum())
+        p = wilcoxon(d).pvalue if len(d) > 1 and (d != 0).any() else 1.0
+        rows.append(dict(detector=det, a=a, b=b, metric=m, mean_a=A[m].mean(), mean_b=B[m].mean(), diff=d.mean(),
+                         rounds_a_better=better, n_rounds=len(d), p_wilcoxon=p))
+    return rows
+
+
+import glob
+# fresh runs plus the saved graph-first runs (see import_graph_first.py)
+words = pd.concat([pd.read_csv(f) for f in sorted(glob.glob(os.path.join(R, 'words_*.csv')))], ignore_index=True)
+graph = pd.concat([pd.read_csv(f) for f in sorted(glob.glob(os.path.join(R, 'graph_*.csv')))], ignore_index=True)
+frames = [words, graph]
+rounds = pd.concat([per_round(f) for f in frames])
+rounds.reset_index().to_csv(os.path.join(R, 'per_round.csv'), index=False)
+
+summary = rounds.groupby(['detector', 'train_on']).mean()
+summary.reset_index().to_csv(os.path.join(R, 'summary.csv'), index=False)
+
+gens = sorted({t for t in summary.index.get_level_values(1) if t != 'real' and not t.startswith('real +')})
+tests = []
+for det in summary.index.get_level_values(0).unique():
+    have = set(summary.loc[det].index)
+    for g in gens:
+        if g in have: tests += paired(rounds, det, g, 'real')
+        if f'real + {g}' in have: tests += paired(rounds, det, f'real + {g}', 'real')
+    if {'GPT-4.1-mini graph-first', 'GPT-4.1-mini'} <= have:
+        tests += paired(rounds, det, 'GPT-4.1-mini graph-first', 'GPT-4.1-mini')
+        tests += paired(rounds, det, 'real + GPT-4.1-mini graph-first', 'real + GPT-4.1-mini')
+tests = pd.DataFrame(tests)
+tests.to_csv(os.path.join(R, 'paired_tests.csv'), index=False)
+
+# short readable view
+show = ['AUROC', 'AUPRC', 'F1', 'precision', 'recall', 'MCC', 'balanced_accuracy', 'accuracy', 'recall_at_1pct_FPR', 'FPR', 'ad_AUPRC']
+pd.set_option('display.width', 250)
+for det in ['LR/RF/XGB', 'logreg', 'random_forest', 'xgboost', 'graph']:
+    if det in summary.index.get_level_values(0):
+        print(f'\n== {det} (mean of six rounds) ==')
+        print(summary.loc[det][[c for c in show if c in summary]].round(3).to_string())
+key = tests[tests.metric.isin(['AUPRC', 'F1', 'MCC', 'recall', 'precision', 'FPR', 'AUROC']) & tests.a.str.startswith('real +')]
+print('\n== real + twins vs real ==')
+print(key.round(4).to_string(index=False))
