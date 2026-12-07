@@ -15,11 +15,20 @@ import matplotlib.pyplot as plt
 ap = argparse.ArgumentParser()
 ap.add_argument('--results', required=True); ap.add_argument('--twins', required=True)
 ap.add_argument('--windows', required=True); ap.add_argument('--out', required=True)
+ap.add_argument('--font-dir', default=None, help='folder with the .otf files of the sans font used in the paper')
+ap.add_argument('--font-family', default='TeX Gyre Heros', help='font family name inside those files')
 a = ap.parse_args(); OUT = Path(a.out); OUT.mkdir(parents=True, exist_ok=True)
+RES = Path(a.results)
 
-plt.rcParams.update({'font.family': 'serif', 'font.size': 7.5, 'axes.titlesize': 8, 'axes.labelsize': 7.5,
+from matplotlib import font_manager
+FAMILY = 'sans-serif'
+if a.font_dir:
+    for fp in Path(a.font_dir).glob('texgyreheros-*.otf'):
+        font_manager.fontManager.addfont(str(fp))
+    FAMILY = a.font_family
+plt.rcParams.update({'font.family': FAMILY, 'font.size': 7.5, 'axes.titlesize': 8, 'axes.labelsize': 7.5,
                      'xtick.labelsize': 7, 'ytick.labelsize': 7, 'legend.fontsize': 6.8, 'axes.spines.top': False,
-                     'axes.spines.right': False, 'axes.linewidth': 0.6, 'pdf.fonttype': 42, 'savefig.bbox': 'tight',
+                     'axes.spines.right': False, 'axes.linewidth': 0.6, 'axes.grid': True, 'grid.color': '#e6e6e6', 'grid.linewidth': 0.5, 'axes.axisbelow': True, 'axes.grid.axis': 'y', 'axes.titleweight': 'bold', 'pdf.fonttype': 42, 'savefig.bbox': 'tight',
                      'savefig.pad_inches': 0.02})
 C = {'real': '#1f5fbf', 'mistral': '#e07b28', 'qwen': '#2a9d6a', 'gpt': '#8a4fbf', 'old': '#9a9a9a', 'copy': '#56b4e9'}
 W1 = 3.33  # one ACM column, inches
@@ -48,13 +57,13 @@ def barlabels(ax, bars, fmt='{:.2f}', dy=0.01):
 fig, (l, r) = plt.subplots(1, 2, figsize=(7.0, 1.7), gridspec_kw={'width_ratios': [1, 2.2]})
 k = list(NOTEBOOK['auc_attack']); v = [NOTEBOOK['auc_attack'][x] for x in k]
 bs = l.bar(range(3), v, color=[C['gpt'], C['mistral'], C['qwen']], width=.62)
-l.axhline(.5, ls='--', lw=.7, color='k'); l.text(-0.45, .53, "can't tell (0.5)", fontsize=6, ha='left')
+l.axhline(.5, ls='--', lw=.7, color='k'); l.text(2.42, .5, "coin flip\n(0.5)", fontsize=6, ha='left', va='center', clip_on=False)
 barlabels(l, bs, '{:.3f}'); l.set_ylim(0, 1.12); l.set_xticks(range(3), ['GPT', 'Mistral', 'Qwen'])
 l.set_ylabel('ROC-AUC, real vs. twin'); l.set_title('(a) Can a classifier tell?', loc='left')
 k = list(NOTEBOOK['jaccard']); v = [NOTEBOOK['jaccard'][x] for x in k]
 col = [C['real'], C['gpt'], C['qwen'], C['mistral'], C['old'], C['old'], C['old']]
 bs = r.bar(range(len(k)), v, color=col, width=.65); barlabels(r, bs, dy=.005)
-r.set_xticks(range(len(k)), ['Real vs real\n(ceiling)', 'GPT-4.1-mini', 'Qwen 2.5 7B', 'Mistral 7B', 'EvidenceForge', 'Mordor', 'AIT-LDS'], rotation=18, ha='right')
+r.set_xticks(range(len(k)), ['Real vs real', 'GPT-4.1-mini', 'Qwen 2.5 7B', 'Mistral 7B', 'EvidenceForge', 'Mordor', 'AIT-LDS'], rotation=25, ha='right')
 r.set_ylabel('Mean Jaccard overlap'); r.set_ylim(0, .42); r.set_title('(b) Overlap with real benign windows', loc='left')
 fig.tight_layout(w_pad=1.0); save(fig, 'rq1_fidelity')
 
@@ -98,8 +107,8 @@ R = NOTEBOOK['rounds']; w = .2
 for i, (name, cc) in enumerate(zip(R, [C['real'], C['mistral'], C['qwen'], C['gpt']])):
     l.bar([x + (i - 1.5) * w for x in range(6)], R[name], width=w, color=cc, label=name + (' logs' if name == 'Real' else ' twins'))
 l.set_xticks(range(6), [f'Round {i}\n(G{i} hidden)' for i in range(1, 7)]); l.set_ylim(0, 1)
-l.set_ylabel('AUPRC on held-out real attacks'); l.legend(ncol=4, frameon=False, loc='upper left', fontsize=6.5)
-l.set_title('(a) Mean of LR, RF and XGBoost, one bar per held-out CVE group', loc='left')
+l.set_ylabel('AUPRC on held-out real attacks'); l.legend(ncol=4, frameon=False, loc='lower left', bbox_to_anchor=(0, 1.0), fontsize=6.5)
+l.set_title('(a) Mean of LR, RF and XGBoost, one bar per held-out CVE group', loc='left', pad=14)
 k = list(NOTEBOOK['existing']); v = [NOTEBOOK['existing'][x] for x in k]
 bs = r.bar(range(4), v, color=C['old'], width=.6); barlabels(r, bs, '{:.2f}', .005)
 r.axhline(.813, color=C['real'], lw=.8, ls='--'); r.text(3.4, .83, 'real logs 0.81', ha='right', fontsize=6, color=C['real'])
@@ -107,11 +116,12 @@ r.set_xticks(range(4), k, fontsize=6); r.set_ylim(0, 1); r.set_title('(b) Older 
 fig.tight_layout(w_pad=1.2); save(fig, 'rq3_rounds')
 
 # ---------- Fig: attack-day GNN per round ----------
-t = pd.read_csv(Path(a.results) / 'gnn_transfer_final.csv')
-g = t[t.detector == 'gnn'].groupby(['train_on', 'fold']).AUPRC_attackday.mean().unstack()
+# graph-detector numbers come from the 10-seed full-metrics rerun (evaluation/run_full_metrics.py)
+PR = pd.read_csv(RES / 'full_metrics' / 'per_round.csv')
+g = PR[PR.detector == 'graph'].set_index(['train_on', 'fold']).ad_AUPRC.unstack()
 fig, ax = plt.subplots(figsize=(W1, 1.55))
-for key, lab, cc, mk in [('real', 'Real', C['real'], 'o'), ('llm_qwen2.5:7b', 'Qwen twins', C['qwen'], 's'),
-                         ('llm_gpt-4.1-mini', 'GPT twins', C['gpt'], '^'), ('llm_mistral:7b', 'Mistral twins', C['mistral'], 'D')]:
+for key, lab, cc, mk in [('real', 'Real', C['real'], 'o'), ('Qwen 2.5 7B', 'Qwen twins', C['qwen'], 's'),
+                         ('GPT-4.1-mini', 'GPT twins', C['gpt'], '^'), ('Mistral 7B', 'Mistral twins', C['mistral'], 'D')]:
     ax.plot(range(6), g.loc[key].values, marker=mk, ms=3.2, lw=1, color=cc, label=lab)
 ax.set_xticks(range(6), list(g.columns)); ax.set_ylim(.5, 1.02); ax.set_xlabel('Held-out CVE group')
 ax.set_ylabel('AUPRC, attack days only'); ax.legend(ncol=2, frameon=False, fontsize=6.2, loc='lower right')
@@ -142,7 +152,7 @@ r.set_title('(b) GPT-trained detector', loc='left')
 fig.tight_layout(w_pad=.8); save(fig, 'rq4_bias')
 
 # ---------- Fig: GNN vs TF-IDF ----------
-p = t[t.train_on == 'real'].groupby(['detector', 'fold']).AUPRC.mean().unstack()
+p = PR[PR.train_on == 'real'].set_index(['detector', 'fold']).AUPRC.unstack().rename(index={'logreg': 'tfidf_logreg', 'graph': 'gnn'})
 fig, ax = plt.subplots(figsize=(W1, 1.45))
 for i, f in enumerate(p.columns):
     ax.plot([i, i], [p.loc['tfidf_logreg', f], p.loc['gnn', f]], color='#bbbbbb', lw=1.2, zorder=1)
@@ -170,4 +180,70 @@ ax.set_yticks(range(4), list(share)); ax.invert_yaxis(); ax.set_xlim(0, 60)
 ax.set_xlabel('Benign windows with a placeholder domain, IP or GUID (%)')
 save(fig, 'fingerprints')
 json.dump({k: round(v, 1) for k, v in share.items()}, open(OUT / 'fingerprints.json', 'w'))
+# ---------- Fig: structure-aware generation (GPT-4.1-mini, free text vs graph-first) ----------
+sa = json.load(open(Path(a.results) / 'structure_aware' / 'summary.json'))
+tx, gr, rl = sa['text'], sa['graph'], sa['real']
+rows = [('Chain overlap with seed', tx['chain'], gr['chain'], None, True),
+        ('Attack twins with exact chain', tx['exact'], gr['exact'], None, True),
+        ('Twins passing original checker', tx['clean'], gr['clean'], None, True),
+        ('Normal twins with placeholders', tx['placeholder'], gr['placeholder'], None, False),
+        ('Twins with self-describing names', tx['selflabel'], gr['selflabel'], None, False),
+        ('AUPRC, LR/RF/XGB', tx['auprc3'], gr['auprc3'], rl['auprc3'], True),
+        ('AUPRC, graph detector', tx['gnn'], gr['gnn'], rl['gnn'], True),
+        ('False alarms on real normal', tx['far3'], gr['far3'], rl['far3'], False)]
+fig, ax = plt.subplots(figsize=(W1, 2.45))
+for i, (lab, a, b, r, up) in enumerate(rows):
+    good = (b > a) == up and abs(b - a) > 0.01
+    col = '#2a9d6a' if good else ('#9a9a9a' if abs(b - a) <= 0.01 else '#c0392b')
+    ax.plot([a, b], [i, i], color=col, lw=2, zorder=1)
+    ax.scatter([a], [i], s=22, color='white', edgecolor=C['gpt'], lw=1.2, zorder=2)
+    ax.scatter([b], [i], s=22, color=C['gpt'], zorder=3)
+    if r is not None: ax.scatter([r], [i], marker='|', s=90, color=C['real'], lw=1.6, zorder=3)
+ax.axhline(4.5, color='#bbbbbb', lw=0.6, ls='--')
+ax.text(1.0, 2, 'the logs\n(fixed)', ha='right', va='center', fontsize=6.3, color='#2a9d6a')
+ax.text(1.0, 7.0, 'the detectors\n(not fixed)', ha='right', va='center', fontsize=6.3, color='#c0392b')
+ax.set_yticks(range(len(rows)), [r_[0] for r_ in rows]); ax.invert_yaxis(); ax.set_xlim(-0.02, 1.02)
+ax.set_xlabel('Share / score (0-1)'); ax.grid(axis='x', alpha=.3); ax.grid(axis='y', visible=False)
+from matplotlib.lines import Line2D
+ax.legend(handles=[Line2D([], [], marker='o', ls='', mfc='white', mec=C['gpt'], label='free-text twins'),
+                   Line2D([], [], marker='o', ls='', color=C['gpt'], label='graph-first twins'),
+                   Line2D([], [], marker='|', ls='', color=C['real'], ms=9, mew=1.6, label='real logs')],
+          frameon=False, fontsize=6.2, ncol=3, loc='lower center', bbox_to_anchor=(0.35, 1.0))
+save(fig, 'structure_aware')
+
+# ---------- Fig: every metric, relative to the real-only detector (full-metrics rerun) ----------
+FM = RES / 'full_metrics' / 'summary.csv'
+if FM.exists():
+    fm = pd.read_csv(FM).set_index(['detector', 'train_on'])
+    rows = [('AUROC', 'AUROC'), ('AUPRC', 'AUPRC'), ('recall_at_1pct_FPR', 'Recall @ 1% FPR'), ('F1', 'F1'),
+            ('precision', 'Precision'), ('recall', 'Recall'), ('MCC', 'MCC'), ('balanced_accuracy', 'Balanced acc.'),
+            ('specificity', 'Specificity'), ('accuracy', 'Accuracy')]
+    gens = [('Mistral 7B', 'Mistral', C['mistral'], 'o'), ('Qwen 2.5 7B', 'Qwen', C['qwen'], 's'),
+            ('GPT-4.1-mini', 'GPT', C['gpt'], '^'), ('GPT-4.1-mini graph-first', 'GPT graph-first', '#3d1f66', 'D')]
+    fig, axes = plt.subplots(1, 2, figsize=(7.0, 2.45), sharey=True)
+    for ax, (det, title) in zip(axes, [('LR/RF/XGB', '(a) LR / RF / XGBoost (word-based)'), ('graph', '(b) Graph detector (GraphSAGE)')]):
+        real = fm.loc[(det, 'real')]
+        ax.axvspan(-.03, .03, color='#eef3fb', lw=0, zorder=0)
+        ax.axvline(0, color=C['real'], lw=1.1, zorder=1)
+        for k, (g, lab, cc, mk) in enumerate(gens):
+            dy = (k - 1.5) * .12
+            for src, filled in ((g, False), (f'real + {g}', True)):
+                if (det, src) not in fm.index: continue
+                v = [fm.loc[(det, src), m] - real[m] for m, _ in rows]
+                ax.scatter(v, [i + dy for i in range(len(rows))], s=13, marker=mk, zorder=3, linewidths=.8,
+                           facecolors=cc if filled else 'white', edgecolors=cc,
+                           label=(f'{lab}: real + twins' if filled else f'{lab}: twins only'))
+        ax.set_yticks(range(len(rows)), [r[1] for r in rows])
+        ax.set_xlim(-1.0, .2); ax.grid(axis='x', color='#e6e6e6', lw=.5); ax.grid(axis='y', visible=False)
+        ax.set_xlabel('Difference from the detector trained on real logs only')
+        ax.set_title(title, loc='left')
+        ax.text(0.035, len(rows) - .45, 'real only', color=C['real'], fontsize=6, ha='left')
+        ax.text(-.035, len(rows) - .45, '$\\pm$0.03 band', color='#7a93bd', fontsize=5.8, ha='right')
+    axes[0].invert_yaxis()   # shared y: invert once, first metric on top
+    h, l = axes[0].get_legend_handles_labels()
+    order = [l.index(x) for x in [f'{g[1]}: twins only' for g in gens] + [f'{g[1]}: real + twins' for g in gens] if x in l]
+    fig.legend([h[i] for i in order], [l[i] for i in order], ncol=4, frameon=False, fontsize=6.2,
+               loc='upper center', bbox_to_anchor=(.53, 1.1), columnspacing=1.0, handletextpad=.3)
+    fig.tight_layout(w_pad=1.2); save(fig, 'all_metrics')
+
 print('done', sorted(x.name for x in OUT.iterdir()))
