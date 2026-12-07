@@ -1,0 +1,470 @@
+{
+ "generation": {
+  "generated": 582,
+  "accepted": 537,
+  "accept_rate": 0.9226804123711341,
+  "accept_by_condition": {
+   "B": 0.964,
+   "BM": 0.8909774436090225,
+   "M": 0.8939393939393939
+  },
+  "rounds_accepted": {
+   "1": 8,
+   "2": 284,
+   "3": 202,
+   "4": 43
+  },
+  "first_try_clean": 8,
+  "tokens_in": 7702564,
+  "tokens_out": 3161785,
+  "cost_usd": 8.1398816,
+  "wall_seconds_sum": 36248.7
+ },
+ "fingerprints": {
+  "Mistral 7B": 0.042222222222222223,
+  "Qwen 2.5 7B": 0.08,
+  "GPT-4.1-mini": 0.52,
+  "GPT-4.1-mini + graph": 0.0
+ },
+ "self_label": {
+  "Mistral 7B": 0.17869415807560138,
+  "Qwen 2.5 7B": 0.058419243986254296,
+  "GPT-4.1-mini": 0.17353951890034364,
+  "GPT-4.1-mini + graph": 0.0
+ },
+ "chain": [
+  {
+   "model": "GPT-4.1-mini",
+   "chain_jaccard": 0.053939738930188844,
+   "chain_exact": 0.0,
+   "invented_links": 3.1742424242424243,
+   "missing_links": 1.3484848484848484
+  },
+  {
+   "model": "GPT-4.1-mini + graph",
+   "chain_jaccard": 0.19567836453975068,
+   "chain_exact": 0.08333333333333333,
+   "invented_links": 2.2429906542056073,
+   "missing_links": 0.6261682242990654
+  },
+  {
+   "model": "Mistral 7B",
+   "chain_jaccard": 0.09468199631871005,
+   "chain_exact": 0.06451612903225806,
+   "invented_links": 2.7196969696969697,
+   "missing_links": 1.4015151515151516
+  },
+  {
+   "model": "Qwen 2.5 7B",
+   "chain_jaccard": 0.08039418900585402,
+   "chain_exact": 0.03225806451612903,
+   "invented_links": 1.6136363636363635,
+   "missing_links": 1.4621212121212122
+  }
+ ],
+ "checker": [
+  {
+   "model": "GPT-4.1-mini",
+   "n": 582,
+   "clean": 267,
+   "child starts before its parent": 282,
+   "process stops before it starts": 8,
+   "unmasked or odd user": 2,
+   "bad network destination": 13,
+   "time outside 0-120": 0,
+   "times out of order": 3,
+   "odd process paths": 1,
+   "process row count off": 15
+  },
+  {
+   "model": "GPT-4.1-mini + graph",
+   "n": 537,
+   "clean": 397,
+   "child starts before its parent": 10,
+   "process stops before it starts": 2,
+   "unmasked or odd user": 0,
+   "bad network destination": 0,
+   "time outside 0-120": 0,
+   "times out of order": 0,
+   "odd process paths": 32,
+   "process row count off": 108
+  },
+  {
+   "model": "Mistral 7B",
+   "n": 582,
+   "clean": 391,
+   "child starts before its parent": 31,
+   "process stops before it starts": 2,
+   "unmasked or odd user": 12,
+   "bad network destination": 92,
+   "time outside 0-120": 3,
+   "times out of order": 19,
+   "odd process paths": 31,
+   "process row count off": 0
+  },
+  {
+   "model": "Qwen 2.5 7B",
+   "n": 582,
+   "clean": 419,
+   "child starts before its parent": 40,
+   "process stops before it starts": 6,
+   "unmasked or odd user": 20,
+   "bad network destination": 7,
+   "time outside 0-120": 42,
+   "times out of order": 28,
+   "odd process paths": 32,
+   "process row count off": 0
+  }
+ ],
+ "c2st": {
+  "Mistral 7B": {
+   "attack": 0.9989010989010989,
+   "attack_only": 0.9803888419273037,
+   "benign": 1.0
+  },
+  "Qwen 2.5 7B": {
+   "attack": 0.9989010989010989,
+   "attack_only": 0.9300084530853763,
+   "benign": 1.0
+  },
+  "GPT-4.1-mini": {
+   "attack": 1.0,
+   "attack_only": 0.9900253592561284,
+   "benign": 1.0
+  },
+  "GPT-4.1-mini + graph": {
+   "attack": 1.0,
+   "attack_only": 0.922159090909091,
+   "benign": 1.0
+  }
+ },
+ "rq3_per_round": [
+  {
+   "train_on": "GPT-4.1-mini",
+   "G1": 0.19373359625529873,
+   "G2": 0.20366856360410718,
+   "G3": 0.19959518384283373,
+   "G4": 0.31537704729456295,
+   "G5": 0.22440705516609583,
+   "G6": 0.16350159331320582
+  },
+  {
+   "train_on": "GPT-4.1-mini + graph",
+   "G1": 0.10964863622834406,
+   "G2": 0.140976517644768,
+   "G3": 0.2039553683126263,
+   "G4": 0.2634519694830266,
+   "G5": 0.1276705196236726,
+   "G6": 0.13383864745379637
+  },
+  {
+   "train_on": "Mistral 7B",
+   "G1": 0.2265006933152928,
+   "G2": 0.2794163512728103,
+   "G3": 0.3481180854244297,
+   "G4": 0.4745091782442717,
+   "G5": 0.2940325921175181,
+   "G6": 0.2550083423701961
+  },
+  {
+   "train_on": "Qwen 2.5 7B",
+   "G1": 0.1878225014090739,
+   "G2": 0.39725411094235064,
+   "G3": 0.29105452979951996,
+   "G4": 0.4297207739026821,
+   "G5": 0.31340874486248366,
+   "G6": 0.27316783789374177
+  },
+  {
+   "train_on": "real",
+   "G1": 0.6871958524946452,
+   "G2": 0.7925697373987098,
+   "G3": 0.7117913640627301,
+   "G4": 0.8930940627058874,
+   "G5": 0.9226383836009504,
+   "G6": 0.8509296835817879
+  },
+  {
+   "train_on": "real + GPT-4.1-mini",
+   "G1": 0.6823551097583196,
+   "G2": 0.7285233009660675,
+   "G3": 0.6893545948662306,
+   "G4": 0.8926524245785378,
+   "G5": 0.8761132554314373,
+   "G6": 0.8208679435882257
+  },
+  {
+   "train_on": "real + GPT-4.1-mini + graph",
+   "G1": 0.6899741150613627,
+   "G2": 0.7416578648402027,
+   "G3": 0.6703813682961541,
+   "G4": 0.8930142545632851,
+   "G5": 0.8746191921093107,
+   "G6": 0.821684490047862
+  },
+  {
+   "train_on": "real + Mistral 7B",
+   "G1": 0.688532166202599,
+   "G2": 0.7352792581388133,
+   "G3": 0.6840819947436995,
+   "G4": 0.8850642900423407,
+   "G5": 0.8597175558173,
+   "G6": 0.7895713556308096
+  },
+  {
+   "train_on": "real + Qwen 2.5 7B",
+   "G1": 0.6791020376737062,
+   "G2": 0.7463830757908315,
+   "G3": 0.6760866185789282,
+   "G4": 0.8785726739405917,
+   "G5": 0.8384129749951126,
+   "G6": 0.8272959682854085
+  }
+ ],
+ "rq3_summary": [
+  {
+   "train_on": "GPT-4.1-mini",
+   "AUPRC": 0.21671383991268406,
+   "F1": 0.09396441153949302,
+   "precision": 0.05449432796586661,
+   "recall": 0.8543401043401043,
+   "recall_at_1pct_FPR": 0.45792633292633295,
+   "FAR_real_benign": 0.3607394858655705,
+   "FAR_heldout_Mistral 7B": 0.1584848484848485,
+   "FAR_heldout_Qwen 2.5 7B": 0.27848484848484845,
+   "FAR_heldout_GPT-4.1-mini": 0.00030303030303030303,
+   "FAR_heldout_GPT-4.1-mini + graph": 0.0
+  },
+  {
+   "train_on": "GPT-4.1-mini + graph",
+   "AUPRC": 0.16325694312437233,
+   "F1": 0.11516745599230654,
+   "precision": 0.07817334973879053,
+   "recall": 0.790940540940541,
+   "recall_at_1pct_FPR": 0.3646677396677397,
+   "FAR_real_benign": 0.3578338575538974,
+   "FAR_heldout_Mistral 7B": 0.2875757575757576,
+   "FAR_heldout_Qwen 2.5 7B": 0.34909090909090906,
+   "FAR_heldout_GPT-4.1-mini": 0.02090909090909091,
+   "FAR_heldout_GPT-4.1-mini + graph": 0.00030303030303030303
+  },
+  {
+   "train_on": "Mistral 7B",
+   "AUPRC": 0.3129308737907531,
+   "F1": 0.26442895185586307,
+   "precision": 0.19078286006052977,
+   "recall": 0.6708060458060459,
+   "recall_at_1pct_FPR": 0.6466542716542717,
+   "FAR_real_benign": 0.02446572643441408,
+   "FAR_heldout_Mistral 7B": 0.0018181818181818182,
+   "FAR_heldout_Qwen 2.5 7B": 0.006060606060606061,
+   "FAR_heldout_GPT-4.1-mini": 0.0,
+   "FAR_heldout_GPT-4.1-mini + graph": 0.0
+  },
+  {
+   "train_on": "Qwen 2.5 7B",
+   "AUPRC": 0.315404749801642,
+   "F1": 0.10434688265540983,
+   "precision": 0.06084112622429997,
+   "recall": 0.7982110482110483,
+   "recall_at_1pct_FPR": 0.5823805823805823,
+   "FAR_real_benign": 0.08858785209460257,
+   "FAR_heldout_Mistral 7B": 0.0009090909090909091,
+   "FAR_heldout_Qwen 2.5 7B": 0.0006060606060606061,
+   "FAR_heldout_GPT-4.1-mini": 0.006666666666666667,
+   "FAR_heldout_GPT-4.1-mini + graph": 0.014545454545454545
+  },
+  {
+   "train_on": "real",
+   "AUPRC": 0.8097031806407852,
+   "F1": 0.7015361231140841,
+   "precision": 0.898014737787465,
+   "recall": 0.6080817330817331,
+   "recall_at_1pct_FPR": 0.9017695267695267,
+   "FAR_real_benign": 0.0004355579192459121,
+   "FAR_heldout_Mistral 7B": 0.0009090909090909092,
+   "FAR_heldout_Qwen 2.5 7B": 0.0,
+   "FAR_heldout_GPT-4.1-mini": 0.00030303030303030303,
+   "FAR_heldout_GPT-4.1-mini + graph": 0.0
+  },
+  {
+   "train_on": "real + GPT-4.1-mini",
+   "AUPRC": 0.7816444381981364,
+   "F1": 0.6887663221838091,
+   "precision": 0.8695602642971064,
+   "recall": 0.606046731046731,
+   "recall_at_1pct_FPR": 0.8837366337366337,
+   "FAR_real_benign": 0.0005519665224953135,
+   "FAR_heldout_Mistral 7B": 0.005757575757575757,
+   "FAR_heldout_Qwen 2.5 7B": 0.018181818181818184,
+   "FAR_heldout_GPT-4.1-mini": 0.0,
+   "FAR_heldout_GPT-4.1-mini + graph": 0.0
+  },
+  {
+   "train_on": "real + GPT-4.1-mini + graph",
+   "AUPRC": 0.7818885474863628,
+   "F1": 0.6675931371025285,
+   "precision": 0.8490608717881446,
+   "recall": 0.580928330928331,
+   "recall_at_1pct_FPR": 0.8976255226255226,
+   "FAR_real_benign": 0.0006622574520590671,
+   "FAR_heldout_Mistral 7B": 0.0006060606060606061,
+   "FAR_heldout_Qwen 2.5 7B": 0.008484848484848486,
+   "FAR_heldout_GPT-4.1-mini": 0.00030303030303030303,
+   "FAR_heldout_GPT-4.1-mini + graph": 0.0
+  },
+  {
+   "train_on": "real + Mistral 7B",
+   "AUPRC": 0.773707770095927,
+   "F1": 0.6800355565180509,
+   "precision": 0.8029403666066346,
+   "recall": 0.6273541273541273,
+   "recall_at_1pct_FPR": 0.8774975024975026,
+   "FAR_real_benign": 0.0008317574903718759,
+   "FAR_heldout_Mistral 7B": 0.0,
+   "FAR_heldout_Qwen 2.5 7B": 0.0,
+   "FAR_heldout_GPT-4.1-mini": 0.002727272727272727,
+   "FAR_heldout_GPT-4.1-mini + graph": 0.0
+  },
+  {
+   "train_on": "real + Qwen 2.5 7B",
+   "AUPRC": 0.7743088915440965,
+   "F1": 0.6812696577674842,
+   "precision": 0.7837563110290383,
+   "recall": 0.6402810152810153,
+   "recall_at_1pct_FPR": 0.8804158804158804,
+   "FAR_real_benign": 0.0009488239141221533,
+   "FAR_heldout_Mistral 7B": 0.0,
+   "FAR_heldout_Qwen 2.5 7B": 0.0,
+   "FAR_heldout_GPT-4.1-mini": 0.005151515151515151,
+   "FAR_heldout_GPT-4.1-mini + graph": 0.0015151515151515152
+  }
+ ],
+ "tests": [
+  {
+   "a": "GPT-4.1-mini + graph",
+   "b": "GPT-4.1-mini",
+   "mean_a": 0.16325694312437233,
+   "mean_b": 0.21671383991268403,
+   "diff": -0.053456896788311704,
+   "rounds_a_better": 1,
+   "p": 0.0625,
+   "per_round": "-0.084 -0.063 +0.004 -0.052 -0.097 -0.030"
+  },
+  {
+   "a": "GPT-4.1-mini + graph",
+   "b": "real",
+   "mean_a": 0.16325694312437233,
+   "mean_b": 0.8097031806407852,
+   "diff": -0.646446237516413,
+   "rounds_a_better": 0,
+   "p": 0.03125,
+   "per_round": "-0.578 -0.652 -0.508 -0.630 -0.795 -0.717"
+  },
+  {
+   "a": "GPT-4.1-mini + graph",
+   "b": "Qwen 2.5 7B",
+   "mean_a": 0.16325694312437233,
+   "mean_b": 0.31540474980164196,
+   "diff": -0.15214780667726968,
+   "rounds_a_better": 0,
+   "p": 0.03125,
+   "per_round": "-0.078 -0.256 -0.087 -0.166 -0.186 -0.139"
+  },
+  {
+   "a": "GPT-4.1-mini + graph",
+   "b": "Mistral 7B",
+   "mean_a": 0.16325694312437233,
+   "mean_b": 0.31293087379075313,
+   "diff": -0.14967393066638077,
+   "rounds_a_better": 0,
+   "p": 0.03125,
+   "per_round": "-0.117 -0.138 -0.144 -0.211 -0.166 -0.121"
+  },
+  {
+   "a": "real + GPT-4.1-mini + graph",
+   "b": "real",
+   "mean_a": 0.7818885474863629,
+   "mean_b": 0.8097031806407852,
+   "diff": -0.027814633154422248,
+   "rounds_a_better": 1,
+   "p": 0.09375,
+   "per_round": "+0.003 -0.051 -0.041 -0.000 -0.048 -0.029"
+  },
+  {
+   "a": "real + GPT-4.1-mini + graph",
+   "b": "real + GPT-4.1-mini",
+   "mean_a": 0.7818885474863629,
+   "mean_b": 0.7816444381981364,
+   "diff": 0.00024410928822649058,
+   "rounds_a_better": 4,
+   "p": 0.84375,
+   "per_round": "+0.008 +0.013 -0.019 +0.000 -0.001 +0.001"
+  }
+ ],
+ "far_tests": [
+  {
+   "a": "GPT-4.1-mini + graph",
+   "b": "GPT-4.1-mini",
+   "far_a": 0.35783385755389746,
+   "far_b": 0.36073948586557053,
+   "rounds_lower": 2,
+   "p": 1.0
+  }
+ ],
+ "attackday": {
+  "GPT-4.1-mini": 0.590935620215908,
+  "GPT-4.1-mini + graph": 0.5393318866057418,
+  "Mistral 7B": 0.6384862158115593,
+  "Qwen 2.5 7B": 0.6745851718527577,
+  "real": 0.8874226338695334
+ },
+ "attackday_rounds": [
+  {
+   "train_on": "GPT-4.1-mini",
+   "G1": 0.5443275843824268,
+   "G2": 0.5489655577772347,
+   "G3": 0.4771508160827686,
+   "G4": 0.7047621128611431,
+   "G5": 0.6738008180567164,
+   "G6": 0.5966068321351583
+  },
+  {
+   "train_on": "GPT-4.1-mini + graph",
+   "G1": 0.46466739773145266,
+   "G2": 0.5121972865517399,
+   "G3": 0.5747990188861328,
+   "G4": 0.6743620960334384,
+   "G5": 0.580054725127964,
+   "G6": 0.42991079530372284
+  },
+  {
+   "train_on": "Mistral 7B",
+   "G1": 0.5920991592014824,
+   "G2": 0.6178744008832007,
+   "G3": 0.5775885985006142,
+   "G4": 0.7469199248823508,
+   "G5": 0.6816409285688462,
+   "G6": 0.6147942828328619
+  },
+  {
+   "train_on": "Qwen 2.5 7B",
+   "G1": 0.6230041839483363,
+   "G2": 0.6887633665251557,
+   "G3": 0.5905572831532838,
+   "G4": 0.7756300954090372,
+   "G5": 0.6981425949529397,
+   "G6": 0.6714135071277929
+  },
+  {
+   "train_on": "real",
+   "G1": 0.8075266805397046,
+   "G2": 0.8921425366608958,
+   "G3": 0.8057839214082357,
+   "G4": 0.9515405555842076,
+   "G5": 0.9596320346320346,
+   "G6": 0.9079100743921217
+  }
+ ],
+ "attackday_base": 0.2554383455509864
+}

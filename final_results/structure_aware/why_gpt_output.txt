@@ -1,0 +1,27 @@
+ source   part  round_seconds  mult5  cmd_len  empty_cmd   rows  in_real_vocab  placeholder
+   real benign          0.105  0.023     21.0      0.000 19.544          0.976        0.000
+   real attack          0.100  0.020     21.0      0.000 41.647          0.923        0.000
+Mistral benign          0.182  0.032      0.0      0.834 24.158          0.703        0.042
+Mistral attack          0.272  0.059      0.0      0.655 23.818          0.603        0.008
+   Qwen benign          0.197  0.045      0.0      0.812 24.173          0.736        0.080
+   Qwen attack          0.272  0.058      0.0      0.750 23.674          0.662        0.030
+    GPT benign          0.282  0.116     22.0      0.004 23.807          0.621        0.520
+    GPT attack          0.355  0.160     22.0      0.025 20.235          0.630        0.659
+Mistral token overlap with own seed 0.146
+Qwen token overlap with own seed 0.141
+GPT token overlap with own seed 0.117
+
+Mistral: top BENIGN features -> ['p:repwmiutils.exe', 'na:allowed', 'fd:c:\\windows\\system32', 'p:repmgr.exe', 'fd:c:\\program_files\\confer', 'n:svchost.exe:53', 'e:process_create:repwmiutils.exe', 'f:vmtoolsd.exe:-', 'p:sysmon.exe', 'fd:c:\\windows\\system32\\en-us', 'p:vmtoolsd.exe', 'e:process_create:repmgr.exe', 'n:firefox.exe:443', 'f:sysmon.exe:-', 'fd:c:\\programdata\\vmware']
+Mistral: top ATTACK features -> ['nd:10.193.66.115:8080', 'p:dllhost.exe', 'pc:firefox.exe>firefox.exe', 'e:process_create:dllhost.exe', 'c:users', 'c:user', 'p:winword.exe', 'c:temp', 'e:process_create:cmd.exe', 'p:payload.exe', 'p:plugin-container.exe', 'n:-:-', 'p:cmd.exe', 'c:http', 'e:process_create:plugin-container.exe']
+Mistral: share of top-30 benign features that exist in real benign logs: 0.90; top-30 attack features that exist in real benign logs: 0.63
+Mistral: mean attack score on real benign test windows 0.106; share > 0.5: 0.012
+
+Qwen: top BENIGN features -> ['p:repmgr.exe', 'fd:c:\\program_files\\confer', 'p:vmtoolsd.exe', 'p:svchost.exe', 'fd:c:\\windows\\system32', 'p:sysmon.exe', 'f:vmtoolsd.exe:-', 'fd:c:\\programdata\\vmware', 'e:process_create:repmgr.exe', 'f:sysmon.exe:-', 'n:svchost.exe:53', 'e:process_terminate:svchost.exe', 'e:process_terminate:repmgr.exe', 'na:allowed', 'nd:8.8.8.8:53']
+Qwen: top ATTACK features -> ['nd:10.193.66.115:8080', 'p:firefox.exe', 'f:payload.exe:-', 'p:dllhost.exe', 'p:winword.exe', 'p:plugin-container.exe', 'fd:-', 'p:payload.exe', 'f:python.exe:-', 'e:process_terminate:firefox.exe', 'e:process_create:dllhost.exe', 'e:process_create:plugin-container.exe', 'nd:10.193.66.115:9999', 'e:process_create:firefox.exe', 'pc:firefox.exe>plugin-container.exe']
+Qwen: share of top-30 benign features that exist in real benign logs: 0.87; top-30 attack features that exist in real benign logs: 0.50
+Qwen: mean attack score on real benign test windows 0.249; share > 0.5: 0.043
+
+GPT: top BENIGN features -> ['p:repwmiutils.exe', 'p:repmgr.exe', 'fd:c:\\program_files\\confer', 'p:discord.exe', 'p:sysmon.exe', 'c:status', 'pc:repmgr.exe>repwmiutils.exe', 'fd:c:\\windows\\system32\\drivers', 'p:vmtoolsd.exe', 'pc:svchost.exe>vmtoolsd.exe', 'na:allowed', 'n:discord.exe:443', 'c:repmgr.exe', 'c:vmtoolsd.exe', 'fd:c:\\windows\\system32\\wbem']
+GPT: top ATTACK features -> ['c:http', 'nd:10.193.66.115:8080', 'c:files', 'c:malicious.example.com', 'c:program', 'c:mozilla', 'c:firefox', 'p:winword.exe', 'c:muuid', 'pc:searchindexer.exe>searchprotocolhost.exe', 'pc:searchindexer.exe>searchfilterhost.exe', 'p:dllhost.exe', 'c:windows', 'fd:c:\\users\\<user>\\appdata\\local\\temp', 'pc:winword.exe>dllhost.exe']
+GPT: share of top-30 benign features that exist in real benign logs: 0.77; top-30 attack features that exist in real benign logs: 0.70
+GPT: mean attack score on real benign test windows 0.374; share > 0.5: 0.082
