@@ -52,7 +52,11 @@
 \renewcommand{\shortauthors}{Narayanan and Pattanaik}
 
 \begin{abstract}
-Real attacks are rare, so security teams have started asking large language models (LLMs) to write attack logs for them. We wanted to know whether a detector trained on those logs can catch a real attack. We took ATLASv2, a public set of real Windows logs with ten labeled attacks, cut it into 6,139 two-minute windows, and had GPT-4.1-mini, Mistral~7B and Qwen~2.5~7B each write a ``twin'' of 582 real windows: 1,746 synthetic windows in total. The twins look convincing. They are about five times closer to real logs than four published synthetic datasets, and every attack stage we asked for shows up. But a simple classifier can still tell them from real logs almost perfectly (AUC 0.98--1.00), and only 5--9\% of the real ``this program started that program'' links survive. When we train detectors on twins and test them on an exploit they have never seen, they score an AUPRC of 0.21--0.33, compared with 0.81 for detectors trained on real logs, and they lose in all six test rounds. The gap shows up on all 21 metrics we measure. Adding twins to real data barely changes anything: ROC-AUC, accuracy and specificity move by 0.002 or less, and for the graph detector the 95\% confidence intervals of the change in AUPRC, F1, MCC and ROC-AUC all include zero. When only a few real attacks are available, twins do no better than simply copying those attacks. The clearest problem is generator bias: a detector trained on GPT's twins flags 26.6\% of real normal activity as an attack but none of GPT's own normal twins, because it learned what GPT sounds like. GPT even named one attacker process \texttt{malicious\_doc.exe}. We traced this to how GPT writes ordinary background activity differently in attack and normal windows. We then built a structure-aware generator that has GPT write a process graph, checks it against real Windows behavior and turns it into log rows with code. It nearly quadruples chain overlap (0.05 to 0.20) and removes every placeholder, but detectors trained on it are no better and keep the same false-alarm bias. On the positive side, a graph neural network that reads the process tree beats a bag-of-words detector in five of six rounds. We release our code and a simple test that anyone can run before trusting synthetic logs.
+Real attacks are rare, and the logs that record them are rarely shared. So security teams have started asking large language models (LLMs) to write attack logs for them, and then training intrusion detectors on the result. But a detector trained on LLM-written logs can learn two very different things: what the attack looks like, or what the LLM sounds like. Only the first one helps against a real attacker.
+
+We test which one happens. We cut ATLASv2, a public set of real Windows logs with ten labeled attacks, into 6,139 two-minute windows, and had GPT-4.1-mini, Mistral~7B and Qwen~2.5~7B each write a ``twin'' of 582 of them: 1,746 synthetic windows in total. We train six detector families on real logs, on twins and on both, and always test on real attacks from an exploit the detector has never seen, scoring 21 metrics with 95\% confidence intervals. We also build a structure-aware generator that writes a process graph, checks it against real Windows behavior, and turns it into log rows with code.
+
+The twins look convincing, but they do not teach detectors to catch real attacks. A simple classifier separates them from real logs almost perfectly (AUC 0.98--1.00), and only 5--9\% of the real ``this program started that program'' links survive. Detectors trained on twins score an AUPRC of 0.21--0.33 against 0.81 for real logs, and lose in all six rounds and on all 21 metrics. Added to real data, twins change nothing beyond the confidence interval. Worse, a detector trained on GPT's twins learns GPT itself: it flags 26.6\% of real normal activity as an attack but none of GPT's own normal twins. GPT even named one attacker process \texttt{malicious\_doc.exe}. The structure-aware generator fixes the logs but not the detectors. What does work is a detector that reads the process tree, and we release a test anyone can run before trusting synthetic logs.
 \end{abstract}
 
 \keywords{synthetic logs, large language models, intrusion detection, generator bias, provenance graphs, security datasets}
@@ -64,49 +68,38 @@ Real attacks are rare, so security teams have started asking large language mode
 
 A detector can only learn what an attack looks like if it sees attacks, and real attacks are rare. In the dataset we use, just 68 of 6,139 two-minute log windows contain any attacker activity, about 1\%. Companies are also reluctant to share their logs, which are full of user names, machine names and internal addresses. So it is no surprise that people have started asking LLMs to write more attack logs. Microsoft's Defender research team described this workflow in May 2026 and tested it on the same ATLASv2 data we use~\cite{microsoft2026synthetic}, and other groups have done the same for network traffic~\cite{kampourakis2026knowledge}.
 
-What nobody had checked is what a detector actually \emph{learns} from these logs. There are two possibilities. It might learn the attack: which programs run, which program starts which, and where the traffic goes. Or it might learn the writer: the habits and quirks of the LLM that produced the logs. Both look the same if you only ask whether the logs ``look realistic''. Only the first one helps against a real attacker.
+However, no one has checked what a detector actually \emph{learns} from these logs. There are two possibilities. It might learn the attack: which programs run, which program starts which, and where the traffic goes. Or it might learn the writer: the habits and quirks of the LLM that produced the logs. Both look the same if you only ask whether the logs ``look realistic''. Only the first one helps against a real attacker.
 
 Here is a small example of the second case, taken straight from our data. In a real Firefox exploit from ATLASv2, Firefox quietly starts its plugin process, which loads a vulnerable Flash library. When we asked GPT-4.1-mini to write a copy of that window, it invented a process called \texttt{malicious\_doc.exe}, made it the parent of Firefox, and pointed Firefox at \texttt{malicious.example.com/exploit.html}. A person reading that log knows instantly what is going on. A detector trained on thousands of logs like it learns that attacks label themselves, and real attacks never do.
 
-We turned this worry into four research questions:
-
+\paragraph{Research questions.} In this paper, we test whether LLM-written logs can stand in for real ones. We ask four questions:
 \begin{description}
-\item[RQ1 (Fidelity).] How close are LLM-written logs to real logs, for both normal and attack activity, and how do they compare with existing synthetic datasets?
-\item[RQ2 (Attack structure).] Do the synthetic attacks keep the real attack chain: the stages, the parent-to-child process links and their order?
+\item[RQ1 (Fidelity).] How close are LLM-written logs to real logs, and to existing synthetic datasets?
+\item[RQ2 (Attack structure).] Do synthetic attacks keep the real attack chain: the stages, the parent-to-child process links and their order?
 \item[RQ3 (Transfer).] Can a detector trained on synthetic logs catch real attacks from an exploit it has never seen? Do synthetic logs help when added to real data, or when real attacks are scarce?
-\item[RQ4 (Generator bias).] Does a detector trained on synthetic logs pick up the generator's style, and does that show up as false alarms on real logs?
+\item[RQ4 (Generator bias).] Does such a detector pick up the generator's style, and does that show up as false alarms on real logs?
 \end{description}
 
-Table~\ref{tab:answers} gives the short answers. In one sentence: LLM-written logs look real, but they do not teach detectors to catch real attacks. Our contributions are:
+\paragraph{Challenges.} Answering these questions fairly is harder than it looks. First, a twin is written from a real window, so a careless split lets the real attack leak into training through its twin; we hold out whole exploits and only write twins from windows a detector is allowed to see. Second, attacks happen on different days from the normal logs, so a detector could score well just by spotting an unusual day; we also score every detector on attack days alone. Third, ATLASv2 has only six exploit groups, so one lucky round can swing an average; we treat each round as one paired comparison, report how many rounds each setup wins, and give every number a 95\% confidence interval.
 
+\paragraph{Method.} We build one pipeline that puts real logs, LLM twins and four published synthetic datasets into the same window format (Section~\ref{sec:method}). Each detector is trained on real logs, on twins, or on both, and tested only on the real windows of an exploit it never saw. We then look at single twins next to the real windows they were written from (Section~\ref{sec:cases}), and build a structure-aware generator to see whether better logs make better detectors (Section~\ref{sec:structure}).
+
+\paragraph{Findings.} The twins are about five times closer to real logs than published synthetic datasets, yet a simple classifier tells them apart and only 5--9\% of real process links survive (Section~\ref{sec:results}). Detectors trained on twins are 2.5 to 4 times worse than detectors trained on real logs, in every round and on every metric; adding twins to real logs changes nothing beyond the confidence interval, and with few real attacks, twins are no better than copies. A detector trained on GPT's twins flags 26.6\% of real normal windows but none of GPT's own. Graph-first generation fixes the logs but not the detectors (Section~\ref{sec:structure}). The one clear positive result is a detector that reads the process tree.
+
+\paragraph{Contributions.} In summary, we make the following contributions:
 \begin{itemize}
-\item An end-to-end test that puts real logs, LLM twins and four published synthetic datasets into one format and scores every detector only on real attacks from an exploit it never saw (Section~\ref{sec:method}).
+\item An end-to-end test on real, unseen exploits with 21 metrics and confidence intervals, which anyone can run before trusting synthetic logs.
 \item 1,746 one-to-one twins from one closed and two open LLMs, so every synthetic window can be compared with the real window it was written from.
-\item Evidence across six detector families, six held-out exploits and 21 metrics that twins transfer poorly, change little when added to real data, and do not beat plain copying when attacks are scarce (Section~\ref{sec:results}).
-\item A direct measurement of generator bias, including the placeholder text (\texttt{example.com}, dummy IDs) that gives GPT's logs away.
-\item Three worked examples of where the twins go wrong (Section~\ref{sec:cases}), and a graph detector showing that process structure is the signal the twins lose.
-\item A structure-aware, graph-first generator with a checker built from real logs, and evidence that fixing the logs does not fix the detectors (Section~\ref{sec:structure}).
+\item Evidence across six detector families and six held-out exploits that twins transfer poorly and add nothing beyond noise to real data.
+\item A direct measurement of generator bias, traced to how GPT writes ordinary background activity differently in attack and normal windows.
+\item A structure-aware, graph-first generator, and evidence that fixing the logs does not fix the detectors.
 \end{itemize}
 
-\begin{table}[t]
-\caption{The four research questions and what we found.}
-\label{tab:answers}
-\small
-\begin{tabular}{@{}p{0.2\columnwidth}p{0.75\columnwidth}@{}}
-\toprule
-Question & Short answer \\
-\midrule
-RQ1 Fidelity & Closer to real than any published synthetic dataset (Jaccard 0.12--0.24 vs.\ $\le$0.05), yet a classifier separates them from real logs with AUC 0.98--1.00. \\
-RQ2 Structure & All requested stages appear, but only 5--9\% of real process links survive; 0--6\% of twins get the full chain right. \\
-RQ3 Transfer & Twin-only detectors: 0.21--0.33 AUPRC vs.\ $0.81 \pm 0.10$ for real, worse in 6 of 6 rounds and on every metric. Real + twins: no gain beyond the 95\% interval. Few attacks: twins $\approx$ copying. \\
-RQ4 Bias & GPT-trained detectors flag 26.6\% of real normal windows and 0\% of GPT's own. 52\% of GPT's normal twins contain placeholder text. \\
-Fix? & Graph-first generation fixes the logs (chain overlap 0.05 $\rightarrow$ 0.20, no placeholders) but not the detectors (AUPRC 0.22 $\rightarrow$ 0.16, false alarms unchanged). \\
-\bottomrule
-\end{tabular}
-\end{table}
+\paragraph{Outline.} Section~\ref{sec:related} covers related work. Section~\ref{sec:method} describes our data, splits, generators, detectors and scoring. Section~\ref{sec:results} answers the four research questions and tests the structure-aware generator. Section~\ref{sec:cases} walks through three twins in detail. Section~\ref{sec:discussion} discusses why GPT does worst, what practitioners should do, and our limitations.
 
 %=====================================================================
 \section{Related Work}
+\label{sec:related}
 
 \paragraph{LLM-written security data.}
 The closest work to ours is from Microsoft's Defender team, who generated attack logs with plain prompting, multi-turn generation and an LLM judge, then scored how well process names, parents and command lines matched ATLASv2~\cite{microsoft2026synthetic}. They found command lines and file paths the hardest details to get right, and they describe synthetic logs as a complement to lab simulations rather than a replacement. They did not generate normal activity or train detectors on the output, which is the step we add. Kampourakis et al.\ use LLMs to write structured Wi-Fi traffic and train gradient-boosting classifiers that reach an F1 of up to 0.956 on real samples~\cite{kampourakis2026knowledge}. That work is about network features rather than host logs, and F1 alone does not say what the classifier picked up. Bertiger et al.\ evaluate LLM-written detection rules with holdout sets and cost and robustness measures~\cite{bertiger2025evaluating}; we borrow their way of evaluating but apply it to training data instead of rules. Outside security, Li et al.\ found that how much LLM-generated training data helps varies widely from task to task~\cite{li2023synthetic}.
@@ -308,6 +301,7 @@ These examples also explain RQ4. The twins describe what an attack is \emph{abou
 
 %=====================================================================
 \section{Discussion}
+\label{sec:discussion}
 
 \paragraph{What the twins get right, and what they miss.} The twins reliably contain what we asked for: the stages, the program names and the addresses. They miss what the real machine produced on its own: the exact parent links, the timing, and the long, ugly command lines. Our graph detector, which reads structure, does much better on real data, so structure is likely the signal that matters most, and the one LLM-written text loses.
 
@@ -323,14 +317,18 @@ So GPT's twins are not worse because they look less real. They are worse because
 
 \paragraph{So what should people do?} \emph{Gate it:} before trusting synthetic logs, train on them, test on real attacks that were held out, and compare false alarms on real normal activity with false alarms on the generator's own normal output. A large difference means generator bias. \emph{Read structure:} our process-tree detector won five of six rounds. \emph{Check the set, not just the twin:} a per-twin checker can fix the logs without fixing the detector. Synthetic logs can supplement real data once they pass the gate, but they should not replace it.
 
-\paragraph{Limitations.} ATLASv2 is small, with two machines and ten attacks. We tested on every exploit in turn and the gap held in every round, but more datasets would make the result stronger. We used one prompt design with one example per prompt. We did not test the largest or security-tuned models (GPT's case suggests a stronger model can carry more of its own style),  and we ran the structure-aware generator only with GPT-4.1-mini; the open models were too slow to rerun with repair rounds on the hardware we had left. With six rounds the Wilcoxon test cannot go below $p=0.031$, so some differences that look consistent are not statistically significant, and we report them that way.
-
-\paragraph{Ethics.} ATLASv2 is public and was recorded on lab machines. We masked user and host names before any window was sent to an outside API, and the open models ran on university hardware.
+\paragraph{Limitations.} ATLASv2 is small, with two machines and ten attacks. More datasets would make the result stronger. We used one prompt design with one example per prompt. We did not test the largest or security-tuned models (GPT's case suggests a stronger model can carry more of its own style), and we ran the structure-aware generator only with GPT-4.1-mini; the open models were too slow with repair rounds.
 
 %=====================================================================
 \section{Conclusion}
 
 LLM-written security logs look convincing, but they do not teach detectors to catch real attacks. Across three generators, six detector families, six unseen exploits and 21 metrics, detectors trained on twins were 2.5 to 4 times worse than detectors trained on real logs, and added to real data, twins changed nothing beyond the 95\% confidence interval. A detector trained on GPT's twins learned to recognize GPT, flagging a quarter of real normal activity while staying silent on GPT's own output. Graph-first generation fixed the chains and placeholders but not the detectors, because the bias lives in the whole set, not in any single bad value. If you plan to train on synthetic logs, run a test like ours first. And if your training data contains a process called \texttt{malicious\_doc.exe}, be suspicious of the data, not just the process.
+
+\section{Ethical Considerations}
+ATLASv2 is public and was recorded on lab machines, so no real person's activity is in our data. We masked user and host names before any window was sent to an outside API, and the open models ran on university hardware. We release code and results but not raw logs or twins, which can carry real attacker addresses.
+
+\section{Open Science}
+All code, result tables and the figure script are at \url{https://github.com/Varsh1009/synthetic-logs-real-attacks}; Appendix~\ref{app:repro} lists all settings.
 
 \begin{acks}
 We thank the CS~6983 course staff for their feedback, especially the suggestion to show real failure examples (Section~\ref{sec:cases}). Experiments ran on Northeastern's Explorer cluster.
@@ -342,6 +340,7 @@ We thank the CS~6983 course staff for their feedback, especially the suggestion 
 \appendix
 
 \section{Reproducibility}
+\label{app:repro}
 
 \paragraph{Code and data.} All our code is public: windowing and labeling, the generation scripts for Ollama and the OpenAI API, the checker, the evaluation notebook, the graph detector, the statistical tests, and the script that draws every figure in this paper from the saved results. ATLASv2 and the four baseline datasets have to be downloaded from their original sources; we do not redistribute raw logs.
 
@@ -582,8 +581,9 @@ Tables~\ref{tab:metrics} and~\ref{tab:metrics-graph} give every metric for every
 
 \paragraph{Checker rules.} A graph is rejected if a child starts before its parent or after its parent ended; a time falls outside 0--120\,s; a node neither starts nor ends in the window; a parent-to-child link was never seen in the reference; a system program runs from a path never seen in real logs; a program that never starts inside a real window is shown starting; a placeholder domain, documentation IP range or dummy ID appears; a self-describing word (malicious, exploit, evil, attacker, hacker, backdoor, trojan) appears; a user is not masked; attack traffic goes to an address that was not given; or attack rows are missing from an attack window or present in a normal one. Applied to real windows rendered as graphs, the checker passes 399 of 400 normal test-day windows, 99 of 100 normal attack-day windows, 56 of 68 attack windows and 58 of 68 attack-only windows; the real failures are attack links that occur in only one run.
 
-\paragraph{Generation.} GPT-4.1-mini, temperature 0.8, same seeds and leakage rules as before, ten requests in parallel. 8 first drafts passed; 284 passed after one repair, 202 after two and 43 after three; 45 were rejected (acceptance 96\% for normal-day, 89\% for attack-day and attack-only windows). The run took about one hour and 7.7\,M input and 3.2\,M output tokens, about \$8; repair rounds resend the whole conversation, so input tokens dominate. All numbers in Section~\ref{sec:structure} come from one rerun in which free-text twins, graph-first twins and real logs were evaluated with the same code; the real-log scores for LR, RF and XGBoost match Section~\ref{sec:results} (0.81), and the graph detector, retrained on a CPU, scores 0.83 instead of 0.89.
+\paragraph{Generation.} GPT-4.1-mini, temperature 0.8, same seeds and leakage rules as before, ten requests in parallel. 8 first drafts passed; 284 passed after one repair, 202 after two and 43 after three; 45 were rejected (acceptance 96\% for normal-day, 89\% for attack-day and attack-only windows). The run took about one hour and 7.7\,M input and 3.2\,M output tokens, about \$8; repair rounds resend the whole conversation, so input tokens dominate. All numbers in Section~\ref{sec:structure} come from one rerun in which free-text twins, graph-first twins and real logs were evaluated with the same code; the real-log scores for LR, RF and XGBoost match Section~\ref{sec:results} (0.81), and the graph detector in that run scores 0.83 (three seeds) against 0.86 in the ten-seed rerun of Section~\ref{sec:results}.
 
+\FloatBarrier
 \section{How GPT's twins differ}
 \label{app:gptstyle}
 
@@ -606,4 +606,5 @@ Attack score on real normal & -- & 0.11 & 0.25 & 0.37 \\
 \end{tabular}
 \end{table}
 
+\FloatBarrier
 \end{document}
