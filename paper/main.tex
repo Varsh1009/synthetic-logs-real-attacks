@@ -3,7 +3,7 @@
 % Times for text, Helvetica for headings and diagrams.
 % Works with pdfLaTeX (Overleaf default), XeLaTeX and LuaLaTeX.
 \usepackage{iftex}
-\usepackage[section]{placeins}
+\usepackage{placeins}
 \ifPDFTeX
   \renewcommand{\rmdefault}{ptm}
   \renewcommand{\sfdefault}{phv}
@@ -52,7 +52,7 @@
 \renewcommand{\shortauthors}{Narayanan and Pattanaik}
 
 \begin{abstract}
-Real attacks are rare, so security teams have started asking large language models (LLMs) to write attack logs for them. We wanted to know whether a detector trained on those logs can catch a real attack. We took ATLASv2, a public set of real Windows logs with ten labeled attacks, cut it into 6,139 two-minute windows, and had GPT-4.1-mini, Mistral~7B and Qwen~2.5~7B each write a ``twin'' of 582 real windows: 1,746 synthetic windows in total. The twins look convincing. They are about five times closer to real logs than four published synthetic datasets, and every attack stage we asked for shows up. But a simple classifier can still tell them from real logs almost perfectly (AUC 0.98--1.00), and only 5--9\% of the real ``this program started that program'' links survive. When we train detectors on twins and test them on an exploit they have never seen, they score an AUPRC of 0.21--0.33, compared with 0.81 for detectors trained on real logs, and they lose in all six test rounds. We check this on 21 metrics, from ROC-AUC and MCC to recall at a fixed false-alarm rate, and the gap shows up on all of them. Adding twins to real data barely changes anything: ROC-AUC, accuracy and specificity move by 0.002 or less, AUPRC by $-0.04$ to $+0.06$, and almost none of these changes is statistically significant. When only a few real attacks are available, twins do no better than simply copying those attacks. The clearest problem is generator bias: a detector trained on GPT's twins flags 26.6\% of real normal activity as an attack but none of GPT's own normal twins, because it learned what GPT sounds like. GPT even named one attacker process \texttt{malicious\_doc.exe}. We traced this to how GPT writes ordinary background activity differently in attack and normal windows. We then built a structure-aware generator that has GPT write a process graph, checks it against real Windows behavior and turns it into log rows with code. It nearly quadruples chain overlap (0.05 to 0.20) and removes every placeholder, but detectors trained on it are no better and keep the same false-alarm bias. On the positive side, a graph neural network that reads the process tree beats a bag-of-words detector in five of six rounds. We release our code and a simple test that anyone can run before trusting synthetic logs.
+Real attacks are rare, so security teams have started asking large language models (LLMs) to write attack logs for them. We wanted to know whether a detector trained on those logs can catch a real attack. We took ATLASv2, a public set of real Windows logs with ten labeled attacks, cut it into 6,139 two-minute windows, and had GPT-4.1-mini, Mistral~7B and Qwen~2.5~7B each write a ``twin'' of 582 real windows: 1,746 synthetic windows in total. The twins look convincing. They are about five times closer to real logs than four published synthetic datasets, and every attack stage we asked for shows up. But a simple classifier can still tell them from real logs almost perfectly (AUC 0.98--1.00), and only 5--9\% of the real ``this program started that program'' links survive. When we train detectors on twins and test them on an exploit they have never seen, they score an AUPRC of 0.21--0.33, compared with 0.81 for detectors trained on real logs, and they lose in all six test rounds. The gap shows up on all 21 metrics we measure. Adding twins to real data barely changes anything: ROC-AUC, accuracy and specificity move by 0.002 or less, and for the graph detector the 95\% confidence intervals of the change in AUPRC, F1, MCC and ROC-AUC all include zero. When only a few real attacks are available, twins do no better than simply copying those attacks. The clearest problem is generator bias: a detector trained on GPT's twins flags 26.6\% of real normal activity as an attack but none of GPT's own normal twins, because it learned what GPT sounds like. GPT even named one attacker process \texttt{malicious\_doc.exe}. We traced this to how GPT writes ordinary background activity differently in attack and normal windows. We then built a structure-aware generator that has GPT write a process graph, checks it against real Windows behavior and turns it into log rows with code. It nearly quadruples chain overlap (0.05 to 0.20) and removes every placeholder, but detectors trained on it are no better and keep the same false-alarm bias. On the positive side, a graph neural network that reads the process tree beats a bag-of-words detector in five of six rounds. We release our code and a simple test that anyone can run before trusting synthetic logs.
 \end{abstract}
 
 \keywords{synthetic logs, large language models, intrusion detection, generator bias, provenance graphs, security datasets}
@@ -98,7 +98,7 @@ Question & Short answer \\
 \midrule
 RQ1 Fidelity & Closer to real than any published synthetic dataset (Jaccard 0.12--0.24 vs.\ $\le$0.05), yet a classifier separates them from real logs with AUC 0.98--1.00. \\
 RQ2 Structure & All requested stages appear, but only 5--9\% of real process links survive; 0--6\% of twins get the full chain right. \\
-RQ3 Transfer & Twin-only detectors: 0.21--0.33 AUPRC vs.\ 0.81 for real, worse in 6 of 6 rounds and on every metric. Real + twins: within a few hundredths of real alone, mostly not significant. Few attacks: twins $\approx$ copying. \\
+RQ3 Transfer & Twin-only detectors: 0.21--0.33 AUPRC vs.\ $0.81 \pm 0.10$ for real, worse in 6 of 6 rounds and on every metric. Real + twins: no gain beyond the 95\% interval. Few attacks: twins $\approx$ copying. \\
 RQ4 Bias & GPT-trained detectors flag 26.6\% of real normal windows and 0\% of GPT's own. 52\% of GPT's normal twins contain placeholder text. \\
 Fix? & Graph-first generation fixes the logs (chain overlap 0.05 $\rightarrow$ 0.20, no placeholders) but not the detectors (AUPRC 0.22 $\rightarrow$ 0.16, false alarms unchanged). \\
 \bottomrule
@@ -197,7 +197,7 @@ Each detector is trained three ways: on real windows only, on one LLM's twins on
 
 Our main score is the area under the precision-recall curve (AUPRC) on the hidden real attacks. With about 1\% attacks, accuracy is useless: a detector that says ``normal'' to everything is 99\% accurate. ROC-AUC also looks good too easily, because it gets credit for thousands of easy normal windows. AUPRC only cares about two things a security team cares about, catching attacks (recall) and not raising false alarms (precision), across every possible alert threshold~\cite{davis2006relationship,saito2015precision}. A random guesser scores roughly the attack rate, close to zero. Because no single number tells the whole story, we report 21 metrics for every detector and training set (Appendix~\ref{app:metrics}). Seven do not depend on the alert threshold: ROC-AUC, AUPRC, recall at a 1\% and a 0.1\% false-alarm rate, the false-alarm rate at 90\% recall, the Brier score and log loss. Fourteen use the detector's threshold: accuracy, balanced accuracy, precision, recall, specificity, negative predictive value, F1, F2, the Matthews correlation coefficient (MCC), Cohen's $\kappa$, the G-mean, the false-positive and false-negative rates, and the share of whole attacks caught. Each is also computed on attack days only.
 
-Runs with different random seeds inside a round are not independent, so we average them first and treat each round as one paired comparison. We compare two setups with a two-sided Wilcoxon signed-rank test over the six rounds~\cite{wilcoxon1945}, with Holm's correction inside each group of related comparisons~\cite{holm1979}. With only six rounds the smallest possible $p$-value is 0.031, which happens only when one setup wins every round, so we always say how many rounds each setup won.
+Runs with different random seeds inside a round are not independent, so we average them first and treat each round as one paired comparison. Every mean we report comes with a 95\% confidence interval over the six rounds (written $\pm$, using the $t$ distribution with five degrees of freedom), and every difference between two setups with the interval of the paired difference. We compare two setups with a two-sided Wilcoxon signed-rank test over the six rounds~\cite{wilcoxon1945}, with Holm's correction inside each group of related comparisons~\cite{holm1979}. With only six rounds the smallest possible $p$-value is 0.031, which happens only when one setup wins every round, so we always say how many rounds each setup won.
 
 %=====================================================================
 \section{Results}
@@ -243,14 +243,14 @@ The checker also shows that every model fails in its own way (Figure~\ref{fig:rq
 \label{fig:rq3}
 \end{figure*}
 
-No. Averaged over logistic regression, random forest and XGBoost, detectors trained on real logs reach an AUPRC of 0.81 on the hidden exploit. Trained on twins alone, they reach 0.33 with Mistral's twins, 0.31 with Qwen's and 0.21 with GPT's: 2.5 to 4 times worse. They lose in every one of the six rounds for every model ($p=0.031$; Figure~\ref{fig:rq3}a). The graph detector shows the same gap: 0.86 for real logs against 0.35--0.44 for twins, again losing every round. Every other metric agrees (Figure~\ref{fig:allmetrics}): recall at a 1\% false-alarm rate is 0.90 for real data against 0.46--0.65 for twins, and MCC is 0.73 against 0.15--0.32. The published datasets do worse still, from 0.02 for EvidenceForge to 0.10 for AIT-LDS normal logs combined with real attacks (Figure~\ref{fig:rq3}b).
+No. Averaged over logistic regression, random forest and XGBoost, detectors trained on real logs reach an AUPRC of $0.81 \pm 0.10$ on the hidden exploit. Trained on twins alone, they reach 0.33 with Mistral's twins, 0.31 with Qwen's and 0.21 with GPT's: 2.5 to 4 times worse. They lose in every one of the six rounds for every model ($p=0.031$; Figure~\ref{fig:rq3}a). The graph detector shows the same gap: $0.86 \pm 0.08$ for real logs against 0.35--0.44 for twins (each $\pm$ 0.07--0.09), again losing every round. Every other metric agrees (Figure~\ref{fig:allmetrics}): recall at a 1\% false-alarm rate is 0.90 for real data against 0.46--0.65 for twins, and MCC is 0.73 against 0.15--0.32. The published datasets do worse still, from 0.02 for EvidenceForge to 0.10 for AIT-LDS normal logs combined with real attacks (Figure~\ref{fig:rq3}b).
 
-\paragraph{What about adding twins to real data?} This is how most people would actually use synthetic logs, so we checked it on every metric (Figure~\ref{fig:allmetrics}; full table in Appendix~\ref{app:metrics}). The short answer is that twins barely move a detector that already has real data. For the word-based detectors, adding any generator's twins lowers AUPRC slightly, from 0.81 to 0.77--0.78. ROC-AUC, accuracy and specificity move by 0.002 or less; recall at a 1\% false-alarm rate, F1, MCC, recall and balanced accuracy by at most 0.04; only precision drops more, from 0.90 to 0.78--0.87. None of these changes is significant, except that the random forest alone gets worse in all six rounds with Mistral's and GPT's twins ($p=0.031$). For the graph detector the twins nudge things the other way. AUPRC rises from 0.86 to 0.90--0.92, F1 and MCC by about 0.05, recall at 1\% false alarms by 0.01--0.02, and ROC-AUC and accuracy by less than 0.001. Only one of these gains holds in all six rounds (graph-first twins, AUPRC, $p=0.031$); the rest hold in four or five. Part of the gain is stability: with real logs alone, the graph detector's AUPRC in round G3 ranges from 0.35 to 0.98 across ten seeds, and extra windows narrow that spread. Either way, the skill comes from the real logs. On their own, the same twins score 0.4--0.65 AUPRC lower.
+\paragraph{What about adding twins to real data?} This is how most people would actually use synthetic logs, so we checked it on every metric, with confidence intervals (Figure~\ref{fig:allmetrics}; full tables in Appendix~\ref{app:metrics}). Twins do not make a detector that already has real data meaningfully better. For the word-based detectors they make it slightly worse: AUPRC drops from $0.81 \pm 0.10$ to $0.77$--$0.78$, a paired drop of $-0.03$ whose interval ($-0.07$ to $-0.002$) stays below zero for every generator, and the random forest alone gets worse in all six rounds with Mistral's and GPT's twins ($p=0.031$). ROC-AUC, accuracy and specificity move by 0.002 or less. For the graph detector the averages move up a little, from $0.86 \pm 0.08$ to $0.90$--$0.92$ ($\pm$ 0.03--0.05), but that change is smaller than the noise between rounds. The paired gain in AUPRC is $+0.04$ to $+0.06$ with 95\% intervals from about $-0.03$ to $+0.11$, so every interval includes zero, and the same holds for F1, MCC, recall at a 1\% false-alarm rate, ROC-AUC and accuracy. Most of it is stability, not skill: with real logs alone, the graph detector's AUPRC in round G3 ranges from 0.35 to 0.98 across seeds, and extra windows narrow that spread. The skill comes from the real logs; on their own, the same twins score 0.4--0.65 AUPRC lower.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/all_metrics.pdf}
-\caption{Every metric, measured against the same detector trained on real logs only (the blue line at zero; the shaded band is $\pm$0.03). Filled markers: real logs plus twins, which stay on or near the line. Open markers: twins alone, which fall far behind on almost every metric. The few open markers to the right (recall, balanced accuracy) come from detectors that flag a large share of everything. Mean of six rounds.}
+\caption{Every metric, measured against the same detector trained on real logs only (the blue line at zero; the shaded band is $\pm$0.03). Markers are the mean paired difference over six rounds; horizontal bars are its 95\% confidence interval. Filled: real logs plus twins, whose intervals cross zero for the graph detector. Open: twins alone, which fall far behind on almost every metric. The few open markers to the right (recall, balanced accuracy) come from detectors that flag a large share of everything.}
 \label{fig:allmetrics}
 \end{figure*}
 
@@ -330,7 +330,7 @@ So GPT's twins are not worse because they look less real. They are worse because
 %=====================================================================
 \section{Conclusion}
 
-LLM-written security logs look convincing, but they do not teach detectors to catch real attacks. Across three generators, six detector families, six unseen exploits and 21 metrics, detectors trained on twins were 2.5 to 4 times worse than detectors trained on real logs, and added to real data, twins moved most metrics by only a few hundredths. A detector trained on GPT's twins learned to recognize GPT, flagging a quarter of real normal activity while staying silent on GPT's own output. Graph-first generation fixed the chains and placeholders but not the detectors, because the bias lives in the whole set, not in any single bad value. If you plan to train on synthetic logs, run a test like ours first. And if your training data contains a process called \texttt{malicious\_doc.exe}, be suspicious of the data, not just the process.
+LLM-written security logs look convincing, but they do not teach detectors to catch real attacks. Across three generators, six detector families, six unseen exploits and 21 metrics, detectors trained on twins were 2.5 to 4 times worse than detectors trained on real logs, and added to real data, twins changed nothing beyond the 95\% confidence interval. A detector trained on GPT's twins learned to recognize GPT, flagging a quarter of real normal activity while staying silent on GPT's own output. Graph-first generation fixed the chains and placeholders but not the detectors, because the bias lives in the whole set, not in any single bad value. If you plan to train on synthetic logs, run a test like ours first. And if your training data contains a process called \texttt{malicious\_doc.exe}, be suspicious of the data, not just the process.
 
 \begin{acks}
 We thank the CS~6983 course staff for their feedback, especially the suggestion to show real failure examples (Section~\ref{sec:cases}). Experiments ran on Northeastern's Explorer cluster.
@@ -377,6 +377,82 @@ Table~\ref{tab:cost} compares the three generators. GPT was the fastest, cost ju
 
 \section{Extra results}
 \label{app:extra}
+
+\begin{table*}[!tp]
+\caption{Every metric for the word-based detectors (logistic regression, random forest and XGBoost pooled). Mean of six rounds $\pm$ the half-width of its 95\% confidence interval over rounds. Real = real logs only; +X = real logs plus X's twins; X alone = twins only. G-f = graph-first GPT. $\downarrow$ = lower is better. -- = not saved for the graph-first run (needs the raw scores).}
+\label{tab:metrics}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lccccc|cccc@{}}
+\toprule
+ & \multicolumn{5}{c|}{Real logs + twins} & \multicolumn{4}{c}{Twins only} \\
+Metric & Real & +Mistral & +Qwen & +GPT & +G-f & Mistral & Qwen & GPT & G-f \\
+\midrule
+ROC-AUC & 0.997{\tiny$\pm$0.002} & 0.995{\tiny$\pm$0.006} & 0.995{\tiny$\pm$0.005} & 0.996{\tiny$\pm$0.005} & 0.995{\tiny$\pm$0.006} & 0.960{\tiny$\pm$0.027} & 0.947{\tiny$\pm$0.027} & 0.908{\tiny$\pm$0.053} & 0.900{\tiny$\pm$0.050} \\
+AUPRC & 0.810{\tiny$\pm$0.101} & 0.774{\tiny$\pm$0.090} & 0.774{\tiny$\pm$0.091} & 0.782{\tiny$\pm$0.098} & 0.782{\tiny$\pm$0.100} & 0.313{\tiny$\pm$0.093} & 0.315{\tiny$\pm$0.092} & 0.217{\tiny$\pm$0.055} & 0.163{\tiny$\pm$0.062} \\
+Recall @ 1\% FPR & 0.902{\tiny$\pm$0.068} & 0.877{\tiny$\pm$0.079} & 0.880{\tiny$\pm$0.067} & 0.884{\tiny$\pm$0.084} & 0.898{\tiny$\pm$0.072} & 0.647{\tiny$\pm$0.099} & 0.582{\tiny$\pm$0.119} & 0.458{\tiny$\pm$0.062} & 0.365{\tiny$\pm$0.102} \\
+Recall @ 0.1\% FPR & 0.687{\tiny$\pm$0.151} & 0.669{\tiny$\pm$0.149} & 0.669{\tiny$\pm$0.166} & 0.665{\tiny$\pm$0.154} & -- & 0.144{\tiny$\pm$0.051} & 0.192{\tiny$\pm$0.098} & 0.105{\tiny$\pm$0.068} & -- \\
+FPR @ 90\% recall $\downarrow$ & 0.010{\tiny$\pm$0.005} & 0.017{\tiny$\pm$0.016} & 0.015{\tiny$\pm$0.009} & 0.014{\tiny$\pm$0.012} & -- & 0.153{\tiny$\pm$0.138} & 0.191{\tiny$\pm$0.134} & 0.357{\tiny$\pm$0.282} & -- \\
+Brier score $\downarrow$ & 0.003{\tiny$\pm$0.001} & 0.003{\tiny$\pm$0.001} & 0.003{\tiny$\pm$0.001} & 0.003{\tiny$\pm$0.001} & -- & 0.025{\tiny$\pm$0.006} & 0.077{\tiny$\pm$0.007} & 0.423{\tiny$\pm$0.058} & -- \\
+Log loss $\downarrow$ & 0.012{\tiny$\pm$0.003} & 0.012{\tiny$\pm$0.003} & 0.013{\tiny$\pm$0.003} & 0.012{\tiny$\pm$0.003} & -- & 0.128{\tiny$\pm$0.024} & 0.300{\tiny$\pm$0.024} & 1.350{\tiny$\pm$0.298} & -- \\
+Accuracy & 0.998{\tiny$\pm$0.001} & 0.997{\tiny$\pm$0.001} & 0.997{\tiny$\pm$0.001} & 0.997{\tiny$\pm$0.001} & 0.997{\tiny$\pm$0.001} & 0.974{\tiny$\pm$0.010} & 0.911{\tiny$\pm$0.022} & 0.640{\tiny$\pm$0.097} & 0.643{\tiny$\pm$0.183} \\
+Balanced accuracy & 0.804{\tiny$\pm$0.067} & 0.813{\tiny$\pm$0.076} & 0.820{\tiny$\pm$0.073} & 0.803{\tiny$\pm$0.069} & 0.790{\tiny$\pm$0.051} & 0.823{\tiny$\pm$0.051} & 0.855{\tiny$\pm$0.049} & 0.747{\tiny$\pm$0.039} & 0.717{\tiny$\pm$0.069} \\
+Precision & 0.898{\tiny$\pm$0.051} & 0.803{\tiny$\pm$0.077} & 0.784{\tiny$\pm$0.083} & 0.870{\tiny$\pm$0.072} & 0.849{\tiny$\pm$0.057} & 0.191{\tiny$\pm$0.075} & 0.061{\tiny$\pm$0.034} & 0.054{\tiny$\pm$0.027} & 0.078{\tiny$\pm$0.041} \\
+Recall & 0.608{\tiny$\pm$0.134} & 0.627{\tiny$\pm$0.151} & 0.640{\tiny$\pm$0.145} & 0.606{\tiny$\pm$0.138} & 0.581{\tiny$\pm$0.101} & 0.671{\tiny$\pm$0.107} & 0.798{\tiny$\pm$0.109} & 0.854{\tiny$\pm$0.065} & 0.791{\tiny$\pm$0.063} \\
+Specificity & 1.000{\tiny$\pm$0.000} & 0.999{\tiny$\pm$0.000} & 0.999{\tiny$\pm$0.000} & 0.999{\tiny$\pm$0.000} & 0.999{\tiny$\pm$0.000} & 0.976{\tiny$\pm$0.010} & 0.911{\tiny$\pm$0.022} & 0.639{\tiny$\pm$0.098} & 0.642{\tiny$\pm$0.185} \\
+NPV & 0.998{\tiny$\pm$0.001} & 0.998{\tiny$\pm$0.001} & 0.998{\tiny$\pm$0.001} & 0.998{\tiny$\pm$0.001} & 0.998{\tiny$\pm$0.001} & 0.998{\tiny$\pm$0.001} & 0.999{\tiny$\pm$0.001} & 0.787{\tiny$\pm$0.143} & 0.817{\tiny$\pm$0.134} \\
+F1 & 0.702{\tiny$\pm$0.087} & 0.680{\tiny$\pm$0.097} & 0.681{\tiny$\pm$0.090} & 0.689{\tiny$\pm$0.095} & 0.668{\tiny$\pm$0.088} & 0.264{\tiny$\pm$0.091} & 0.104{\tiny$\pm$0.049} & 0.094{\tiny$\pm$0.043} & 0.115{\tiny$\pm$0.051} \\
+F2 & 0.639{\tiny$\pm$0.116} & 0.643{\tiny$\pm$0.129} & 0.652{\tiny$\pm$0.121} & 0.632{\tiny$\pm$0.121} & 0.609{\tiny$\pm$0.097} & 0.383{\tiny$\pm$0.100} & 0.199{\tiny$\pm$0.069} & 0.175{\tiny$\pm$0.070} & 0.191{\tiny$\pm$0.074} \\
+MCC & 0.725{\tiny$\pm$0.076} & 0.696{\tiny$\pm$0.088} & 0.695{\tiny$\pm$0.084} & 0.711{\tiny$\pm$0.086} & 0.689{\tiny$\pm$0.080} & 0.323{\tiny$\pm$0.083} & 0.188{\tiny$\pm$0.045} & 0.150{\tiny$\pm$0.048} & 0.161{\tiny$\pm$0.065} \\
+Cohen's $\kappa$ & 0.700{\tiny$\pm$0.088} & 0.679{\tiny$\pm$0.097} & 0.680{\tiny$\pm$0.091} & 0.688{\tiny$\pm$0.096} & 0.666{\tiny$\pm$0.088} & 0.259{\tiny$\pm$0.090} & 0.096{\tiny$\pm$0.047} & 0.086{\tiny$\pm$0.041} & 0.108{\tiny$\pm$0.050} \\
+G-mean & 0.772{\tiny$\pm$0.085} & 0.785{\tiny$\pm$0.096} & 0.794{\tiny$\pm$0.092} & 0.771{\tiny$\pm$0.089} & 0.755{\tiny$\pm$0.067} & 0.795{\tiny$\pm$0.071} & 0.848{\tiny$\pm$0.058} & 0.608{\tiny$\pm$0.084} & 0.544{\tiny$\pm$0.155} \\
+FPR $\downarrow$ & 0.000{\tiny$\pm$0.000} & 0.001{\tiny$\pm$0.000} & 0.001{\tiny$\pm$0.000} & 0.001{\tiny$\pm$0.000} & 0.001{\tiny$\pm$0.000} & 0.024{\tiny$\pm$0.010} & 0.089{\tiny$\pm$0.022} & 0.361{\tiny$\pm$0.098} & 0.358{\tiny$\pm$0.185} \\
+FNR $\downarrow$ & 0.392{\tiny$\pm$0.134} & 0.373{\tiny$\pm$0.151} & 0.360{\tiny$\pm$0.145} & 0.394{\tiny$\pm$0.138} & 0.419{\tiny$\pm$0.101} & 0.329{\tiny$\pm$0.107} & 0.202{\tiny$\pm$0.109} & 0.146{\tiny$\pm$0.065} & 0.209{\tiny$\pm$0.063} \\
+Attacks caught & 0.995{\tiny$\pm$0.013} & 1.000{\tiny$\pm$0.000} & 1.000{\tiny$\pm$0.000} & 1.000{\tiny$\pm$0.000} & -- & 0.975{\tiny$\pm$0.042} & 1.000{\tiny$\pm$0.000} & 1.000{\tiny$\pm$0.000} & -- \\
+AUPRC, attack days & 0.887{\tiny$\pm$0.071} & 0.883{\tiny$\pm$0.067} & 0.884{\tiny$\pm$0.065} & 0.882{\tiny$\pm$0.073} & -- & 0.638{\tiny$\pm$0.067} & 0.675{\tiny$\pm$0.068} & 0.591{\tiny$\pm$0.090} & 0.539{\tiny$\pm$0.093} \\
+F1, attack days & 0.723{\tiny$\pm$0.098} & 0.738{\tiny$\pm$0.116} & 0.744{\tiny$\pm$0.110} & 0.727{\tiny$\pm$0.107} & -- & 0.604{\tiny$\pm$0.088} & 0.617{\tiny$\pm$0.059} & 0.542{\tiny$\pm$0.090} & -- \\
+MCC, attack days & 0.694{\tiny$\pm$0.099} & 0.708{\tiny$\pm$0.109} & 0.708{\tiny$\pm$0.111} & 0.703{\tiny$\pm$0.098} & -- & 0.485{\tiny$\pm$0.091} & 0.479{\tiny$\pm$0.051} & 0.325{\tiny$\pm$0.051} & -- \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[!tp]
+\caption{Every metric for the graph detector (GraphSAGE; ten seeds per round, three for the graph-first twins). Mean of six rounds $\pm$ the half-width of its 95\% confidence interval over rounds. Real = real logs only; +X = real logs plus X's twins; X alone = twins only. G-f = graph-first GPT. $\downarrow$ = lower is better. -- = not saved for the graph-first run (needs the raw scores).}
+\label{tab:metrics-graph}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lccccc|cccc@{}}
+\toprule
+ & \multicolumn{5}{c|}{Real logs + twins} & \multicolumn{4}{c}{Twins only} \\
+Metric & Real & +Mistral & +Qwen & +GPT & +G-f & Mistral & Qwen & GPT & G-f \\
+\midrule
+ROC-AUC & 0.999{\tiny$\pm$0.001} & 0.999{\tiny$\pm$0.001} & 0.999{\tiny$\pm$0.001} & 0.999{\tiny$\pm$0.001} & 0.999{\tiny$\pm$0.000} & 0.981{\tiny$\pm$0.011} & 0.987{\tiny$\pm$0.007} & 0.976{\tiny$\pm$0.027} & 0.923{\tiny$\pm$0.052} \\
+AUPRC & 0.859{\tiny$\pm$0.078} & 0.902{\tiny$\pm$0.052} & 0.901{\tiny$\pm$0.043} & 0.904{\tiny$\pm$0.047} & 0.916{\tiny$\pm$0.033} & 0.346{\tiny$\pm$0.065} & 0.443{\tiny$\pm$0.065} & 0.414{\tiny$\pm$0.087} & 0.212{\tiny$\pm$0.054} \\
+Recall @ 1\% FPR & 0.975{\tiny$\pm$0.032} & 0.989{\tiny$\pm$0.013} & 0.992{\tiny$\pm$0.014} & 0.991{\tiny$\pm$0.010} & 0.996{\tiny$\pm$0.011} & 0.732{\tiny$\pm$0.111} & 0.752{\tiny$\pm$0.093} & 0.716{\tiny$\pm$0.121} & 0.438{\tiny$\pm$0.118} \\
+Recall @ 0.1\% FPR & 0.767{\tiny$\pm$0.173} & 0.833{\tiny$\pm$0.130} & 0.852{\tiny$\pm$0.127} & 0.849{\tiny$\pm$0.120} & -- & 0.157{\tiny$\pm$0.083} & 0.309{\tiny$\pm$0.070} & 0.310{\tiny$\pm$0.083} & -- \\
+FPR @ 90\% recall $\downarrow$ & 0.004{\tiny$\pm$0.003} & 0.002{\tiny$\pm$0.002} & 0.002{\tiny$\pm$0.002} & 0.002{\tiny$\pm$0.002} & 0.002{\tiny$\pm$0.001} & 0.057{\tiny$\pm$0.038} & 0.044{\tiny$\pm$0.019} & 0.072{\tiny$\pm$0.073} & 0.223{\tiny$\pm$0.171} \\
+Brier score $\downarrow$ & 0.003{\tiny$\pm$0.001} & 0.002{\tiny$\pm$0.001} & 0.002{\tiny$\pm$0.001} & 0.002{\tiny$\pm$0.001} & -- & 0.007{\tiny$\pm$0.004} & 0.026{\tiny$\pm$0.013} & 0.015{\tiny$\pm$0.014} & -- \\
+Log loss $\downarrow$ & 0.013{\tiny$\pm$0.006} & 0.011{\tiny$\pm$0.004} & 0.009{\tiny$\pm$0.004} & 0.010{\tiny$\pm$0.004} & -- & 0.036{\tiny$\pm$0.016} & 0.108{\tiny$\pm$0.039} & 0.065{\tiny$\pm$0.047} & -- \\
+Accuracy & 0.998{\tiny$\pm$0.001} & 0.998{\tiny$\pm$0.001} & 0.998{\tiny$\pm$0.001} & 0.998{\tiny$\pm$0.001} & 0.998{\tiny$\pm$0.001} & 0.993{\tiny$\pm$0.001} & 0.988{\tiny$\pm$0.005} & 0.985{\tiny$\pm$0.008} & 0.994{\tiny$\pm$0.002} \\
+Balanced accuracy & 0.896{\tiny$\pm$0.075} & 0.920{\tiny$\pm$0.050} & 0.932{\tiny$\pm$0.049} & 0.931{\tiny$\pm$0.042} & 0.888{\tiny$\pm$0.057} & 0.687{\tiny$\pm$0.069} & 0.830{\tiny$\pm$0.060} & 0.785{\tiny$\pm$0.071} & 0.589{\tiny$\pm$0.050} \\
+Precision & 0.754{\tiny$\pm$0.072} & 0.814{\tiny$\pm$0.048} & 0.784{\tiny$\pm$0.029} & 0.786{\tiny$\pm$0.031} & 0.862{\tiny$\pm$0.077} & 0.365{\tiny$\pm$0.083} & 0.333{\tiny$\pm$0.087} & 0.327{\tiny$\pm$0.059} & 0.269{\tiny$\pm$0.108} \\
+Recall & 0.793{\tiny$\pm$0.149} & 0.840{\tiny$\pm$0.100} & 0.864{\tiny$\pm$0.098} & 0.864{\tiny$\pm$0.083} & 0.776{\tiny$\pm$0.115} & 0.379{\tiny$\pm$0.139} & 0.670{\tiny$\pm$0.121} & 0.582{\tiny$\pm$0.146} & 0.179{\tiny$\pm$0.100} \\
+Specificity & 0.999{\tiny$\pm$0.000} & 0.999{\tiny$\pm$0.000} & 0.999{\tiny$\pm$0.000} & 0.999{\tiny$\pm$0.000} & 0.999{\tiny$\pm$0.001} & 0.996{\tiny$\pm$0.001} & 0.989{\tiny$\pm$0.005} & 0.987{\tiny$\pm$0.007} & 0.998{\tiny$\pm$0.000} \\
+NPV & 0.999{\tiny$\pm$0.001} & 0.999{\tiny$\pm$0.001} & 0.999{\tiny$\pm$0.001} & 0.999{\tiny$\pm$0.001} & 0.999{\tiny$\pm$0.001} & 0.997{\tiny$\pm$0.002} & 0.998{\tiny$\pm$0.001} & 0.998{\tiny$\pm$0.001} & 0.996{\tiny$\pm$0.002} \\
+F1 & 0.757{\tiny$\pm$0.095} & 0.818{\tiny$\pm$0.036} & 0.815{\tiny$\pm$0.033} & 0.813{\tiny$\pm$0.029} & 0.803{\tiny$\pm$0.056} & 0.326{\tiny$\pm$0.064} & 0.390{\tiny$\pm$0.075} & 0.360{\tiny$\pm$0.058} & 0.208{\tiny$\pm$0.099} \\
+F2 & 0.775{\tiny$\pm$0.123} & 0.829{\tiny$\pm$0.071} & 0.842{\tiny$\pm$0.069} & 0.840{\tiny$\pm$0.059} & 0.784{\tiny$\pm$0.088} & 0.340{\tiny$\pm$0.098} & 0.487{\tiny$\pm$0.073} & 0.428{\tiny$\pm$0.077} & 0.189{\tiny$\pm$0.099} \\
+MCC & 0.764{\tiny$\pm$0.093} & 0.822{\tiny$\pm$0.038} & 0.819{\tiny$\pm$0.036} & 0.818{\tiny$\pm$0.030} & 0.810{\tiny$\pm$0.053} & 0.344{\tiny$\pm$0.068} & 0.433{\tiny$\pm$0.063} & 0.394{\tiny$\pm$0.062} & 0.213{\tiny$\pm$0.098} \\
+Cohen's $\kappa$ & 0.756{\tiny$\pm$0.095} & 0.818{\tiny$\pm$0.036} & 0.814{\tiny$\pm$0.033} & 0.812{\tiny$\pm$0.029} & 0.802{\tiny$\pm$0.056} & 0.323{\tiny$\pm$0.064} & 0.386{\tiny$\pm$0.075} & 0.356{\tiny$\pm$0.058} & 0.206{\tiny$\pm$0.099} \\
+G-mean & 0.881{\tiny$\pm$0.091} & 0.914{\tiny$\pm$0.054} & 0.927{\tiny$\pm$0.053} & 0.926{\tiny$\pm$0.046} & 0.876{\tiny$\pm$0.067} & 0.577{\tiny$\pm$0.113} & 0.803{\tiny$\pm$0.077} & 0.740{\tiny$\pm$0.092} & 0.361{\tiny$\pm$0.159} \\
+FPR $\downarrow$ & 0.001{\tiny$\pm$0.000} & 0.001{\tiny$\pm$0.000} & 0.001{\tiny$\pm$0.000} & 0.001{\tiny$\pm$0.000} & 0.001{\tiny$\pm$0.001} & 0.004{\tiny$\pm$0.001} & 0.011{\tiny$\pm$0.005} & 0.013{\tiny$\pm$0.007} & 0.002{\tiny$\pm$0.000} \\
+FNR $\downarrow$ & 0.207{\tiny$\pm$0.149} & 0.160{\tiny$\pm$0.100} & 0.136{\tiny$\pm$0.098} & 0.136{\tiny$\pm$0.083} & 0.224{\tiny$\pm$0.115} & 0.621{\tiny$\pm$0.139} & 0.330{\tiny$\pm$0.121} & 0.418{\tiny$\pm$0.146} & 0.821{\tiny$\pm$0.100} \\
+Attacks caught & 0.989{\tiny$\pm$0.018} & 1.000{\tiny$\pm$0.000} & 1.000{\tiny$\pm$0.000} & 1.000{\tiny$\pm$0.000} & 1.000{\tiny$\pm$0.000} & 0.831{\tiny$\pm$0.083} & 0.994{\tiny$\pm$0.014} & 0.994{\tiny$\pm$0.014} & 0.639{\tiny$\pm$0.304} \\
+AUPRC, attack days & 0.933{\tiny$\pm$0.074} & 0.965{\tiny$\pm$0.032} & 0.968{\tiny$\pm$0.033} & 0.964{\tiny$\pm$0.031} & 0.966{\tiny$\pm$0.029} & 0.683{\tiny$\pm$0.075} & 0.774{\tiny$\pm$0.068} & 0.770{\tiny$\pm$0.095} & 0.613{\tiny$\pm$0.073} \\
+F1, attack days & 0.838{\tiny$\pm$0.129} & 0.892{\tiny$\pm$0.058} & 0.904{\tiny$\pm$0.063} & 0.904{\tiny$\pm$0.059} & 0.858{\tiny$\pm$0.080} & 0.440{\tiny$\pm$0.095} & 0.630{\tiny$\pm$0.073} & 0.581{\tiny$\pm$0.084} & 0.256{\tiny$\pm$0.120} \\
+MCC, attack days & 0.799{\tiny$\pm$0.157} & 0.863{\tiny$\pm$0.079} & 0.876{\tiny$\pm$0.088} & 0.877{\tiny$\pm$0.079} & 0.833{\tiny$\pm$0.095} & 0.393{\tiny$\pm$0.073} & 0.528{\tiny$\pm$0.087} & 0.498{\tiny$\pm$0.095} & 0.221{\tiny$\pm$0.125} \\
+\bottomrule
+\end{tabular}
+\end{table*}
 
 \begin{figure}[!htbp]
 \centering
@@ -492,46 +568,9 @@ Qwen & -- $\rightarrow$ winword; -- $\rightarrow$ eqnedt32; eqnedt32 $\rightarro
 \section{All metrics}
 \label{app:metrics}
 
-Table~\ref{tab:metrics} gives every metric for every training set. Each number is the mean of six rounds, and within a round the mean over seeds. Every word-based and graph-detector run was redone for these tables; the word-based numbers match the earlier runs exactly. The graph-first twins were scored right after they were generated. That run saved ROC-AUC, AUPRC, precision, recall and the false-alarm rate per round. Because the test set of each round is fixed, the confusion counts follow exactly from those (TP $=$ recall $\times$ attacks, FP $=$ false-alarm rate $\times$ normal windows), and so do the other thresholded metrics. Scores that need the raw outputs, such as the Brier score, were not saved for that run and are left blank.
+Tables~\ref{tab:metrics} and~\ref{tab:metrics-graph} give every metric for every training set. Each number is the mean of six rounds (within a round, the mean over seeds) $\pm$ the half-width of its 95\% confidence interval over rounds. Every word-based and graph-detector run was redone for these tables; the word-based numbers match the earlier runs exactly. The graph-first twins were scored right after they were generated. That run saved ROC-AUC, AUPRC, precision, recall and the false-alarm rate per round. Because the test set of each round is fixed, the confusion counts follow exactly from those (TP $=$ recall $\times$ attacks, FP $=$ false-alarm rate $\times$ normal windows), and so do the other thresholded metrics. Scores that need the raw outputs, such as the Brier score, were not saved for that run and are left blank.
 
-\begin{table*}[!tp]
-\caption{Every metric for every training set (mean of six rounds). Left: logistic regression, random forest and XGBoost pooled. Right: graph detector (ten seeds per round; three for the graph-first twins). Real = real logs only; +X = real logs plus X's twins; X alone = twins only. Mis = Mistral, G-f = graph-first GPT. $\downarrow$ = lower is better. -- = not saved for the graph-first run (needs the raw scores).}
-\label{tab:metrics}
-\scriptsize
-\setlength{\tabcolsep}{2.1pt}
-\begin{tabular}{@{}lccccc|cccc||ccccc|cccc@{}}
-\toprule
- & \multicolumn{9}{c||}{Word-based detectors (LR / RF / XGBoost)} & \multicolumn{9}{c}{Graph detector (GraphSAGE)} \\
- & \multicolumn{5}{c|}{Real + twins} & \multicolumn{4}{c||}{Twins only} & \multicolumn{5}{c|}{Real + twins} & \multicolumn{4}{c}{Twins only} \\
-Metric & Real & +Mis & +Qwen & +GPT & +G-f & Mis & Qwen & GPT & G-f & Real & +Mis & +Qwen & +GPT & +G-f & Mis & Qwen & GPT & G-f \\
-\midrule
-ROC-AUC & 0.997 & 0.995 & 0.995 & 0.996 & 0.995 & 0.960 & 0.947 & 0.908 & 0.900 & 0.999 & 0.999 & 0.999 & 0.999 & 0.999 & 0.981 & 0.987 & 0.976 & 0.923 \\
-AUPRC & 0.810 & 0.774 & 0.774 & 0.782 & 0.782 & 0.313 & 0.315 & 0.217 & 0.163 & 0.859 & 0.902 & 0.901 & 0.904 & 0.916 & 0.346 & 0.443 & 0.414 & 0.212 \\
-Recall @ 1\% FPR & 0.902 & 0.877 & 0.880 & 0.884 & 0.898 & 0.647 & 0.582 & 0.458 & 0.365 & 0.975 & 0.989 & 0.992 & 0.991 & 0.996 & 0.732 & 0.752 & 0.716 & 0.438 \\
-Recall @ 0.1\% FPR & 0.687 & 0.669 & 0.669 & 0.665 & -- & 0.144 & 0.192 & 0.105 & -- & 0.767 & 0.833 & 0.852 & 0.849 & -- & 0.157 & 0.309 & 0.310 & -- \\
-FPR @ 90\% recall $\downarrow$ & 0.010 & 0.017 & 0.015 & 0.014 & -- & 0.153 & 0.191 & 0.357 & -- & 0.004 & 0.002 & 0.002 & 0.002 & 0.002 & 0.057 & 0.044 & 0.072 & 0.223 \\
-Brier score $\downarrow$ & 0.003 & 0.003 & 0.003 & 0.003 & -- & 0.025 & 0.077 & 0.423 & -- & 0.003 & 0.002 & 0.002 & 0.002 & -- & 0.007 & 0.026 & 0.015 & -- \\
-Log loss $\downarrow$ & 0.012 & 0.012 & 0.013 & 0.012 & -- & 0.128 & 0.300 & 1.350 & -- & 0.013 & 0.011 & 0.009 & 0.010 & -- & 0.036 & 0.108 & 0.065 & -- \\
-Accuracy & 0.998 & 0.997 & 0.997 & 0.997 & 0.997 & 0.974 & 0.911 & 0.640 & 0.643 & 0.998 & 0.998 & 0.998 & 0.998 & 0.998 & 0.993 & 0.988 & 0.985 & 0.994 \\
-Balanced accuracy & 0.804 & 0.813 & 0.820 & 0.803 & 0.790 & 0.823 & 0.855 & 0.747 & 0.717 & 0.896 & 0.920 & 0.932 & 0.931 & 0.888 & 0.687 & 0.830 & 0.785 & 0.589 \\
-Precision & 0.898 & 0.803 & 0.784 & 0.870 & 0.849 & 0.191 & 0.061 & 0.054 & 0.078 & 0.754 & 0.814 & 0.784 & 0.786 & 0.862 & 0.365 & 0.333 & 0.327 & 0.269 \\
-Recall & 0.608 & 0.627 & 0.640 & 0.606 & 0.581 & 0.671 & 0.798 & 0.854 & 0.791 & 0.793 & 0.840 & 0.864 & 0.864 & 0.776 & 0.379 & 0.670 & 0.582 & 0.179 \\
-Specificity & 1.000 & 0.999 & 0.999 & 0.999 & 0.999 & 0.976 & 0.911 & 0.639 & 0.642 & 0.999 & 0.999 & 0.999 & 0.999 & 0.999 & 0.996 & 0.989 & 0.987 & 0.998 \\
-NPV & 0.998 & 0.998 & 0.998 & 0.998 & 0.998 & 0.998 & 0.999 & 0.787 & 0.817 & 0.999 & 0.999 & 0.999 & 0.999 & 0.999 & 0.997 & 0.998 & 0.998 & 0.996 \\
-F1 & 0.702 & 0.680 & 0.681 & 0.689 & 0.668 & 0.264 & 0.104 & 0.094 & 0.115 & 0.757 & 0.818 & 0.815 & 0.813 & 0.803 & 0.326 & 0.390 & 0.360 & 0.208 \\
-F2 & 0.639 & 0.643 & 0.652 & 0.632 & 0.609 & 0.383 & 0.199 & 0.175 & 0.191 & 0.775 & 0.829 & 0.842 & 0.840 & 0.784 & 0.340 & 0.487 & 0.428 & 0.189 \\
-MCC & 0.725 & 0.696 & 0.695 & 0.711 & 0.689 & 0.323 & 0.188 & 0.150 & 0.161 & 0.764 & 0.822 & 0.819 & 0.818 & 0.810 & 0.344 & 0.433 & 0.394 & 0.213 \\
-Cohen's $\kappa$ & 0.700 & 0.679 & 0.680 & 0.688 & 0.666 & 0.259 & 0.096 & 0.086 & 0.108 & 0.756 & 0.818 & 0.814 & 0.812 & 0.802 & 0.323 & 0.386 & 0.356 & 0.206 \\
-G-mean & 0.772 & 0.785 & 0.794 & 0.771 & 0.755 & 0.795 & 0.848 & 0.608 & 0.544 & 0.881 & 0.914 & 0.927 & 0.926 & 0.876 & 0.577 & 0.803 & 0.740 & 0.361 \\
-FPR $\downarrow$ & 0.000 & 0.001 & 0.001 & 0.001 & 0.001 & 0.024 & 0.089 & 0.361 & 0.358 & 0.001 & 0.001 & 0.001 & 0.001 & 0.001 & 0.004 & 0.011 & 0.013 & 0.002 \\
-FNR $\downarrow$ & 0.392 & 0.373 & 0.360 & 0.394 & 0.419 & 0.329 & 0.202 & 0.146 & 0.209 & 0.207 & 0.160 & 0.136 & 0.136 & 0.224 & 0.621 & 0.330 & 0.418 & 0.821 \\
-Attacks caught & 0.995 & 1.000 & 1.000 & 1.000 & -- & 0.975 & 1.000 & 1.000 & -- & 0.989 & 1.000 & 1.000 & 1.000 & 1.000 & 0.831 & 0.994 & 0.994 & 0.639 \\
-AUPRC, attack days & 0.887 & 0.883 & 0.884 & 0.882 & -- & 0.638 & 0.675 & 0.591 & 0.539 & 0.933 & 0.965 & 0.968 & 0.964 & 0.966 & 0.683 & 0.774 & 0.770 & 0.613 \\
-F1, attack days & 0.723 & 0.738 & 0.744 & 0.727 & -- & 0.604 & 0.617 & 0.542 & -- & 0.838 & 0.892 & 0.904 & 0.904 & 0.858 & 0.440 & 0.630 & 0.581 & 0.256 \\
-MCC, attack days & 0.694 & 0.708 & 0.708 & 0.703 & -- & 0.485 & 0.479 & 0.325 & -- & 0.799 & 0.863 & 0.876 & 0.877 & 0.833 & 0.393 & 0.528 & 0.498 & 0.221 \\
-\bottomrule
-\end{tabular}
-\end{table*}
+
 
 
 \section{Structure-aware generator}

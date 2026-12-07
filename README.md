@@ -23,14 +23,15 @@ when) and code turns it into log rows after a checker has signed off on it. We c
 | Do the twins look real? | To a person, yes. To a simple classifier, no: it separates twins from real windows with AUC 0.98-1.00. |
 | Do they keep the attack chain? | Every attack stage we asked for shows up, but only 5-9% of the real parent-to-child process links survive. |
 | Can twin-trained detectors catch real attacks? | Not well. AUPRC 0.21-0.33 against 0.81 for real logs, worse in 6 of 6 rounds. |
-| Does adding twins to real logs help? | It barely moves anything. ROC-AUC, accuracy and specificity change by 0.002 or less. AUPRC goes from 0.81 to 0.77-0.78 for the word-based detectors and from 0.86 to 0.90-0.92 for the graph detector. Only one of those changes holds in all six rounds. |
+| Does adding twins to real logs help? | Not beyond the noise. Word-based detectors get slightly worse (AUPRC 0.81 ± 0.10 to 0.77-0.78). The graph detector moves from 0.86 ± 0.08 to 0.90-0.92, but every 95% confidence interval for that change includes zero. |
 | Does the detector learn the generator? | For GPT, yes: it flags 36% of real normal windows and 0% of GPT's own normal twins. |
 | Does graph-first generation fix it? | It fixes the logs (chain overlap 0.05 to 0.20, no placeholders) but not the detectors. |
 
 We report 21 metrics for every detector and training set, not just AUPRC: AUROC, AUPRC, recall at 1% and 0.1%
 false-alarm rate, false-alarm rate at 90% recall, Brier score, log loss, accuracy, balanced accuracy,
 precision, recall, specificity, NPV, F1, F2, MCC, Cohen's kappa, G-mean, FPR, FNR, and the share of whole
-attacks caught. Each one is also computed on attack days only. The full tables are in
+attacks caught. Each one is also computed on attack days only, and every number comes with a 95%
+confidence interval over the six rounds. The full tables are in
 `final_results/full_metrics/`.
 
 ## Layout

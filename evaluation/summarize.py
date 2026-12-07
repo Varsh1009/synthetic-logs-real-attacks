@@ -5,15 +5,18 @@ Averaging: runs are averaged inside each round first, then the six rounds are av
 counts equally. "LR/RF/XGB" pools the word-based runs of a round (LR once, RF and XGBoost with five seeds
 each, so 11 runs), which is how the paper has always reported them.
 
-Paired tests: for each metric we compare two training sets round by round (six pairs) and report how many
-rounds A beats B and the two-sided Wilcoxon signed-rank p. With six rounds the smallest possible p is 0.031.
+Uncertainty: every mean comes with a 95% confidence interval over the six rounds (t distribution, 5 degrees
+of freedom), written to summary_ci.csv as the half-width, so a value reads mean +- half-width.
+
+Paired tests: for each metric we compare two training sets round by round (six pairs) and report the mean
+difference with its 95% confidence interval, how many rounds A beats B, and the two-sided Wilcoxon signed-rank p. With six rounds the smallest possible p is 0.031.
 "Beats" respects the metric's direction (lower is better for FPR, FNR, Brier, log loss, FPR at 90% recall).
 
     python evaluation/summarize.py
 """
 import os, sys
 import numpy as np, pandas as pd
-from scipy.stats import wilcoxon
+from scipy.stats import wilcoxon, t as student_t
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -35,6 +38,12 @@ def per_round(df):
     return out
 
 
+def ci_half(x):
+    """Half-width of the 95% t confidence interval of the mean of x (one value per round)."""
+    x = pd.Series(x).dropna()
+    return float(student_t.ppf(0.975, len(x) - 1) * x.std(ddof=1) / np.sqrt(len(x))) if len(x) > 1 else np.nan
+
+
 def paired(rounds, det, a, b):
     rows = []
     A, B = rounds.loc[(det, a)], rounds.loc[(det, b)]
@@ -44,7 +53,9 @@ def paired(rounds, det, a, b):
         sign = -1 if m.removeprefix('ad_') in LOWER_BETTER else 1
         better = int((sign * d > 0).sum())
         p = wilcoxon(d).pvalue if len(d) > 1 and (d != 0).any() else 1.0
+        h = ci_half(d)
         rows.append(dict(detector=det, a=a, b=b, metric=m, mean_a=A[m].mean(), mean_b=B[m].mean(), diff=d.mean(),
+                         diff_ci_low=d.mean() - h, diff_ci_high=d.mean() + h,
                          rounds_a_better=better, n_rounds=len(d), p_wilcoxon=p))
     return rows
 
@@ -59,6 +70,7 @@ rounds.reset_index().to_csv(os.path.join(R, 'per_round.csv'), index=False)
 
 summary = rounds.groupby(['detector', 'train_on']).mean()
 summary.reset_index().to_csv(os.path.join(R, 'summary.csv'), index=False)
+rounds.groupby(['detector', 'train_on']).agg(ci_half).reset_index().to_csv(os.path.join(R, 'summary_ci.csv'), index=False)
 
 gens = sorted({t for t in summary.index.get_level_values(1) if t != 'real' and not t.startswith('real +')})
 tests = []
@@ -82,4 +94,4 @@ for det in ['LR/RF/XGB', 'logreg', 'random_forest', 'xgboost', 'graph']:
         print(summary.loc[det][[c for c in show if c in summary]].round(3).to_string())
 key = tests[tests.metric.isin(['AUPRC', 'F1', 'MCC', 'recall', 'precision', 'FPR', 'AUROC']) & tests.a.str.startswith('real +')]
 print('\n== real + twins vs real ==')
-print(key.round(4).to_string(index=False))
+print(key[['detector', 'a', 'metric', 'mean_a', 'mean_b', 'diff', 'diff_ci_low', 'diff_ci_high', 'rounds_a_better', 'p_wilcoxon']].round(4).to_string(index=False))

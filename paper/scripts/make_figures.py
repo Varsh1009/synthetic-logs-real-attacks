@@ -215,6 +215,10 @@ save(fig, 'structure_aware')
 FM = RES / 'full_metrics' / 'summary.csv'
 if FM.exists():
     fm = pd.read_csv(FM).set_index(['detector', 'train_on'])
+    import numpy as np
+    _pt = pd.read_csv(RES / 'full_metrics' / 'paired_tests.csv')
+    _pt = _pt[_pt.b == 'real']
+    pt = {(r.detector, r.a, r.metric): (r.diff_ci_low, r.diff_ci_high) for r in _pt.itertuples()}
     rows = [('AUROC', 'AUROC'), ('AUPRC', 'AUPRC'), ('recall_at_1pct_FPR', 'Recall @ 1% FPR'), ('F1', 'F1'),
             ('precision', 'Precision'), ('recall', 'Recall'), ('MCC', 'MCC'), ('balanced_accuracy', 'Balanced acc.'),
             ('specificity', 'Specificity'), ('accuracy', 'Accuracy')]
@@ -230,6 +234,11 @@ if FM.exists():
             for src, filled in ((g, False), (f'real + {g}', True)):
                 if (det, src) not in fm.index: continue
                 v = [fm.loc[(det, src), m] - real[m] for m, _ in rows]
+                # 95% confidence interval of the paired difference over the six rounds
+                lo = [pt.get((det, src, m), (np.nan, np.nan))[0] for m, _ in rows]
+                hi = [pt.get((det, src, m), (np.nan, np.nan))[1] for m, _ in rows]
+                ys = [i + dy for i in range(len(rows))]
+                ax.hlines(ys, lo, hi, color=cc, lw=.7, alpha=.75, zorder=2)
                 ax.scatter(v, [i + dy for i in range(len(rows))], s=13, marker=mk, zorder=3, linewidths=.8,
                            facecolors=cc if filled else 'white', edgecolors=cc,
                            label=(f'{lab}: real + twins' if filled else f'{lab}: twins only'))
