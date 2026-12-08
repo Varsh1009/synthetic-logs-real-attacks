@@ -22,7 +22,7 @@ when) and code turns it into log rows after a checker has signed off on it. We c
 |---|---|
 | Do the twins look real? | To a person, yes. To a simple classifier, no: it separates twins from real windows with AUC 0.98-1.00. |
 | Do they keep the attack chain? | Every attack stage we asked for shows up, but only 5-9% of the real parent-to-child process links survive. |
-| Can twin-trained detectors catch real attacks? | Not well. AUPRC 0.21-0.33 against 0.81 for real logs, worse in 6 of 6 rounds. |
+| Can twin-trained detectors catch real attacks? | Not well. AUPRC 0.22-0.32 against 0.81 for real logs, worse in 6 of 6 rounds. |
 | Does adding twins to real logs help? | Not beyond the noise. Word-based detectors get slightly worse (AUPRC 0.81 ± 0.10 to 0.77-0.78). The graph detector moves from 0.86 ± 0.08 to 0.90-0.92, but every 95% confidence interval for that change includes zero. |
 | Does the detector learn the generator? | For GPT, yes: it flags 36% of real normal windows and 0% of GPT's own normal twins. |
 | Does graph-first generation fix it? | It fixes the logs (chain overlap 0.05 to 0.20, no placeholders) but not the detectors. |
