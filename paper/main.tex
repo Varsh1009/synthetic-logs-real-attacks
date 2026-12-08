@@ -14,8 +14,6 @@
 \fi
 \usepackage{booktabs}
 \usepackage{multirow}
-\usepackage{tikz}
-\usetikzlibrary{positioning,arrows.meta,fit,backgrounds}
 \usepackage{xcolor}
 
 \definecolor{realc}{HTML}{1F5FBF}
@@ -123,26 +121,8 @@ McHugh's critique of the DARPA 1998--99 datasets showed early on that artifacts 
 
 \begin{figure*}[t]
 \centering
-\begin{tikzpicture}[
-  font=\sffamily\scriptsize,
-  box/.style={draw, rounded corners=3pt, align=center, minimum height=9mm, inner sep=3.5pt, line width=0.6pt},
-  arr/.style={-{Stealth[length=1.8mm]}, line width=0.7pt, draw=black!55},
-  node distance=3.5mm and 6mm]
-\node[box, fill=realc!10, draw=realc, text width=28mm] (real) {\textbf{Real logs}\\ATLASv2 Sysmon + Security\\REAPr process labels};
-\node[box, fill=gptc!8, draw=gptc, text width=28mm, below=of real] (llm) {\textbf{LLM twins}\\GPT-4.1-mini, Mistral 7B,\\Qwen 2.5 7B (582 each)};
-\node[box, fill=black!5, draw=black!45, text width=28mm, below=of llm] (old) {\textbf{Published datasets}\\EvidenceForge, Mordor,\\AIT-LDS, CAM-LDS};
-\node[box, fill=yellow!12, draw=black!55, text width=31mm, right=11mm of llm] (fmt) {\textbf{One common format}\\2-minute window per host:\\process events + file and\\network summary, names masked};
-\node[box, text width=23mm, right=8mm of fmt, yshift=11mm] (c1) {Normal days};
-\node[box, text width=23mm, right=8mm of fmt] (c2) {Attack day\\(normal + attack)};
-\node[box, text width=23mm, right=8mm of fmt, yshift=-11mm] (c3) {Attack only};
-\node[box, fill=qwenc!8, draw=qwenc, text width=37mm, right=10mm of c1, yshift=-1mm] (r12) {\textbf{RQ1--2: compare the logs}\\real-vs-twin classifier, overlap,\\attack stages, process chains};
-\node[box, fill=mistc!8, draw=mistc, text width=37mm, right=10mm of c3, yshift=1mm] (r34) {\textbf{RQ3--4: train detectors}\\on real / twins / both; always\\test on unseen real attacks};
-\foreach \s in {real,llm,old} \draw[arr] (\s.east) -- (fmt.west);
-\foreach \c in {c1,c2,c3} \draw[arr] (fmt.east) -- (\c.west);
-\draw[arr] (c1.east) -- (r12.west); \draw[arr] (c2.east) -- (r12.west);
-\draw[arr] (c2.east) -- (r34.west); \draw[arr] (c3.east) -- (r34.west);
-\draw[arr, dashed] (real.south) -- node[left, font=\sffamily\tiny, align=right]{each real window\\gets one twin per LLM} (llm.north);
-\end{tikzpicture}
+\includegraphics{figures/pipeline.pdf}
+\Description{How the study fits together.}
 \caption{How the study fits together. Everything goes through the same windowing, so we compare the data and not the formatting. Every detector is scored only on real attacks from an exploit it never saw in training.}
 \label{fig:pipeline}
 \end{figure*}
@@ -200,6 +180,7 @@ Runs with different random seeds inside a round are not independent, so we avera
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/rq1_fidelity.pdf}
+\Description{Bar charts: a classifier separates twins from real windows almost perfectly, and twins overlap only partly with real normal windows.}
 \caption{RQ1. (a) A simple classifier tells real attack windows and twins apart almost perfectly; for normal windows it scores 1.000 for all three models. (b) How much the twins overlap with real normal windows. Real training days and real test days only share 0.35, so that is the realistic ceiling.}
 \label{fig:rq1}
 \end{figure*}
@@ -214,6 +195,7 @@ Second, we measured overlap: the Jaccard similarity between twins and real norma
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/rq2_structure.pdf}
+\Description{Bar charts: twins keep few of the real parent-to-child links, and each model fails the checker in its own way.}
 \caption{RQ2. (a) Share of the real window's parent-to-child links that its twin reproduces. (b) Problems our checker found, per model. Each model breaks the logs in its own way.}
 \label{fig:rq2}
 \end{figure*}
@@ -231,6 +213,7 @@ The checker also shows that every model fails in its own way (Figure~\ref{fig:rq
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/rq3_rounds.pdf}
+\Description{RQ3, the main result.}
 \caption{RQ3, the main result. (a) AUPRC on the hidden real attacks, one group of bars per round. Real logs win every round against every generator. (b) Published synthetic datasets do even worse; the dashed line is the real-log average.}
 \label{fig:rq3}
 \end{figure*}
@@ -266,6 +249,7 @@ Real + Qwen & 0.77{\tiny$\pm$0.09} & 0.68{\tiny$\pm$0.09} & 0.90{\tiny$\pm$0.04}
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/all_metrics.pdf}
+\Description{Every metric, measured against the same detector trained on real logs only (the blue line at zero; the shaded band is pm0.03).}
 \caption{Every metric, measured against the same detector trained on real logs only (the blue line at zero; the shaded band is $\pm$0.03). Markers are the mean paired difference over six rounds; horizontal bars are its 95\% confidence interval. Filled: real logs plus twins, whose intervals cross zero for the graph detector. Open: twins alone, which fall far behind on almost every metric. The few open markers to the right (recall, balanced accuracy) come from detectors that flag a large share of everything.}
 \label{fig:allmetrics}
 \end{figure*}
@@ -296,6 +280,7 @@ Not all of our results are negative. Trained on real logs, our graph detector re
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/structure_aware.pdf}
+\Description{GPT-4.1-mini twins written as free text (open circles) and graph-first (filled).}
 \caption{GPT-4.1-mini twins written as free text (open circles) and graph-first (filled). Green: better, red: worse. The graph-first twins are much better logs, but detectors trained on them are no better, and the false alarms on real normal windows do not move (both versions at 36\%). Blue ticks: detectors trained on real logs, from the same rerun.}
 \label{fig:structure}
 \end{figure}
@@ -479,6 +464,7 @@ MCC, attack days & 0.799{\tiny$\pm$0.157} & 0.863{\tiny$\pm$0.079} & 0.876{\tiny
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=\columnwidth]{figures/rq4_bias.pdf}
+\Description{Bar charts of false alarms on real normal windows by training data, and of the GPT-trained detector on GPT twins versus real windows.}
 \caption{RQ4. (a) False alarms on real normal windows by training data. Mean of LR, RF and XGBoost. (b) Detectors trained on GPT's twins flag almost none (0.03\%) of GPT's own held-out normal twins, but over a third of real normal windows.}
 \label{fig:rq4}
 \end{figure}
@@ -502,66 +488,23 @@ Qwen & -- $\rightarrow$ winword; -- $\rightarrow$ eqnedt32; eqnedt32 $\rightarro
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=\columnwidth]{figures/scarcity.pdf}
+\Description{With only k real attacks, adding their twins (orange) is no better than copying those same attacks (blue).}
 \caption{With only $k$ real attacks, adding their twins (orange) is no better than copying those same attacks (blue). The shaded band covers the three LLMs.}
 \label{fig:scarcity}
 \end{figure}
 
 \begin{figure}[!htbp]
 \centering
-\begin{tikzpicture}[font=\sffamily\scriptsize,
-  p/.style={draw, rounded corners=2pt, fill=white, inner sep=2pt, minimum height=4mm, line width=.5pt},
-  e/.style={-{Stealth[length=1.4mm]}, line width=.7pt},
-  x=1mm, y=1mm]
-\node[font=\sffamily\footnotesize\bfseries, realc] at (16, 30) {Real attack window};
-\node[p] (w) at (4, 22) {winword};
-\node[p] (s0) at (28, 22) {svchost};
-\node[p] (q) at (16, 12) {eqnedt32};
-\node[p] (r) at (16, 2) {regsvr32};
-\node[p] (wf) at (30, 12) {werfault};
-\node[font=\tiny, black!60] at (4, 16.5) {no child};
-\node[font=\tiny, black!55, draw=black!30, dashed, rounded corners=1pt, inner sep=1.5pt] (out) at (16, 22) {outside window};
-\draw[e, dashed, black!45] (out) -- (q);
-\draw[e] (q) -- (r);
-\draw[e] (s0) -- (wf);
-\node[font=\tiny, align=center, black!70] at (16, -5) {regsvr32 fetches a script\\from the attacker's server};
-\begin{scope}[xshift=44mm]
-\node[font=\sffamily\footnotesize\bfseries, gptc] at (16, 30) {GPT-4.1-mini twin};
-\node[p] (w2) at (6, 22) {winword};
-\node[p] (q2) at (6, 12) {eqnedt32};
-\node[p] (r2) at (6, 2) {regsvr32};
-\node[p] (d2) at (24, 2) {dllhost};
-\node[p] (s2) at (24, 12) {svchost};
-\node[p] (wf2) at (24, 22) {werfault};
-\draw[e, badc] (w2) -- (q2);
-\draw[e] (q2) -- (r2);
-\draw[e, badc] (r2) -- (d2);
-\draw[e, badc] (d2) -- (s2);
-\draw[e] (s2) -- (wf2);
-\node[font=\tiny, align=center, black!70] at (15, -5) {whole chain in 1.1\,s;\\script named exploit.sct};
-\end{scope}
-\end{tikzpicture}
+\includegraphics{figures/case_graph.pdf}
+\Description{Case 1 drawn as process graphs.}
 \caption{Case 1 drawn as process graphs. The twin has the right programs, but the red links never appear in the real log, and the story reads like a textbook description of the exploit.}
 \label{fig:casegraph}
 \end{figure}
 
 \begin{figure}[!htbp]
 \centering
-\begin{tikzpicture}[font=\sffamily\scriptsize, x=7.4mm, y=4.2mm]
-\foreach \g in {1,...,6} \node at (\g, 0.9) {G\g};
-\foreach \r in {1,...,6} {
-  \node[anchor=east] at (0.45, -\r+0.5) {Round \r};
-  \foreach \g in {1,...,6} {
-    \ifnum\g=\r
-      \fill[mistc!85, rounded corners=1pt] (\g-0.45, -\r+0.1) rectangle (\g+0.45, -\r+0.9);
-    \else
-      \fill[realc!22, rounded corners=1pt] (\g-0.45, -\r+0.1) rectangle (\g+0.45, -\r+0.9);
-    \fi
-  }
-}
-\fill[realc!22] (7.0,-1.9) rectangle (7.5,-1.4); \node[anchor=west] at (7.55,-1.65) {train};
-\fill[mistc!85] (7.0,-3.1) rectangle (7.5,-2.6); \node[anchor=west] at (7.55,-2.85) {hidden test};
-\node[anchor=west, align=left, text width=22mm] at (7.0,-4.8) {Normal days: train Jul 15--17, test Jul 18--19};
-\end{tikzpicture}
+\includegraphics{figures/loo_split.pdf}
+\Description{Leave-one-exploit-out testing.}
 \caption{Leave-one-exploit-out testing. Each round hides one CVE group completely and tests only on it.}
 \label{fig:splits}
 \end{figure}
@@ -569,6 +512,7 @@ Qwen & -- $\rightarrow$ winword; -- $\rightarrow$ eqnedt32; eqnedt32 $\rightarro
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.85\columnwidth]{figures/fingerprints.pdf}
+\Description{Share of normal windows that contain a placeholder domain (such as example.com), a documentation IP range or a dummy ID.}
 \caption{Share of normal windows that contain a placeholder domain (such as \tw{example.com}), a documentation IP range or a dummy ID. Real logs never do.}
 \label{fig:fingerprints}
 \end{figure}
@@ -576,6 +520,7 @@ Qwen & -- $\rightarrow$ winword; -- $\rightarrow$ eqnedt32; eqnedt32 $\rightarro
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.9\columnwidth]{figures/gnn_vs_tfidf.pdf}
+\Description{Trained on real logs, the graph detector beats the word-based detector on five of the six hidden exploits (ten seeds per round).}
 \caption{Trained on real logs, the graph detector beats the word-based detector on five of the six hidden exploits (ten seeds per round).}
 \label{fig:gnn}
 \end{figure}
@@ -583,6 +528,7 @@ Qwen & -- $\rightarrow$ winword; -- $\rightarrow$ eqnedt32; eqnedt32 $\rightarro
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.9\columnwidth]{figures/attackday.pdf}
+\Description{Attack-day-only scoring for the graph detector.}
 \caption{Attack-day-only scoring for the graph detector. Real logs stay on top for every hidden exploit.}
 \label{fig:attackday}
 \end{figure}

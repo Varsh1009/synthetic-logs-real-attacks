@@ -1,0 +1,51 @@
+\documentclass[border=0pt]{standalone}
+\usepackage{iftex}
+\ifPDFTeX
+  \renewcommand{\rmdefault}{ptm}
+  \renewcommand{\sfdefault}{phv}
+\else
+  \usepackage{fontspec}
+  \setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+  \setsansfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\fi
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds}
+\usepackage{xcolor}
+
+\definecolor{realc}{HTML}{1F5FBF}
+\definecolor{mistc}{HTML}{E07B28}
+\definecolor{qwenc}{HTML}{2A9D6A}
+\definecolor{gptc}{HTML}{8A4FBF}
+\definecolor{badc}{HTML}{C0392B}
+\newcommand{\bad}[1]{\textcolor{badc}{#1}}
+\newcommand{\tw}[1]{\texttt{\small #1}}
+\makeatletter
+\renewcommand\normalsize{\fontsize{9}{11}\selectfont}
+\renewcommand\small{\fontsize{8}{10}\selectfont}
+\renewcommand\scriptsize{\fontsize{6}{7}\selectfont}
+\renewcommand\tiny{\fontsize{5}{6}\selectfont}
+\makeatother
+\begin{document}
+\normalsize
+\small
+\begin{tikzpicture}[
+  font=\sffamily\scriptsize,
+  box/.style={draw, rounded corners=3pt, align=center, minimum height=9mm, inner sep=3.5pt, line width=0.6pt},
+  arr/.style={-{Stealth[length=1.8mm]}, line width=0.7pt, draw=black!55},
+  node distance=3.5mm and 6mm]
+\node[box, fill=realc!10, draw=realc, text width=28mm] (real) {\textbf{Real logs}\\ATLASv2 Sysmon + Security\\REAPr process labels};
+\node[box, fill=gptc!8, draw=gptc, text width=28mm, below=of real] (llm) {\textbf{LLM twins}\\GPT-4.1-mini, Mistral 7B,\\Qwen 2.5 7B (582 each)};
+\node[box, fill=black!5, draw=black!45, text width=28mm, below=of llm] (old) {\textbf{Published datasets}\\EvidenceForge, Mordor,\\AIT-LDS, CAM-LDS};
+\node[box, fill=yellow!12, draw=black!55, text width=31mm, right=11mm of llm] (fmt) {\textbf{One common format}\\2-minute window per host:\\process events + file and\\network summary, names masked};
+\node[box, text width=23mm, right=8mm of fmt, yshift=11mm] (c1) {Normal days};
+\node[box, text width=23mm, right=8mm of fmt] (c2) {Attack day\\(normal + attack)};
+\node[box, text width=23mm, right=8mm of fmt, yshift=-11mm] (c3) {Attack only};
+\node[box, fill=qwenc!8, draw=qwenc, text width=37mm, right=10mm of c1, yshift=-1mm] (r12) {\textbf{RQ1--2: compare the logs}\\real-vs-twin classifier, overlap,\\attack stages, process chains};
+\node[box, fill=mistc!8, draw=mistc, text width=37mm, right=10mm of c3, yshift=1mm] (r34) {\textbf{RQ3--4: train detectors}\\on real / twins / both; always\\test on unseen real attacks};
+\foreach \s in {real,llm,old} \draw[arr] (\s.east) -- (fmt.west);
+\foreach \c in {c1,c2,c3} \draw[arr] (fmt.east) -- (\c.west);
+\draw[arr] (c1.east) -- (r12.west); \draw[arr] (c2.east) -- (r12.west);
+\draw[arr] (c2.east) -- (r34.west); \draw[arr] (c3.east) -- (r34.west);
+\draw[arr, dashed] (real.south) -- node[left, font=\sffamily\tiny, align=right]{each real window\\gets one twin per LLM} (llm.north);
+\end{tikzpicture}
+\end{document}
