@@ -2,7 +2,7 @@
 
 Usage: python make_figures.py --results ../../final_results --twins <dir with mistral/qwen/gpt twins.jsonl> \
        --windows <windows_splits.parquet> --out ../figures
-Numbers that come from the classical-detector notebook runs (RQ1, RQ2 overlap, RQ3 LR/RF/XGB, RQ4)
+Numbers with no saved result file (RQ1 overlap, RQ2 chains, published datasets)
 are copied from the notebook output tables and listed in NOTEBOOK below.
 """
 import argparse, json, re
@@ -41,9 +41,19 @@ NOTEBOOK = dict(
     rounds={'Real': [.71, .83, .76, .86, .89, .85], 'Mistral': [.30, .28, .33, .47, .38, .24],
             'Qwen': [.20, .38, .31, .42, .31, .24], 'GPT': [.19, .21, .20, .31, .23, .14]},
     existing={'Evidence-\nForge': .023, 'Mordor': .046, 'CAM-LDS\n+real\nbenign': .079, 'AIT-LDS\n+real\nattacks': .103},
-    far5={'Real': .006, 'Mistral': .016, 'Qwen': .043, 'GPT': .266},
     far3={'Real': .001, 'Mistral': .026, 'Qwen': .088, 'GPT': .436},
 )
+
+# Numbers that have a saved result file are read from it instead of the notebook copy.
+SA = json.load(open(RES / 'structure_aware' / 'structured_results.json'))
+NOTEBOOK['auc_attack'] = {m: SA['c2st'][m]['attack'] for m in ['GPT-4.1-mini', 'Mistral 7B', 'Qwen 2.5 7B']}
+_pr = pd.read_csv(RES / 'full_metrics' / 'per_round.csv')
+_pr = _pr[_pr.detector == 'LR/RF/XGB'].set_index(['train_on', 'fold']).AUPRC.unstack()
+NOTEBOOK['rounds'] = {'Real': list(_pr.loc['real']), 'Mistral': list(_pr.loc['Mistral 7B']),
+                      'Qwen': list(_pr.loc['Qwen 2.5 7B']), 'GPT': list(_pr.loc['GPT-4.1-mini'])}
+_sm = pd.read_csv(RES / 'full_metrics' / 'summary.csv').query("detector == 'LR/RF/XGB'").set_index('train_on')
+NOTEBOOK['far3'] = {'Real': _sm.FPR['real'], 'Mistral': _sm.FPR['Mistral 7B'], 'Qwen': _sm.FPR['Qwen 2.5 7B'], 'GPT': _sm.FPR['GPT-4.1-mini']}
+GPT_OWN = _sm['FAR_own_twins_GPT-4.1-mini']['GPT-4.1-mini']
 
 def save(fig, name):
     fig.savefig(OUT / f'{name}.pdf'); plt.close(fig)
@@ -142,12 +152,12 @@ save(fig, 'scarcity')
 
 # ---------- Fig: RQ4 false alarms ----------
 fig, (l, r) = plt.subplots(1, 2, figsize=(W1, 1.55), gridspec_kw={'width_ratios': [1.5, 1]})
-k = list(NOTEBOOK['far5']); v = [100 * NOTEBOOK['far5'][x] for x in k]
+k = list(NOTEBOOK['far3']); v = [100 * NOTEBOOK['far3'][x] for x in k]
 bs = l.bar(range(4), v, color=[C['real'], C['mistral'], C['qwen'], C['gpt']], width=.62); barlabels(l, bs, '{:.1f}%', .4)
-l.set_xticks(range(4), ['Real', 'Mistral', 'Qwen', 'GPT']); l.set_ylim(0, 32); l.set_xlabel('Training data')
-l.set_ylabel('False alarms on real benign (%)'); l.set_title('(a) Mean of 5 detectors', loc='left')
-bs = r.bar([0, 1], [0.0, 26.6], color=['#d7c6ea', C['gpt']], width=.55); barlabels(r, bs, '{:.1f}%', .4)
-r.set_xticks([0, 1], ['GPT clean\nbenign twins', 'real\nbenign']); r.set_ylim(0, 32)
+l.set_xticks(range(4), ['Real', 'Mistral', 'Qwen', 'GPT']); l.set_ylim(0, 42); l.set_xlabel('Training data')
+l.set_ylabel('False alarms on real benign (%)'); l.set_title('(a) Mean of LR, RF, XGBoost', loc='left')
+bs = r.bar([0, 1], [100 * GPT_OWN, 100 * NOTEBOOK['far3']['GPT']], color=['#d7c6ea', C['gpt']], width=.55); barlabels(r, bs, '{:.1f}%', .4)
+r.set_xticks([0, 1], ['GPT held-out\nbenign twins', 'real\nbenign']); r.set_ylim(0, 42)
 r.set_title('(b) GPT-trained detector', loc='left')
 fig.tight_layout(w_pad=.8); save(fig, 'rq4_bias')
 

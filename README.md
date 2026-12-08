@@ -20,11 +20,11 @@ when) and code turns it into log rows after a checker has signed off on it. We c
 
 | Question | Short answer |
 |---|---|
-| Do the twins look real? | To a person, yes. To a simple classifier, no: it separates twins from real windows with AUC 0.98-1.00. |
+| Do the twins look real? | To a person, yes. To a simple classifier, no: it separates twins from real windows with ROC-AUC 0.999-1.000. |
 | Do they keep the attack chain? | Every attack stage we asked for shows up, but only 5-9% of the real parent-to-child process links survive. |
 | Can twin-trained detectors catch real attacks? | Not well. AUPRC 0.22-0.32 against 0.81 for real logs, worse in 6 of 6 rounds. |
-| Does adding twins to real logs help? | Not beyond the noise. Word-based detectors get slightly worse (AUPRC 0.81 ± 0.10 to 0.77-0.78). The graph detector moves from 0.86 ± 0.08 to 0.90-0.92, but every 95% confidence interval for that change includes zero. |
-| Does the detector learn the generator? | For GPT, yes: it flags 36% of real normal windows and 0% of GPT's own normal twins. |
+| Does adding twins to real logs help? | No. Word-based detectors get slightly worse (AUPRC 0.81 ± 0.10 to 0.77-0.78, a small drop whose interval stays below zero). The graph detector moves from 0.86 ± 0.08 to 0.90-0.92, but every 95% confidence interval for that change includes zero. |
+| Does the detector learn the generator? | For GPT, yes: it flags 36% of real normal windows and only 0.03% of GPT's own held-out normal twins. |
 | Does graph-first generation fix it? | It fixes the logs (chain overlap 0.05 to 0.20, no placeholders) but not the detectors. |
 
 We report 21 metrics for every detector and training set, not just AUPRC: AUROC, AUPRC, recall at 1% and 0.1%
