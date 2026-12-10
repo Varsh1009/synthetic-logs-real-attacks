@@ -9,7 +9,7 @@
   \setsansfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
 \fi
 \usepackage{tikz}
-\usetikzlibrary{positioning,arrows.meta,fit,backgrounds}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds,calc}
 \usepackage{xcolor}
 
 \definecolor{realc}{HTML}{1F5FBF}
@@ -32,20 +32,39 @@
   font=\sffamily\scriptsize,
   box/.style={draw, rounded corners=3pt, align=center, minimum height=9mm, inner sep=3.5pt, line width=0.6pt},
   arr/.style={-{Stealth[length=1.8mm]}, line width=0.7pt, draw=black!55},
-  node distance=3.5mm and 6mm]
-\node[box, fill=realc!10, draw=realc, text width=28mm] (real) {\textbf{Real logs}\\ATLASv2 Sysmon + Security\\REAPr process labels};
-\node[box, fill=gptc!8, draw=gptc, text width=28mm, below=of real] (llm) {\textbf{LLM twins}\\GPT-4.1-mini, Mistral 7B,\\Qwen 2.5 7B (582 each)};
-\node[box, fill=black!5, draw=black!45, text width=28mm, below=of llm] (old) {\textbf{Published datasets}\\EvidenceForge, Mordor,\\AIT-LDS, CAM-LDS};
-\node[box, fill=yellow!12, draw=black!55, text width=31mm, right=11mm of llm] (fmt) {\textbf{One common format}\\2-minute window per host:\\process events + file and\\network summary, names masked};
-\node[box, text width=23mm, right=8mm of fmt, yshift=11mm] (c1) {Normal days};
-\node[box, text width=23mm, right=8mm of fmt] (c2) {Attack day\\(normal + attack)};
-\node[box, text width=23mm, right=8mm of fmt, yshift=-11mm] (c3) {Attack only};
-\node[box, fill=qwenc!8, draw=qwenc, text width=37mm, right=10mm of c1, yshift=-1mm] (r12) {\textbf{RQ1--2: compare the logs}\\real-vs-twin classifier, overlap,\\attack stages, process chains};
-\node[box, fill=mistc!8, draw=mistc, text width=37mm, right=10mm of c3, yshift=1mm] (r34) {\textbf{RQ3--4: train detectors}\\on real / twins / both; always\\test on unseen real attacks};
+  head/.style={font=\sffamily\scriptsize\bfseries, text=black!70, anchor=south},
+  node distance=7mm and 6mm]
+% column 1: data sources
+\node[box, fill=realc!10, draw=realc, text width=29mm] (real) {\textbf{Real logs}\\ATLASv2 Windows logs\\(Sysmon + Security),\\10 attacks, process labels};
+\node[box, fill=gptc!8, draw=gptc, text width=29mm, below=9mm of real] (llm) {\textbf{LLM twins}\\GPT-4.1-mini, Mistral 7B,\\Qwen 2.5 7B\\582 twins each (1,746)};
+\node[box, fill=black!5, draw=black!45, text width=29mm, below=of llm] (old) {\textbf{Published datasets}\\EvidenceForge, Mordor,\\AIT-LDS, CAM-LDS};
+% twin arrow, routed outside on the left with its label outside the boxes
+\draw[arr, dashed] (real.west) -- ++(-3mm,0) |- node[pos=0.25, left, align=right, font=\sffamily\scriptsize, text=black!75]{one twin\\per real\\window,\\per LLM} (llm.west);
+% column 2: one format
+\node[box, fill=yellow!12, draw=black!55, text width=30mm, right=12mm of llm] (fmt) {\textbf{One common format}\\one 2-minute window\\per host: process events,\\file and network counts;\\user and host names masked};
+% column 3: splits
+\node[box, text width=25mm, right=9mm of fmt, yshift=15mm] (c1) {\textbf{Normal days}\\5,832 windows};
+\node[box, text width=25mm, right=9mm of fmt] (c2) {\textbf{Attack day}\\68 attack + 200 normal};
+\node[box, text width=25mm, right=9mm of fmt, yshift=-15mm] (c3) {\textbf{Attack only}\\attacker events alone};
+% column 4: questions
+\node[box, fill=qwenc!8, draw=qwenc, text width=39mm, right=12mm of c1, yshift=6mm] (r1) {\textbf{RQ1: Do the twins look real?}\\real-vs-twin classifier, overlap};
+\node[box, fill=qwenc!8, draw=qwenc, text width=39mm, below=3mm of r1] (r2) {\textbf{RQ2: Do they keep the attack chain?}\\parent-to-child process links};
+\node[box, fill=mistc!8, draw=mistc, text width=39mm, below=3mm of r2] (r3) {\textbf{RQ3: Do detectors catch real attacks?}\\4 detectors, trained on real / twins / both};
+\node[box, fill=mistc!8, draw=mistc, text width=39mm, below=3mm of r3] (r4) {\textbf{RQ4: Do detectors learn the LLM?}\\false alarms on real vs.\ twin normals};
+% arrows
 \foreach \s in {real,llm,old} \draw[arr] (\s.east) -- (fmt.west);
-\foreach \c in {c1,c2,c3} \draw[arr] (fmt.east) -- (\c.west);
-\draw[arr] (c1.east) -- (r12.west); \draw[arr] (c2.east) -- (r12.west);
-\draw[arr] (c2.east) -- (r34.west); \draw[arr] (c3.east) -- (r34.west);
-\draw[arr, dashed] (real.south) -- node[left, font=\sffamily\tiny, align=right]{each real window\\gets one twin per LLM} (llm.north);
+\foreach \c in {c1,c2,c3} \draw[arr] (fmt.east) -- ([xshift=-2.5mm]\c.west);
+\node[draw=black!35, dashed, rounded corners=4pt, inner sep=2.5mm, fit=(c1)(c2)(c3)] (grp) {};
+\coordinate (bus) at ($(grp.east)+(4mm,0)$);
+\draw[line width=0.7pt, draw=black!55] (grp.east) -- (bus);
+\draw[line width=0.7pt, draw=black!55] (bus |- r1.west) -- (bus |- r4.west);
+\foreach \r in {r1,r2,r3,r4} \draw[arr] (bus |- \r.west) -- (\r.west);
+% test protocol note under the splits
+\node[align=center, text width=40mm, font=\sffamily\scriptsize, text=black!75, below=1mm of grp] (note) {Leave-one-exploit-out: six rounds,\\each tested on real attacks from an\\exploit never seen in training};
+% column headings
+\path (real.north) ++(0,2mm) node[head] {1. Data};
+\path (fmt.north |- real.north) ++(0,2mm) node[head] {2. Same format};
+\path (c1.north |- real.north) ++(0,2mm) node[head] {3. Splits};
+\path (r1.north) ++(0,2mm) node[head] {4. Research questions};
 \end{tikzpicture}
 \end{document}

@@ -2,8 +2,9 @@
 
 Usage: python make_figures.py --results ../../final_results --twins <dir with mistral/qwen/gpt twins.jsonl> \
        --windows <windows_splits.parquet> --out ../figures
-Numbers with no saved result file (RQ1 overlap, RQ2 chains, published datasets)
-are copied from the notebook output tables and listed in NOTEBOOK below.
+Every number is read from a saved result file. NOTEBOOK below holds the original notebook values
+as a fallback, and each entry is replaced by the saved result:
+RQ1 overlap (recompute_unbacked.py), published datasets (rebuild_published.py and the Explorer CSV).
 """
 import argparse, json, re
 from pathlib import Path
@@ -54,6 +55,15 @@ NOTEBOOK['rounds'] = {'Real': list(_pr.loc['real']), 'Mistral': list(_pr.loc['Mi
 _sm = pd.read_csv(RES / 'full_metrics' / 'summary.csv').query("detector == 'LR/RF/XGB'").set_index('train_on')
 NOTEBOOK['far3'] = {'Real': _sm.FPR['real'], 'Mistral': _sm.FPR['Mistral 7B'], 'Qwen': _sm.FPR['Qwen 2.5 7B'], 'GPT': _sm.FPR['GPT-4.1-mini']}
 GPT_OWN = _sm['FAR_own_twins_GPT-4.1-mini']['GPT-4.1-mini']
+_rc = json.load(open(RES / 'recomputed_rq1_overlap_and_bias.json'))['jaccard']
+_jb = {r['source']: r['J_mean'] for r in _rc if r['group'] == 'benign'}
+_pub = json.load(open(RES / 'published_datasets' / 'published_results.json'))
+NOTEBOOK['jaccard'] = {'Real vs real': _jb['real vs real'], 'GPT-4.1-mini': _jb['GPT-4.1-mini'], 'Qwen 2.5 7B': _jb['Qwen 2.5 7B'],
+                       'Mistral 7B': _jb['Mistral 7B']} | {k: _pub['datasets'][k]['jaccard']['benign']['J_mean'] for k in ('EvidenceForge', 'Mordor', 'AIT-LDS')}
+_x2 = pd.read_csv(RES / 'published_datasets' / 'x2_g1_fair_metrics_grouped_explorer.csv')
+_x2 = _x2.groupby(['train_on', 'fold']).AUPRC.mean().groupby('train_on').mean()
+NOTEBOOK['existing'] = {'Evidence-\nForge': _x2['evidenceforge'], 'Mordor': _x2['mordor'],
+                        'CAM-LDS\n+real\nbenign': _x2['camlds + real benign'], 'AIT-LDS\n+real\nattacks': _x2['ait + real attacks']}
 
 def save(fig, name):
     fig.savefig(OUT / f'{name}.pdf'); plt.close(fig)

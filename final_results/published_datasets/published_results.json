@@ -1,0 +1,652 @@
+{
+ "description": "Rebuild the four published log datasets from scratch and recompute the paper's numbers for them.\n\nDatasets (same sources, versions and parsers as finalproject.ipynb Part B):\n  EvidenceForge v2.1.2 (generated locally, 4 scenarios), Mordor / OTRF (7 recordings),\n  AIT-LDS v2.1 russellmitchell no-pcaps (benign only), CAM-LDS manifestations_filtered (attack steps only).\n\nNumbers recomputed against the real ATLASv2 windows (~/Desktop/gpt_twins_run/windows_splits.parquet):\n  RQ1  set-Jaccard over process, parent_child, seq3, cmd_token; J_mean = their mean\n       (notebook F1 jaccard_sets/jac; group 'benign' = dataset's benign windows vs ALL real B-condition windows,\n        group 'attack-day attack' = dataset's attack windows vs real attack-day attack windows; notebook groups_for)\n  RQ3  AUPRC on the held-out real CVE group. The paper figure comes from the grouped-validation rerun of Part G1\n       (explorer_eval/extras.py X2, g1g_run, run on Explorer after 3_evaluation.ipynb); plain G1 (random validation\n       split) is computed as well for comparison. Leave-one-CVE-group-out over G1..G6;\n       training set per round = the dataset alone if it has both classes, dataset + real benign training windows\n       if it is attack-only (CAM-LDS), dataset + real attack training windows if it is benign-only (AIT-LDS)\n       (notebook train_sets); TF-IDF (min_df=2) fitted on the training set; logistic regression (seed 0),\n       random forest (200 trees) and XGBoost (300 trees, CPU) with seeds 0-4; F1-best threshold on a ~20% validation\n       split (X2: StratifiedGroupKFold over host_scenario_day groups; G1: random stratified); AUPRC = average_precision_score on the real test windows\n       (real attack-day windows of the held-out group + real benign test days). Reported value = mean of\n       all runs in a round, then mean over the six rounds (\"LR/RF/XGB\" pooling, evaluation/summarize.py).\n\nEvery parsing function below is copied unchanged from finalproject.ipynb (cells 5, 20, 22, 24, 26, 28) and the\nX2 validation split from explorer_eval/extras.py; only the\nColab paths (/content, Drive) are replaced by --dl (downloads) and --work (built windows).\n\n    python rebuild_published.py --dl <download dir> --work <build dir> --out <results json> [--seeds 5] [--check-against <windows_all_datasets.parquet>]\nNeeds: pandas, numpy, scikit-learn, xgboost, lxml, pyyaml, curl, git, uv (EvidenceForge needs Python >= 3.12 via uv).\n",
+ "procedure": {
+  "jaccard": "finalproject.ipynb F1 jaccard_sets/jac: sets of process names, parent>child pairs (process_create), ordered triples of create/terminate events (seq3), command-line words [a-z][a-z0-9_.-]{2,}; plain set Jaccard per feature; J_mean = mean of the four. Group benign = dataset windows with y=0 vs all real windows with in_B (5,832); group attack-day attack = dataset windows with y=1 vs real in_BM & y=1 (68).",
+  "auprc_paper": "explorer_eval/extras.py X2 (g1g_run): same as notebook G1 but the 20% threshold-validation split is StratifiedGroupKFold(5, shuffle, random_state=seed) over host_scenario_day groups (first fold with both classes in validation and >=2 attacks in fit; random stratified split as fallback). LR seed 0, RF and XGBoost seeds 0-4; TF-IDF min_df=2 fitted per round on the training set; leave-one-CVE-group-out G1..G6; test = real attack-day windows of the held-out group + real benign test days; AUPRC = average_precision_score. Value = mean of the 11 runs of a round, then mean over the 6 rounds (equal runs per round, so identical to the plain mean the notebook printed).",
+  "auprc_random": "notebook Part G1 (g1_run): identical except a random stratified 80/20 validation split.",
+  "training_sets": "notebook train_sets: dataset alone if it has both classes (EvidenceForge, Mordor); CAM-LDS (attacks only) + real benign training windows of the round; AIT-LDS (benign only) + real attack training windows of the round."
+ },
+ "environment": {
+  "python": "3.11.14",
+  "platform": "macOS-26.6.2-arm64-arm-64bit",
+  "sklearn": "1.8.0",
+  "xgboost": "3.2.0",
+  "seeds_rf_xgb": 5,
+  "real_windows": "<data>/windows_splits.parquet",
+  "n_real_windows": 6139
+ },
+ "build_status": {
+  "evidenceforge": "built",
+  "mordor": "built",
+  "ait": "built",
+  "camlds": "built"
+ },
+ "validation_split_counts": {
+  "grouped": 330,
+  "random": 330
+ },
+ "real_AUPRC_LR_RF_XGB": {
+  "grouped": {
+   "mean": 0.813717327344571,
+   "per_round": {
+    "G1": 0.7084553108569813,
+    "G2": 0.8255598352871243,
+    "G3": 0.7592669715838276,
+    "G4": 0.8569325792140815,
+    "G5": 0.8886490571717846,
+    "G6": 0.8434402099536268
+   },
+   "per_detector": {
+    "logreg": 0.7668519029261721,
+    "random_forest": 0.7865632430627727,
+    "xgboost": 0.850244496510049
+   }
+  },
+  "random": {
+   "mean": 0.809585871148791,
+   "per_round": {
+    "G1": 0.6869457441506652,
+    "G2": 0.790924698069847,
+    "G3": 0.7130378283681927,
+    "G4": 0.893038889121302,
+    "G5": 0.9226383836009504,
+    "G6": 0.8509296835817879
+   },
+   "per_detector": {
+    "logreg": 0.7701400186947299,
+    "random_forest": 0.7841247058826433,
+    "xgboost": 0.8429362069057507
+   }
+  }
+ },
+ "paper_values": {
+  "J_mean_benign": {
+   "evidenceforge": 0.05,
+   "mordor": 0.0,
+   "ait": 0.0
+  },
+  "AUPRC": {
+   "evidenceforge": 0.023,
+   "mordor": 0.046,
+   "camlds": 0.079,
+   "ait": 0.103
+  },
+  "real_AUPRC": 0.813
+ },
+ "datasets": {
+  "EvidenceForge": {
+   "window_counts": {
+    "windows": 2847,
+    "benign": 2819,
+    "attack": 28,
+    "unlabeled": 0,
+    "by_split_label": {
+     "attack/attack": 28,
+     "attack/benign": 2706,
+     "benign/benign": 113
+    },
+    "B": 113,
+    "BM": 2734,
+    "M": 28
+   },
+   "jaccard": {
+    "benign": {
+     "n_source": 2819.0,
+     "n_real": 5832.0,
+     "J_process": 0.10982658959537572,
+     "J_parent_child": 0.044715447154471545,
+     "J_seq3": 0.0014179369018078695,
+     "J_cmd_token": 0.041991601679664065,
+     "J_mean": 0.049487893832829796
+    },
+    "attack-day attack": {
+     "n_source": 28.0,
+     "n_real": 68.0,
+     "J_process": 0.07142857142857142,
+     "J_parent_child": 0.027777777777777776,
+     "J_seq3": 0.0,
+     "J_cmd_token": 0.027538726333907058,
+     "J_mean": 0.03168626888506407
+    }
+   },
+   "train_on": "evidenceforge",
+   "AUPRC_LR_RF_XGB": {
+    "grouped": {
+     "mean": 0.021842698927779163,
+     "per_round": {
+      "G1": 0.036056045209735585,
+      "G2": 0.0094295977676818,
+      "G3": 0.013882420909875652,
+      "G4": 0.029625017374786847,
+      "G5": 0.003973742148113675,
+      "G6": 0.03808937015648142
+     },
+     "per_detector": {
+      "logreg": 0.020296805710939166,
+      "random_forest": 0.02309132188186908,
+      "xgboost": 0.020903254617057245
+     }
+    },
+    "random": {
+     "mean": 0.021898312140622506,
+     "per_round": {
+      "G1": 0.03507753763691876,
+      "G2": 0.009590402771601144,
+      "G3": 0.022134379098185178,
+      "G4": 0.032421273243555454,
+      "G5": 0.00570098106155204,
+      "G6": 0.026465299031922483
+     },
+     "per_detector": {
+      "logreg": 0.053510543630203744,
+      "random_forest": 0.027239670384455794,
+      "xgboost": 0.010234507598872978
+     }
+    }
+   },
+   "paper": {
+    "J_mean_benign": 0.05,
+    "AUPRC": 0.023
+   }
+  },
+  "Mordor": {
+   "window_counts": {
+    "windows": 16,
+    "benign": 6,
+    "attack": 10,
+    "unlabeled": 0,
+    "by_split_label": {
+     "attack/attack": 10,
+     "attack/benign": 6
+    },
+    "B": 0,
+    "BM": 16,
+    "M": 10
+   },
+   "jaccard": {
+    "benign": {
+     "n_source": 6.0,
+     "n_real": 5832.0,
+     "J_process": 0.0,
+     "J_parent_child": 0.0,
+     "J_seq3": 0.0,
+     "J_cmd_token": 0.0,
+     "J_mean": 0.0
+    },
+    "attack-day attack": {
+     "n_source": 10.0,
+     "n_real": 68.0,
+     "J_process": 0.1,
+     "J_parent_child": 0.03669724770642202,
+     "J_seq3": 0.002717391304347826,
+     "J_cmd_token": 0.04639175257731959,
+     "J_mean": 0.04645159789702236
+    }
+   },
+   "train_on": "mordor",
+   "AUPRC_LR_RF_XGB": {
+    "grouped": {
+     "mean": 0.045815938063779725,
+     "per_round": {
+      "G1": 0.030651447598184164,
+      "G2": 0.028045581312849743,
+      "G3": 0.04649450625400768,
+      "G4": 0.10007267368373762,
+      "G5": 0.04016133800084712,
+      "G6": 0.029470081533052014
+     },
+     "per_detector": {
+      "logreg": 0.06141571677954468,
+      "random_forest": 0.05574157840274246,
+      "xgboost": 0.032770341981664
+     }
+    },
+    "random": {
+     "mean": 0.0758859864835581,
+     "per_round": {
+      "G1": 0.03426510459825912,
+      "G2": 0.03768612985942379,
+      "G3": 0.09760025267154249,
+      "G4": 0.16384482941156522,
+      "G5": 0.07526716276816368,
+      "G6": 0.04665243959239429
+     },
+     "per_detector": {
+      "logreg": 0.1695316088496485,
+      "random_forest": 0.09992805650066784,
+      "xgboost": 0.03311479199323028
+     }
+    }
+   },
+   "paper": {
+    "J_mean_benign": 0.0,
+    "AUPRC": 0.046
+   }
+  },
+  "AIT-LDS": {
+   "window_counts": {
+    "windows": 937,
+    "benign": 937,
+    "attack": 0,
+    "unlabeled": 0,
+    "by_split_label": {
+     "benign/benign": 937
+    },
+    "B": 937,
+    "BM": 0,
+    "M": 0
+   },
+   "jaccard": {
+    "benign": {
+     "n_source": 937.0,
+     "n_real": 5832.0,
+     "J_process": 0.0,
+     "J_parent_child": 0.0,
+     "J_seq3": 0.0,
+     "J_cmd_token": 0.0007930214115781126,
+     "J_mean": 0.00019825535289452815
+    }
+   },
+   "train_on": "ait + real attacks",
+   "AUPRC_LR_RF_XGB": {
+    "grouped": {
+     "mean": 0.10271591481210729,
+     "per_round": {
+      "G1": 0.15885624038639806,
+      "G2": 0.13014858635274387,
+      "G3": 0.05018634053594451,
+      "G4": 0.12263224105823488,
+      "G5": 0.0684489262141674,
+      "G6": 0.0860231543251549
+     },
+     "per_detector": {
+      "logreg": 0.14392783564693382,
+      "random_forest": 0.192356639786889,
+      "xgboost": 0.004832805670360231
+     }
+    },
+    "random": {
+     "mean": 0.10965807138961818,
+     "per_round": {
+      "G1": 0.14302967778981682,
+      "G2": 0.15288054118950747,
+      "G3": 0.12325538804133834,
+      "G4": 0.13337554227117726,
+      "G5": 0.055061451720602395,
+      "G6": 0.05034582732526674
+     },
+     "per_detector": {
+      "logreg": 0.17693826515624045,
+      "random_forest": 0.20102729835555166,
+      "xgboost": 0.004832805670360231
+     }
+    }
+   },
+   "paper": {
+    "J_mean_benign": 0.0,
+    "AUPRC": 0.103
+   }
+  },
+  "CAM-LDS": {
+   "window_counts": {
+    "windows": 794,
+    "benign": 0,
+    "attack": 794,
+    "unlabeled": 0,
+    "by_split_label": {
+     "attack/attack": 794
+    },
+    "B": 0,
+    "BM": 794,
+    "M": 794
+   },
+   "jaccard": {
+    "attack-day attack": {
+     "n_source": 794.0,
+     "n_real": 68.0,
+     "J_process": 0.0,
+     "J_parent_child": 0.0,
+     "J_seq3": 0.0,
+     "J_cmd_token": 0.0069504778453518675,
+     "J_mean": 0.0017376194613379669
+    }
+   },
+   "train_on": "camlds + real benign",
+   "AUPRC_LR_RF_XGB": {
+    "grouped": {
+     "mean": 0.07893099041639103,
+     "per_round": {
+      "G1": 0.07738144780453976,
+      "G2": 0.05338649416384278,
+      "G3": 0.04223526241505215,
+      "G4": 0.19811783626769125,
+      "G5": 0.039578897748900915,
+      "G6": 0.06288600409831933
+     },
+     "per_detector": {
+      "logreg": 0.008688739883911669,
+      "random_forest": 0.06646774643436508,
+      "xgboost": 0.10544268450491286
+     }
+    },
+    "random": {
+     "mean": 0.08798581169618813,
+     "per_round": {
+      "G1": 0.07832305449609928,
+      "G2": 0.04758424325175681,
+      "G3": 0.09307032955435637,
+      "G4": 0.19656444975011195,
+      "G5": 0.05475099758577178,
+      "G6": 0.057621795539032614
+     },
+     "per_detector": {
+      "logreg": 0.009180076291794589,
+      "random_forest": 0.06974939675812848,
+      "xgboost": 0.12198337371512648
+     }
+    }
+   },
+   "paper": {
+    "J_mean_benign": null,
+    "AUPRC": 0.079
+   }
+  }
+ },
+ "original_colab_windows": {
+  "file": "<data>/windows_all_datasets.parquet",
+  "window_counts": {
+   "EvidenceForge": {
+    "windows": 2847,
+    "benign": 2819,
+    "attack": 28,
+    "unlabeled": 0,
+    "by_split_label": {
+     "attack/attack": 28,
+     "attack/benign": 2706,
+     "benign/benign": 113
+    },
+    "B": 113,
+    "BM": 2734,
+    "M": 28
+   },
+   "Mordor": {
+    "windows": 16,
+    "benign": 6,
+    "attack": 10,
+    "unlabeled": 0,
+    "by_split_label": {
+     "attack/attack": 10,
+     "attack/benign": 6
+    },
+    "B": 0,
+    "BM": 16,
+    "M": 10
+   },
+   "AIT-LDS": {
+    "windows": 937,
+    "benign": 937,
+    "attack": 0,
+    "unlabeled": 0,
+    "by_split_label": {
+     "benign/benign": 937
+    },
+    "B": 937,
+    "BM": 0,
+    "M": 0
+   },
+   "CAM-LDS": {
+    "windows": 794,
+    "benign": 0,
+    "attack": 794,
+    "unlabeled": 0,
+    "by_split_label": {
+     "attack/attack": 794
+    },
+    "B": 0,
+    "BM": 794,
+    "M": 794
+   }
+  },
+  "jaccard": [
+   {
+    "source": "evidenceforge",
+    "group": "benign",
+    "n_source": 2819,
+    "n_real": 5832,
+    "J_process": 0.10982658959537572,
+    "J_parent_child": 0.044715447154471545,
+    "J_seq3": 0.0014179369018078695,
+    "J_cmd_token": 0.041991601679664065,
+    "J_mean": 0.049487893832829796
+   },
+   {
+    "source": "evidenceforge",
+    "group": "attack-day attack",
+    "n_source": 28,
+    "n_real": 68,
+    "J_process": 0.07142857142857142,
+    "J_parent_child": 0.027777777777777776,
+    "J_seq3": 0.0,
+    "J_cmd_token": 0.027538726333907058,
+    "J_mean": 0.03168626888506407
+   },
+   {
+    "source": "mordor",
+    "group": "benign",
+    "n_source": 6,
+    "n_real": 5832,
+    "J_process": 0.0,
+    "J_parent_child": 0.0,
+    "J_seq3": 0.0,
+    "J_cmd_token": 0.0,
+    "J_mean": 0.0
+   },
+   {
+    "source": "mordor",
+    "group": "attack-day attack",
+    "n_source": 10,
+    "n_real": 68,
+    "J_process": 0.1,
+    "J_parent_child": 0.03669724770642202,
+    "J_seq3": 0.002717391304347826,
+    "J_cmd_token": 0.04639175257731959,
+    "J_mean": 0.04645159789702236
+   },
+   {
+    "source": "ait",
+    "group": "benign",
+    "n_source": 937,
+    "n_real": 5832,
+    "J_process": 0.0,
+    "J_parent_child": 0.0,
+    "J_seq3": 0.0,
+    "J_cmd_token": 0.0007930214115781126,
+    "J_mean": 0.00019825535289452815
+   },
+   {
+    "source": "camlds",
+    "group": "attack-day attack",
+    "n_source": 794,
+    "n_real": 68,
+    "J_process": 0.0,
+    "J_parent_child": 0.0,
+    "J_seq3": 0.0,
+    "J_cmd_token": 0.0069504778453518675,
+    "J_mean": 0.0017376194613379669
+   }
+  ],
+  "AUPRC_LR_RF_XGB": {
+   "EvidenceForge": {
+    "grouped": {
+     "mean": 0.021842698927779163,
+     "per_round": {
+      "G1": 0.036056045209735585,
+      "G2": 0.0094295977676818,
+      "G3": 0.013882420909875652,
+      "G4": 0.029625017374786847,
+      "G5": 0.003973742148113675,
+      "G6": 0.03808937015648142
+     },
+     "per_detector": {
+      "logreg": 0.020296805710939166,
+      "random_forest": 0.02309132188186908,
+      "xgboost": 0.020903254617057245
+     }
+    },
+    "random": {
+     "mean": 0.021898312140622506,
+     "per_round": {
+      "G1": 0.03507753763691876,
+      "G2": 0.009590402771601144,
+      "G3": 0.022134379098185178,
+      "G4": 0.032421273243555454,
+      "G5": 0.00570098106155204,
+      "G6": 0.026465299031922483
+     },
+     "per_detector": {
+      "logreg": 0.053510543630203744,
+      "random_forest": 0.027239670384455794,
+      "xgboost": 0.010234507598872978
+     }
+    }
+   },
+   "Mordor": {
+    "grouped": {
+     "mean": 0.045815938063779725,
+     "per_round": {
+      "G1": 0.030651447598184164,
+      "G2": 0.028045581312849743,
+      "G3": 0.04649450625400768,
+      "G4": 0.10007267368373762,
+      "G5": 0.04016133800084712,
+      "G6": 0.029470081533052014
+     },
+     "per_detector": {
+      "logreg": 0.06141571677954468,
+      "random_forest": 0.05574157840274246,
+      "xgboost": 0.032770341981664
+     }
+    },
+    "random": {
+     "mean": 0.0758859864835581,
+     "per_round": {
+      "G1": 0.03426510459825912,
+      "G2": 0.03768612985942379,
+      "G3": 0.09760025267154249,
+      "G4": 0.16384482941156522,
+      "G5": 0.07526716276816368,
+      "G6": 0.04665243959239429
+     },
+     "per_detector": {
+      "logreg": 0.1695316088496485,
+      "random_forest": 0.09992805650066784,
+      "xgboost": 0.03311479199323028
+     }
+    }
+   },
+   "AIT-LDS": {
+    "grouped": {
+     "mean": 0.10271591481210729,
+     "per_round": {
+      "G1": 0.15885624038639806,
+      "G2": 0.13014858635274387,
+      "G3": 0.05018634053594451,
+      "G4": 0.12263224105823488,
+      "G5": 0.0684489262141674,
+      "G6": 0.0860231543251549
+     },
+     "per_detector": {
+      "logreg": 0.14392783564693382,
+      "random_forest": 0.192356639786889,
+      "xgboost": 0.004832805670360231
+     }
+    },
+    "random": {
+     "mean": 0.10965807138961818,
+     "per_round": {
+      "G1": 0.14302967778981682,
+      "G2": 0.15288054118950747,
+      "G3": 0.12325538804133834,
+      "G4": 0.13337554227117726,
+      "G5": 0.055061451720602395,
+      "G6": 0.05034582732526674
+     },
+     "per_detector": {
+      "logreg": 0.17693826515624045,
+      "random_forest": 0.20102729835555166,
+      "xgboost": 0.004832805670360231
+     }
+    }
+   },
+   "CAM-LDS": {
+    "grouped": {
+     "mean": 0.07893099041639103,
+     "per_round": {
+      "G1": 0.07738144780453976,
+      "G2": 0.05338649416384278,
+      "G3": 0.04223526241505215,
+      "G4": 0.19811783626769125,
+      "G5": 0.039578897748900915,
+      "G6": 0.06288600409831933
+     },
+     "per_detector": {
+      "logreg": 0.008688739883911669,
+      "random_forest": 0.06646774643436508,
+      "xgboost": 0.10544268450491286
+     }
+    },
+    "random": {
+     "mean": 0.08798581169618813,
+     "per_round": {
+      "G1": 0.07832305449609928,
+      "G2": 0.04758424325175681,
+      "G3": 0.09307032955435637,
+      "G4": 0.19656444975011195,
+      "G5": 0.05475099758577178,
+      "G6": 0.057621795539032614
+     },
+     "per_detector": {
+      "logreg": 0.009180076291794589,
+      "random_forest": 0.06974939675812848,
+      "xgboost": 0.12198337371512648
+     }
+    }
+   }
+  },
+  "real_AUPRC_LR_RF_XGB": {
+   "grouped": {
+    "mean": 0.813717327344571,
+    "per_round": {
+     "G1": 0.7084553108569813,
+     "G2": 0.8255598352871243,
+     "G3": 0.7592669715838276,
+     "G4": 0.8569325792140815,
+     "G5": 0.8886490571717846,
+     "G6": 0.8434402099536268
+    },
+    "per_detector": {
+     "logreg": 0.7668519029261721,
+     "random_forest": 0.7865632430627727,
+     "xgboost": 0.850244496510049
+    }
+   },
+   "random": {
+    "mean": 0.809585871148791,
+    "per_round": {
+     "G1": 0.6869457441506652,
+     "G2": 0.790924698069847,
+     "G3": 0.7130378283681927,
+     "G4": 0.893038889121302,
+     "G5": 0.9226383836009504,
+     "G6": 0.8509296835817879
+    },
+    "per_detector": {
+     "logreg": 0.7701400186947299,
+     "random_forest": 0.7841247058826433,
+     "xgboost": 0.8429362069057507
+    }
+   }
+  }
+ },
+ "runtime_min": 9.1
+}

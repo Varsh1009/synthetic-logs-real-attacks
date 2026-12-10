@@ -1,0 +1,347 @@
+{
+ "jaccard": [
+  {
+   "source": "real vs real",
+   "group": "benign",
+   "n_source": 2000,
+   "n_real": 2000,
+   "J_process": 0.4666666666666667,
+   "J_parent_child": 0.3972602739726027,
+   "J_seq3": 0.2070196311719215,
+   "J_cmd_token": 0.32790028763183127,
+   "J_mean": 0.34971171486075553
+  },
+  {
+   "source": "real vs real",
+   "group": "attack-day attack",
+   "n_source": 34,
+   "n_real": 34,
+   "J_process": 0.49295774647887325,
+   "J_parent_child": 0.32967032967032966,
+   "J_seq3": 0.20786516853932585,
+   "J_cmd_token": 0.24550898203592814,
+   "J_mean": 0.3190005566811142
+  },
+  {
+   "source": "GPT-4.1-mini",
+   "group": "benign",
+   "n_source": 250,
+   "n_real": 250,
+   "J_process": 0.7222222222222222,
+   "J_parent_child": 0.07894736842105263,
+   "J_seq3": 0.008123791102514507,
+   "J_cmd_token": 0.13970588235294118,
+   "J_mean": 0.23724981602468265
+  },
+  {
+   "source": "GPT-4.1-mini",
+   "group": "attack-day attack",
+   "n_source": 66,
+   "n_real": 66,
+   "J_process": 0.7402597402597403,
+   "J_parent_child": 0.16040955631399317,
+   "J_seq3": 0.028328611898016998,
+   "J_cmd_token": 0.13093858632676708,
+   "J_mean": 0.2649841236996294
+  },
+  {
+   "source": "GPT-4.1-mini",
+   "group": "attack-day benign",
+   "n_source": 200,
+   "n_real": 200,
+   "J_process": 0.78,
+   "J_parent_child": 0.08191126279863481,
+   "J_seq3": 0.017587164455414996,
+   "J_cmd_token": 0.13394495412844037,
+   "J_mean": 0.25336084534562253
+  },
+  {
+   "source": "GPT-4.1-mini",
+   "group": "attack only (M)",
+   "n_source": 66,
+   "n_real": 66,
+   "J_process": 0.8148148148148148,
+   "J_parent_child": 0.12264150943396226,
+   "J_seq3": 0.03365384615384615,
+   "J_cmd_token": 0.1244343891402715,
+   "J_mean": 0.27388613988572363
+  },
+  {
+   "source": "Mistral 7B",
+   "group": "benign",
+   "n_source": 250,
+   "n_real": 250,
+   "J_process": 0.2375,
+   "J_parent_child": 0.09539473684210527,
+   "J_seq3": 0.0035842293906810036,
+   "J_cmd_token": 0.12990196078431374,
+   "J_mean": 0.116595231754275
+  },
+  {
+   "source": "Mistral 7B",
+   "group": "attack-day attack",
+   "n_source": 66,
+   "n_real": 66,
+   "J_process": 0.54,
+   "J_parent_child": 0.10704960835509138,
+   "J_seq3": 0.026256224535989137,
+   "J_cmd_token": 0.10199296600234467,
+   "J_mean": 0.1938246997233563
+  },
+  {
+   "source": "Mistral 7B",
+   "group": "attack-day benign",
+   "n_source": 200,
+   "n_real": 200,
+   "J_process": 0.3939393939393939,
+   "J_parent_child": 0.13178294573643412,
+   "J_seq3": 0.013118062563067608,
+   "J_cmd_token": 0.1299559471365639,
+   "J_mean": 0.16719908734386488
+  },
+  {
+   "source": "Mistral 7B",
+   "group": "attack only (M)",
+   "n_source": 66,
+   "n_real": 66,
+   "J_process": 0.696969696969697,
+   "J_parent_child": 0.16260162601626016,
+   "J_seq3": 0.03088803088803089,
+   "J_cmd_token": 0.07346938775510205,
+   "J_mean": 0.24098218540727254
+  },
+  {
+   "source": "Qwen 2.5 7B",
+   "group": "benign",
+   "n_source": 250,
+   "n_real": 250,
+   "J_process": 0.5714285714285714,
+   "J_parent_child": 0.17391304347826086,
+   "J_seq3": 0.018691588785046728,
+   "J_cmd_token": 0.15326633165829145,
+   "J_mean": 0.22932488383754263
+  },
+  {
+   "source": "Qwen 2.5 7B",
+   "group": "attack-day attack",
+   "n_source": 66,
+   "n_real": 66,
+   "J_process": 0.5384615384615384,
+   "J_parent_child": 0.15789473684210525,
+   "J_seq3": 0.059400230680507496,
+   "J_cmd_token": 0.1419141914191419,
+   "J_mean": 0.22441767435082327
+  },
+  {
+   "source": "Qwen 2.5 7B",
+   "group": "attack-day benign",
+   "n_source": 200,
+   "n_real": 200,
+   "J_process": 0.6440677966101694,
+   "J_parent_child": 0.19653179190751446,
+   "J_seq3": 0.02731193100143747,
+   "J_cmd_token": 0.20869565217391303,
+   "J_mean": 0.2691517929232586
+  },
+  {
+   "source": "Qwen 2.5 7B",
+   "group": "attack only (M)",
+   "n_source": 66,
+   "n_real": 66,
+   "J_process": 0.7241379310344828,
+   "J_parent_child": 0.2087912087912088,
+   "J_seq3": 0.06477732793522267,
+   "J_cmd_token": 0.11139896373056994,
+   "J_mean": 0.277276357872871
+  },
+  {
+   "source": "GPT-4.1-mini + graph",
+   "group": "attack-day attack",
+   "n_source": 3,
+   "n_real": 3,
+   "J_process": 0.5,
+   "J_parent_child": 0.45454545454545453,
+   "J_seq3": 0.06315789473684211,
+   "J_cmd_token": 0.25842696629213485,
+   "J_mean": 0.31903257889360787
+  },
+  {
+   "source": "GPT-4.1-mini + graph",
+   "group": "attack-day benign",
+   "n_source": 41,
+   "n_real": 41,
+   "J_process": 0.7368421052631579,
+   "J_parent_child": 0.37254901960784315,
+   "J_seq3": 0.01601164483260553,
+   "J_cmd_token": 0.16872427983539096,
+   "J_mean": 0.3235317623847494
+  },
+  {
+   "source": "GPT-4.1-mini + graph",
+   "group": "attack only (M)",
+   "n_source": 57,
+   "n_real": 57,
+   "J_process": 0.8846153846153846,
+   "J_parent_child": 0.39215686274509803,
+   "J_seq3": 0.06097560975609756,
+   "J_cmd_token": 0.1398176291793313,
+   "J_mean": 0.3693913715739779
+  }
+ ],
+ "gpt_bias": {
+  "real normal": {
+   "n": 6032,
+   "repmgr_repwmiutils": 0.40931697612732093,
+   "muuid": 0.9975132625994695,
+   "parent_started_in_window": 0.014090113039324947,
+   "parent_field_nonempty": 0.4074192007642095
+  },
+  "real normal (B only)": {
+   "n": 5832,
+   "repmgr_repwmiutils": 0.3972908093278464,
+   "muuid": 0.9996570644718793,
+   "parent_started_in_window": 0.013056092843326886,
+   "parent_field_nonempty": 0.3919495764690189
+  },
+  "real attack": {
+   "n": 68,
+   "repmgr_repwmiutils": 0.7647058823529411,
+   "muuid": 1.0,
+   "parent_started_in_window": 0.08739255014326648,
+   "parent_field_nonempty": 0.6411174785100286
+  },
+  "real all": {
+   "n": 6139,
+   "repmgr_repwmiutils": 0.4148884183091709,
+   "muuid": 0.9973937123309985,
+   "parent_started_in_window": 0.015695240449229913,
+   "parent_field_nonempty": 0.41413189563283026
+  },
+  "GPT-4.1-mini normal": {
+   "n": 450,
+   "repmgr_repwmiutils": 0.7333333333333333,
+   "muuid": 0.08888888888888889,
+   "parent_started_in_window": 0.5492248575592951,
+   "parent_field_nonempty": 0.8380813568305286
+  },
+  "Mistral 7B normal": {
+   "n": 450,
+   "repmgr_repwmiutils": 0.24222222222222223,
+   "muuid": 0.24444444444444444,
+   "parent_started_in_window": 0.09287531806615776,
+   "parent_field_nonempty": 0.13066157760814248
+  },
+  "Qwen 2.5 7B normal": {
+   "n": 450,
+   "repmgr_repwmiutils": 0.4288888888888889,
+   "muuid": 0.11777777777777777,
+   "parent_started_in_window": 0.15943267259056731,
+   "parent_field_nonempty": 0.21872863978127136
+  },
+  "GPT-4.1-mini + graph normal": {
+   "n": 41,
+   "repmgr_repwmiutils": 0.975609756097561,
+   "muuid": 0.024390243902439025,
+   "parent_started_in_window": 0.3370473537604457,
+   "parent_field_nonempty": 0.38440111420612816
+  },
+  "GPT-4.1-mini attack": {
+   "n": 132,
+   "repmgr_repwmiutils": 0.3484848484848485,
+   "muuid": 0.32575757575757575,
+   "parent_started_in_window": 0.5862068965517241,
+   "parent_field_nonempty": 0.8106021616057643
+  },
+  "Mistral 7B attack": {
+   "n": 132,
+   "repmgr_repwmiutils": 0.08333333333333333,
+   "muuid": 0.08333333333333333,
+   "parent_started_in_window": 0.4053713806126731,
+   "parent_field_nonempty": 0.45782626940830884
+  },
+  "Qwen 2.5 7B attack": {
+   "n": 132,
+   "repmgr_repwmiutils": 0.15151515151515152,
+   "muuid": 0.12121212121212122,
+   "parent_started_in_window": 0.21835958718087994,
+   "parent_field_nonempty": 0.3367734926670288
+  },
+  "GPT-4.1-mini + graph attack": {
+   "n": 60,
+   "repmgr_repwmiutils": 0.05,
+   "muuid": 0.016666666666666666,
+   "parent_started_in_window": 0.20103092783505155,
+   "parent_field_nonempty": 0.27319587628865977
+  },
+  "GPT-4.1-mini all": {
+   "n": 582,
+   "repmgr_repwmiutils": 0.6460481099656358,
+   "muuid": 0.14261168384879724,
+   "parent_started_in_window": 0.5567966280295047,
+   "parent_field_nonempty": 0.8324552160168599
+  },
+  "Mistral 7B all": {
+   "n": 582,
+   "repmgr_repwmiutils": 0.20618556701030927,
+   "muuid": 0.20790378006872853,
+   "parent_started_in_window": 0.1655764912623255,
+   "parent_field_nonempty": 0.20677535878160694
+  },
+  "Qwen 2.5 7B all": {
+   "n": 582,
+   "repmgr_repwmiutils": 0.36597938144329895,
+   "muuid": 0.11855670103092783,
+   "parent_started_in_window": 0.1735343819056285,
+   "parent_field_nonempty": 0.24697777200051996
+  },
+  "GPT-4.1-mini + graph all": {
+   "n": 101,
+   "repmgr_repwmiutils": 0.42574257425742573,
+   "muuid": 0.019801980198019802,
+   "parent_started_in_window": 0.28933092224231466,
+   "parent_field_nonempty": 0.3453887884267631
+  }
+ },
+ "command_words": {
+  "Real normal": {
+   "n": 6032,
+   "muuid": 0.9975132625994695,
+   "program": 0.08537798408488063
+  },
+  "Real attack": {
+   "n": 68,
+   "muuid": 1.0,
+   "program": 0.4117647058823529
+  },
+  "GPT-4.1-mini normal": {
+   "n": 450,
+   "muuid": 0.08444444444444445,
+   "program": 0.042222222222222223
+  },
+  "GPT-4.1-mini attack": {
+   "n": 132,
+   "muuid": 0.32575757575757575,
+   "program": 0.45454545454545453
+  },
+  "Mistral 7B normal": {
+   "n": 450,
+   "muuid": 0.24444444444444444,
+   "program": 0.06888888888888889
+  },
+  "Mistral 7B attack": {
+   "n": 132,
+   "muuid": 0.08333333333333333,
+   "program": 0.21212121212121213
+  },
+  "Qwen 2.5 7B normal": {
+   "n": 450,
+   "muuid": 0.11777777777777777,
+   "program": 0.04888888888888889
+  },
+  "Qwen 2.5 7B attack": {
+   "n": 132,
+   "muuid": 0.12121212121212122,
+   "program": 0.25
+  }
+ }
+}
