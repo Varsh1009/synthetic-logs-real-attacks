@@ -39,7 +39,7 @@
 \node[box, fill=gptc!8, draw=gptc, text width=29mm, below=9mm of real] (llm) {\textbf{LLM twins}\\GPT-4.1-mini, Mistral 7B,\\Qwen 2.5 7B\\582 twins each (1,746)};
 \node[box, fill=black!5, draw=black!45, text width=29mm, below=of llm] (old) {\textbf{Published datasets}\\EvidenceForge, Mordor,\\AIT-LDS, CAM-LDS};
 % twin arrow, routed outside on the left with its label outside the boxes
-\draw[arr, dashed] (real.west) -- ++(-3mm,0) |- node[pos=0.25, left, align=right, font=\sffamily\scriptsize, text=black!75]{one twin\\per real\\window,\\per LLM} (llm.west);
+\draw[arr, dashed] (real.west) -- ++(-3mm,0) |- node[pos=0.25, left, align=right, font=\sffamily\scriptsize, text=black!75]{one twin\\per seed\\window\\(516),\\per LLM} (llm.west);
 % column 2: one format
 \node[box, fill=yellow!12, draw=black!55, text width=30mm, right=12mm of llm] (fmt) {\textbf{One common format}\\one 2-minute window\\per host: process events,\\file and network counts;\\user and host names masked};
 % column 3: splits

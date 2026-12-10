@@ -41,7 +41,7 @@ NOTEBOOK = dict(
     chain={'Mistral 7B': .09, 'Qwen 2.5 7B': .08, 'GPT-4.1-mini': .05},
     rounds={'Real': [.71, .83, .76, .86, .89, .85], 'Mistral': [.30, .28, .33, .47, .38, .24],
             'Qwen': [.20, .38, .31, .42, .31, .24], 'GPT': [.19, .21, .20, .31, .23, .14]},
-    existing={'Evidence-\nForge': .023, 'Mordor': .046, 'CAM-LDS\n+real\nbenign': .079, 'AIT-LDS\n+real\nattacks': .103},
+    existing={'Evidence-\nForge': .023, 'Mordor': .046, 'CAM-LDS\n+real\nnormal': .079, 'AIT-LDS\n+real\nattacks': .103},
     far3={'Real': .001, 'Mistral': .026, 'Qwen': .088, 'GPT': .436},
 )
 
@@ -63,7 +63,7 @@ NOTEBOOK['jaccard'] = {'Real vs real': _jb['real vs real'], 'GPT-4.1-mini': _jb[
 _x2 = pd.read_csv(RES / 'published_datasets' / 'x2_g1_fair_metrics_grouped_explorer.csv')
 _x2 = _x2.groupby(['train_on', 'fold']).AUPRC.mean().groupby('train_on').mean()
 NOTEBOOK['existing'] = {'Evidence-\nForge': _x2['evidenceforge'], 'Mordor': _x2['mordor'],
-                        'CAM-LDS\n+real\nbenign': _x2['camlds + real benign'], 'AIT-LDS\n+real\nattacks': _x2['ait + real attacks']}
+                        'CAM-LDS\n+real\nnormal': _x2['camlds + real benign'], 'AIT-LDS\n+real\nattacks': _x2['ait + real attacks']}
 
 def save(fig, name):
     fig.savefig(OUT / f'{name}.pdf'); plt.close(fig)
@@ -83,8 +83,8 @@ l.set_ylabel('ROC-AUC, real vs. twin'); l.set_title('(a) Can a classifier tell?'
 k = list(NOTEBOOK['jaccard']); v = [NOTEBOOK['jaccard'][x] for x in k]
 col = [C['real'], C['gpt'], C['qwen'], C['mistral'], C['old'], C['old'], C['old']]
 bs = r.bar(range(len(k)), v, color=col, width=.65); barlabels(r, bs, dy=.005)
-r.set_xticks(range(len(k)), ['Real vs real', 'GPT-4.1-mini', 'Qwen 2.5 7B', 'Mistral 7B', 'EvidenceForge', 'Mordor', 'AIT-LDS'], rotation=25, ha='right')
-r.set_ylabel('Mean Jaccard overlap'); r.set_ylim(0, .42); r.set_title('(b) Overlap with real benign windows', loc='left')
+r.set_xticks(range(len(k)), ['Real train vs\ntest days', 'GPT', 'Qwen', 'Mistral', 'EvidenceForge', 'Mordor', 'AIT-LDS'], rotation=25, ha='right')
+r.set_ylabel('Mean Jaccard overlap'); r.set_ylim(0, .42); r.set_title('(b) Overlap with real normal windows', loc='left')
 fig.tight_layout(w_pad=1.0); save(fig, 'rq1_fidelity')
 
 # ---------- Fig: RQ2 structure + error profile ----------
@@ -132,7 +132,7 @@ l.set_title('(a) Mean of LR, RF and XGBoost, one bar per held-out CVE group', lo
 k = list(NOTEBOOK['existing']); v = [NOTEBOOK['existing'][x] for x in k]
 bs = r.bar(range(4), v, color=C['old'], width=.6); barlabels(r, bs, '{:.2f}', .005)
 r.axhline(.813, color=C['real'], lw=.8, ls='--'); r.text(3.4, .83, 'real logs 0.81', ha='right', fontsize=6, color=C['real'])
-r.set_xticks(range(4), k, fontsize=6); r.set_ylim(0, 1); r.set_title('(b) Older synthetic datasets', loc='left')
+r.set_xticks(range(4), k, fontsize=6); r.set_ylim(0, 1); r.set_title('(b) Published datasets', loc='left')
 fig.tight_layout(w_pad=1.2); save(fig, 'rq3_rounds')
 
 # ---------- Fig: attack-day GNN per round ----------
@@ -144,7 +144,7 @@ for key, lab, cc, mk in [('real', 'Real', C['real'], 'o'), ('Qwen 2.5 7B', 'Qwen
                          ('GPT-4.1-mini', 'GPT twins', C['gpt'], '^'), ('Mistral 7B', 'Mistral twins', C['mistral'], 'D')]:
     ax.plot(range(6), g.loc[key].values, marker=mk, ms=3.2, lw=1, color=cc, label=lab)
 ax.set_xticks(range(6), list(g.columns)); ax.set_ylim(.5, 1.02); ax.set_xlabel('Held-out CVE group')
-ax.set_ylabel('AUPRC, attack days only'); ax.legend(ncol=2, frameon=False, fontsize=6.2, loc='lower right')
+ax.set_ylabel('AUPRC, attack days only'); ax.legend(ncol=4, frameon=False, fontsize=6.2, loc='upper center', bbox_to_anchor=(0.5, -0.16))
 save(fig, 'attackday')
 
 # ---------- Fig: scarcity (GNN) ----------
@@ -156,7 +156,7 @@ ax.plot(range(4), m.loc['real k'], color=C['old'], marker='o', ms=3, lw=1.1, lab
 ax.plot(range(4), m.loc['real k + copies (oversample)'], color=C['copy'], marker='s', ms=3, lw=1.1, label='+ copies of them')
 ax.plot(range(4), own.mean(), color=C['mistral'], marker='^', ms=3, lw=1.1, label='+ their own twins (mean of 3 LLMs)')
 ax.fill_between(range(4), own.min(), own.max(), color=C['mistral'], alpha=.15, lw=0)
-ax.set_xticks(range(4), [f'k={x}' for x in ks]); ax.set_ylabel('GNN AUPRC'); ax.set_ylim(0, .8)
+ax.set_xticks(range(4), [f'k={x}' for x in ks]); ax.set_ylabel('Graph detector AUPRC'); ax.set_ylim(0, .8)
 ax.set_xlabel('Real attack windows available for training'); ax.legend(frameon=False, fontsize=6.2, loc='upper left')
 save(fig, 'scarcity')
 
@@ -165,9 +165,9 @@ fig, (l, r) = plt.subplots(1, 2, figsize=(W1, 1.55), gridspec_kw={'width_ratios'
 k = list(NOTEBOOK['far3']); v = [100 * NOTEBOOK['far3'][x] for x in k]
 bs = l.bar(range(4), v, color=[C['real'], C['mistral'], C['qwen'], C['gpt']], width=.62); barlabels(l, bs, '{:.1f}%', .4)
 l.set_xticks(range(4), ['Real', 'Mistral', 'Qwen', 'GPT']); l.set_ylim(0, 42); l.set_xlabel('Training data')
-l.set_ylabel('False alarms on real benign (%)'); l.set_title('(a) Mean of LR, RF, XGBoost', loc='left')
+l.set_ylabel('False alarms on real normal (%)'); l.set_title('(a) Mean of LR, RF, XGBoost', loc='left')
 bs = r.bar([0, 1], [100 * GPT_OWN, 100 * NOTEBOOK['far3']['GPT']], color=['#d7c6ea', C['gpt']], width=.55); barlabels(r, bs, '{:.1f}%', .4)
-r.set_xticks([0, 1], ['GPT held-out\nbenign twins', 'real\nbenign']); r.set_ylim(0, 42)
+r.set_xticks([0, 1], ['GPT held-out\nnormal twins', 'real\nnormal']); r.set_ylim(0, 42)
 r.set_title('(b) GPT-trained detector', loc='left')
 fig.tight_layout(w_pad=.8); save(fig, 'rq4_bias')
 
@@ -176,8 +176,8 @@ p = PR[PR.train_on == 'real'].set_index(['detector', 'fold']).AUPRC.unstack().re
 fig, ax = plt.subplots(figsize=(W1, 1.45))
 for i, f in enumerate(p.columns):
     ax.plot([i, i], [p.loc['tfidf_logreg', f], p.loc['gnn', f]], color='#bbbbbb', lw=1.2, zorder=1)
-ax.scatter(range(6), p.loc['tfidf_logreg'], color=C['old'], s=14, label='TF-IDF + LR (bag of words)', zorder=2)
-ax.scatter(range(6), p.loc['gnn'], color=C['real'], s=14, label='GraphSAGE on process graph', zorder=3)
+ax.scatter(range(6), p.loc['tfidf_logreg'], color=C['old'], s=14, label='Logistic regression (word-based)', zorder=2)
+ax.scatter(range(6), p.loc['gnn'], color=C['real'], s=14, label='Graph detector', zorder=3)
 ax.set_xticks(range(6), list(p.columns)); ax.set_ylim(.5, 1.02); ax.set_ylabel('AUPRC (trained on real)')
 ax.set_xlabel('Held-out CVE group'); ax.legend(frameon=False, fontsize=6.2, loc='lower right')
 save(fig, 'gnn_vs_tfidf')
@@ -239,13 +239,13 @@ if FM.exists():
     _pt = pd.read_csv(RES / 'full_metrics' / 'paired_tests.csv')
     _pt = _pt[_pt.b == 'real']
     pt = {(r.detector, r.a, r.metric): (r.diff_ci_low, r.diff_ci_high) for r in _pt.itertuples()}
-    rows = [('AUROC', 'AUROC'), ('AUPRC', 'AUPRC'), ('recall_at_1pct_FPR', 'Recall @ 1% FPR'), ('F1', 'F1'),
+    rows = [('AUROC', 'ROC-AUC'), ('AUPRC', 'AUPRC'), ('recall_at_1pct_FPR', 'Recall @ 1% FPR'), ('F1', 'F1'),
             ('precision', 'Precision'), ('recall', 'Recall'), ('MCC', 'MCC'), ('balanced_accuracy', 'Balanced acc.'),
             ('specificity', 'Specificity'), ('accuracy', 'Accuracy')]
     gens = [('Mistral 7B', 'Mistral', C['mistral'], 'o'), ('Qwen 2.5 7B', 'Qwen', C['qwen'], 's'),
             ('GPT-4.1-mini', 'GPT', C['gpt'], '^'), ('GPT-4.1-mini graph-first', 'GPT graph-first', '#3d1f66', 'D')]
     fig, axes = plt.subplots(1, 2, figsize=(7.0, 2.45), sharey=True)
-    for ax, (det, title) in zip(axes, [('LR/RF/XGB', '(a) LR / RF / XGBoost (word-based)'), ('graph', '(b) Graph detector (GraphSAGE)')]):
+    for ax, (det, title) in zip(axes, [('LR/RF/XGB', '(a) Word-based (LR, RF, XGBoost)'), ('graph', '(b) Graph detector')]):
         real = fm.loc[(det, 'real')]
         ax.axvspan(-.03, .03, color='#eef3fb', lw=0, zorder=0)
         ax.axvline(0, color=C['real'], lw=1.1, zorder=1)
