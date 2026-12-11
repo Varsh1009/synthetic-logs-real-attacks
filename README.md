@@ -101,7 +101,7 @@ On a Mac, XGBoost also needs `brew install libomp`.
   counts (`evaluation/import_graph_first.py` explains how). Brier score and log loss are missing for them.
 - With six rounds, the Wilcoxon test can't go below p = 0.031, so "wins all six rounds" is the strongest
   result we can report. p-values are unadjusted; with Holm's correction over three generators, 0.031 becomes 0.094.
-- The graph detector scored higher than the word-based ones on real logs in five of six rounds (p = 0.06).
+- The graph detector scored higher than logistic regression on real logs in five of six rounds (p = 0.06).
   That's a hint that process structure matters, not proof.
 - Only a 111-row pilot of the graph-first twins file is kept; the numbers for the full graph-first run come from
   its saved summaries in `final_results/structure_aware/`.
