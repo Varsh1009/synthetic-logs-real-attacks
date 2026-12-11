@@ -16,23 +16,30 @@ logs, on twins, and on both, and always tested on real attacks from an exploit t
 Later we added a second way of generating twins: the model writes the process graph first (who starts whom,
 when) and code turns it into log rows after a checker has signed off on it. We call these graph-first twins.
 
+The setting we have in mind: a defender wants to train a host-based intrusion detector, has few real attack
+logs, and asks an LLM to write more. The LLM isn't malicious; the question is whether its honest mistakes and
+habits end up in the detector.
+
 ## What we found
 
 | Question | Short answer |
 |---|---|
-| Do the twins look real? | To a person, yes. To a simple classifier, no: it separates twins from real windows with ROC-AUC 0.999-1.000. |
-| Do they keep the attack chain? | Every attack stage we asked for shows up, but only 5-9% of the real parent-to-child process links survive. |
-| Can twin-trained detectors catch real attacks? | Not well. AUPRC 0.22-0.32 against 0.81 for real logs, worse in 6 of 6 rounds. |
-| Does adding twins to real logs help? | No. Word-based detectors get slightly worse (AUPRC 0.81 ± 0.10 to 0.77-0.78, a small drop whose interval stays below zero). The graph detector moves from 0.86 ± 0.08 to 0.90-0.92, but every 95% confidence interval for that change includes zero. |
-| Does the detector learn the generator? | For GPT, yes: it flags 36% of real normal windows and only 0.03% of GPT's own held-out normal twins. |
-| Does graph-first generation fix it? | It fixes the logs (chain overlap 0.05 to 0.20, no placeholders) but not the detectors. |
+| Do the twins look real? | To a person, yes, and they are 2-5 times closer to real logs than published synthetic datasets. To a simple classifier, no: it separates twins from real windows with ROC-AUC 0.999-1.000. |
+| Do they keep the attack chain? | The attack stages and programs we asked for show up, but the parent-to-child process links overlap with the real ones by only 0.05-0.09. |
+| Can twin-trained detectors catch real attacks? | Far less well. AUPRC 0.22-0.32 against 0.81 for real logs (2.5 to 3.7 times lower), worse in 6 of 6 rounds. With only a few real attacks, adding their twins is no better than copying those attacks until k = 10. |
+| Does adding twins to real logs help? | No. Word-based detectors get slightly worse (AUPRC 0.81 ± 0.10 to 0.77-0.78, a small drop whose interval stays below zero). The graph detector moves from 0.86 ± 0.08 to 0.90, but every 95% confidence interval for that change includes zero. |
+| Does the detector learn the generator? | For word-based detectors trained on GPT's twins, yes: they flag 36% of real normal windows and a single one of 50 held-out GPT normal twins across all runs (0.03%). The graph detector doesn't show this (1.3%). |
+| Does graph-first generation fix it? | It improves the logs (chain overlap 0.05 to 0.20, no placeholders) but not the detectors. |
 
-We report 21 metrics for every detector and training set, not just AUPRC: AUROC, AUPRC, recall at 1% and 0.1%
+We report 21 metrics for every detector and training set, not just AUPRC: ROC-AUC, AUPRC, recall at 1% and 0.1%
 false-alarm rate, false-alarm rate at 90% recall, Brier score, log loss, accuracy, balanced accuracy,
 precision, recall, specificity, NPV, F1, F2, MCC, Cohen's kappa, G-mean, FPR, FNR, and the share of whole
-attacks caught. Each one is also computed on attack days only, and every number comes with a 95%
-confidence interval over the six rounds. The full tables are in
-`final_results/full_metrics/`.
+attacks caught. AUPRC is the main one; AUPRC, F1 and MCC are also computed on attack days only. Every number
+comes with a 95% confidence interval over the six rounds. The full tables are in `final_results/full_metrics/`.
+
+Every number in the paper comes from a file in `final_results/`. The RQ1 overlap scores and the twin-style
+numbers are recomputed by `paper/scripts/recompute_unbacked.py`; the published-dataset numbers are rebuilt from
+scratch by `paper/scripts/rebuild_published.py` (`final_results/published_datasets/`).
 
 ## Layout
 
@@ -45,7 +52,8 @@ partG.py, foldlevel.py    final graph-detector experiments and per-round signifi
 structure_aware/          graph-first generator, its checker, its evaluation, and the "why GPT" comparison
 evaluation/               full-metrics rerun: every detector, every training set, every metric
 final_results/            all result tables (per round, per seed, summaries, Wilcoxon tests)
-paper/                    LaTeX source, bibliography, figures, and the script that draws the figures
+paper/                    LaTeX source, bibliography, figures, and the scripts that draw the figures
+                          and recompute the RQ1 overlap, twin style and published-dataset numbers
 ```
 
 ## Running it
@@ -68,19 +76,35 @@ On a Mac, XGBoost also needs `brew install libomp`.
    python evaluation/import_graph_first.py
    python evaluation/summarize.py
    ```
-5. Figures: `python paper/scripts/make_figures.py --results final_results --twins <twins dir> --windows <windows_splits.parquet> --out paper/figures`
-6. Paper: compile `paper/main.tex` with pdfLaTeX, XeLaTeX or LuaLaTeX (ACM `acmart`, `sigconf`).
+5. Supporting numbers:
+   ```
+   python paper/scripts/recompute_unbacked.py <twins dir> final_results/recomputed_rq1_overlap_and_bias.json
+   python paper/scripts/rebuild_published.py      # downloads and rebuilds EvidenceForge, Mordor, AIT-LDS, CAM-LDS
+   ```
+6. Figures:
+   ```
+   python paper/scripts/make_figures.py --results final_results --twins <twins dir> --windows <windows_splits.parquet> --out paper/figures
+   python paper/scripts/make_gpt_style_figure.py --results final_results --out paper/figures
+   ```
+7. Paper: compile `paper/main.tex` with pdfLaTeX, XeLaTeX or LuaLaTeX (ACM `acmart`, `sigconf`).
 
 ## A few honest caveats
 
-- ATLASv2 is small: two machines and ten attacks. The gaps held in every round, but more data would help.
+- ATLASv2 is small: two machines and ten attacks. Each test round has only 6-18 attack windows (0.3-0.8% of
+  the test set), so AUPRC moves a lot between rounds. The gaps held in every round, but more data would help.
+- One window length (two minutes), one twin per seed, one prompt design, and attack labels built by matching
+  rules rather than by hand.
 - The graph-first twins were only made with GPT-4.1-mini. Rerunning the open models with repair rounds was too
   slow on the hardware we had left.
-- The graph-first twins were scored right after generation. That run saved AUROC, AUPRC, precision, recall
+- The graph-first twins were scored right after generation. That run saved ROC-AUC, AUPRC, precision, recall
   and false alarms per round. The other thresholded metrics for those rows are computed from the confusion
   counts (`evaluation/import_graph_first.py` explains how). Brier score and log loss are missing for them.
 - With six rounds, the Wilcoxon test can't go below p = 0.031, so "wins all six rounds" is the strongest
-  result we can report.
+  result we can report. p-values are unadjusted; with Holm's correction over three generators, 0.031 becomes 0.094.
+- The graph detector scored higher than the word-based ones on real logs in five of six rounds (p = 0.06).
+  That's a hint that process structure matters, not proof.
+- Only a 111-row pilot of the graph-first twins file is kept; the numbers for the full graph-first run come from
+  its saved summaries in `final_results/structure_aware/`.
 
 ## Code history
 
