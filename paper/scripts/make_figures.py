@@ -144,7 +144,7 @@ for key, lab, cc, mk in [('real', 'Real', C['real'], 'o'), ('Qwen 2.5 7B', 'Qwen
                          ('GPT-4.1-mini', 'GPT twins', C['gpt'], '^'), ('Mistral 7B', 'Mistral twins', C['mistral'], 'D')]:
     ax.plot(range(6), g.loc[key].values, marker=mk, ms=3.2, lw=1, color=cc, label=lab)
 ax.set_xticks(range(6), list(g.columns)); ax.set_ylim(.5, 1.02); ax.set_xlabel('Held-out CVE group')
-ax.set_ylabel('AUPRC, attack days only'); ax.legend(ncol=4, frameon=False, fontsize=6.2, loc='upper center', bbox_to_anchor=(0.5, -0.16))
+ax.set_ylabel('AUPRC, attack days only'); ax.legend(ncol=4, frameon=False, fontsize=6.2, loc='lower center', bbox_to_anchor=(0.5, 1.0), handlelength=1.5, columnspacing=1.0)
 save(fig, 'attackday')
 
 # ---------- Fig: scarcity (GNN) ----------
