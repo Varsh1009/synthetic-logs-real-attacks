@@ -1,0 +1,63 @@
+\documentclass[border=0pt]{standalone}
+\usepackage{iftex}
+\ifPDFTeX
+  \renewcommand{\rmdefault}{ptm}
+  \renewcommand{\sfdefault}{phv}
+\else
+  \usepackage{fontspec}
+  \setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+  \setsansfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\fi
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds}
+\usepackage{xcolor}
+
+\definecolor{realc}{HTML}{1F5FBF}
+\definecolor{mistc}{HTML}{E07B28}
+\definecolor{qwenc}{HTML}{2A9D6A}
+\definecolor{gptc}{HTML}{8A4FBF}
+\definecolor{badc}{HTML}{C0392B}
+\newcommand{\bad}[1]{\textcolor{badc}{#1}}
+\newcommand{\tw}[1]{\texttt{\small #1}}
+\makeatletter
+\renewcommand\normalsize{\fontsize{9}{11}\selectfont}
+\renewcommand\small{\fontsize{8}{10}\selectfont}
+\renewcommand\scriptsize{\fontsize{6}{7}\selectfont}
+\renewcommand\tiny{\fontsize{5}{6}\selectfont}
+\makeatother
+\begin{document}
+\normalsize
+\small
+\begin{tikzpicture}[font=\sffamily\scriptsize,
+  p/.style={draw, rounded corners=2pt, fill=white, inner sep=2pt, minimum height=4mm, line width=.5pt},
+  e/.style={-{Stealth[length=1.4mm]}, line width=.7pt},
+  x=1mm, y=1mm]
+\node[font=\sffamily\footnotesize\bfseries, realc] at (16, 30) {Real attack window};
+\node[p] (w) at (4, 22) {winword};
+\node[p] (s0) at (28, 22) {svchost};
+\node[p] (q) at (16, 12) {eqnedt32};
+\node[p] (r) at (16, 2) {regsvr32};
+\node[p] (wf) at (30, 12) {werfault};
+\node[font=\tiny, black!60] at (4, 16.5) {no child};
+\node[font=\tiny, black!55, draw=black!30, dashed, rounded corners=1pt, inner sep=1.5pt] (out) at (16, 22) {outside window};
+\draw[e, dashed, black!45] (out) -- (q);
+\draw[e] (q) -- (r);
+\draw[e] (s0) -- (wf);
+\node[font=\tiny, align=center, black!70] at (16, -5) {regsvr32 fetches a script\\from the attacker's server};
+\begin{scope}[xshift=44mm]
+\node[font=\sffamily\footnotesize\bfseries, gptc] at (16, 30) {GPT-4.1-mini twin};
+\node[p] (w2) at (6, 22) {winword};
+\node[p] (q2) at (6, 12) {eqnedt32};
+\node[p] (r2) at (6, 2) {regsvr32};
+\node[p] (d2) at (24, 2) {dllhost};
+\node[p] (s2) at (24, 12) {svchost};
+\node[p] (wf2) at (24, 22) {werfault};
+\draw[e, badc] (w2) -- (q2);
+\draw[e] (q2) -- (r2);
+\draw[e, badc] (r2) -- (d2);
+\draw[e, badc] (d2) -- (s2);
+\draw[e] (s2) -- (wf2);
+\node[font=\tiny, align=center, black!70] at (15, -5) {whole chain in 1.1\,s;\\script named exploit.sct};
+\end{scope}
+\end{tikzpicture}
+\end{document}

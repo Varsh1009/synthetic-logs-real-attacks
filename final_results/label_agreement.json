@@ -1,0 +1,52 @@
+{
+ "attack_windows": 68,
+ "with_sysmon_attack_processes": 58,
+ "with_security_attack_events": 46,
+ "with_both": 38,
+ "attack_process_rows": 266,
+ "normal_windows": 6032,
+ "normal_windows_with_attack_rows": 0,
+ "unlabeled_windows": 39,
+ "top_attack_programs": [
+  [
+   "payload.exe",
+   64
+  ],
+  [
+   "conhost.exe",
+   51
+  ],
+  [
+   "cmd.exe",
+   28
+  ],
+  [
+   "firefox.exe",
+   22
+  ],
+  [
+   "winword.exe",
+   17
+  ],
+  [
+   "dllhost.exe",
+   14
+  ],
+  [
+   "powershell.exe",
+   12
+  ],
+  [
+   "plugin-container.exe",
+   10
+  ],
+  [
+   "mshta.exe",
+   8
+  ],
+  [
+   "excel.exe",
+   6
+  ]
+ ]
+}
