@@ -10,6 +10,9 @@ of freedom), written to summary_ci.csv as the half-width, so a value reads mean 
 
 Paired tests: for each metric we compare two training sets round by round (six pairs) and report the mean
 difference with its 95% confidence interval, how many rounds A beats B, and the two-sided Wilcoxon signed-rank p. With six rounds the smallest possible p is 0.031.
+p_bh is the Benjamini-Hochberg adjusted p (false discovery rate, Benjamini and Hochberg 1995). One family is
+one detector, one metric and one kind of comparison (twins vs real, real + twins vs real, graph-first vs
+free-text), so each family holds one test per generator.
 "Beats" respects the metric's direction (lower is better for FPR, FNR, Brier, log loss, FPR at 90% recall).
 
     python evaluation/summarize.py
@@ -44,6 +47,21 @@ def ci_half(x):
     return float(student_t.ppf(0.975, len(x) - 1) * x.std(ddof=1) / np.sqrt(len(x))) if len(x) > 1 else np.nan
 
 
+def bh_adjust(p):
+    """Benjamini-Hochberg adjusted p-values (step-up, monotone, capped at 1), same order as p."""
+    p = np.asarray(p, float); n = len(p)
+    if n == 0: return p
+    order = np.argsort(p)
+    adj = np.minimum.accumulate((p[order] * n / np.arange(1, n + 1))[::-1])[::-1]
+    out = np.empty(n); out[order] = np.minimum(adj, 1.0)
+    return out
+
+
+def family(a, b):
+    if b == 'real': return 'real + twins vs real' if a.startswith('real +') else 'twins vs real'
+    return 'graph-first vs free-text'
+
+
 def paired(rounds, det, a, b):
     rows = []
     A, B = rounds.loc[(det, a)], rounds.loc[(det, b)]
@@ -61,37 +79,46 @@ def paired(rounds, det, a, b):
 
 
 import glob
-# fresh runs plus the saved graph-first runs (see import_graph_first.py)
-words = pd.concat([pd.read_csv(f) for f in sorted(glob.glob(os.path.join(R, 'words_*.csv')))], ignore_index=True)
-graph = pd.concat([pd.read_csv(f) for f in sorted(glob.glob(os.path.join(R, 'graph_*.csv')))], ignore_index=True)
-frames = [words, graph]
-rounds = pd.concat([per_round(f) for f in frames])
-rounds.reset_index().to_csv(os.path.join(R, 'per_round.csv'), index=False)
 
-summary = rounds.groupby(['detector', 'train_on']).mean()
-summary.reset_index().to_csv(os.path.join(R, 'summary.csv'), index=False)
-rounds.groupby(['detector', 'train_on']).agg(ci_half).reset_index().to_csv(os.path.join(R, 'summary_ci.csv'), index=False)
 
-gens = sorted({t for t in summary.index.get_level_values(1) if t != 'real' and not t.startswith('real +')})
-tests = []
-for det in summary.index.get_level_values(0).unique():
-    have = set(summary.loc[det].index)
-    for g in gens:
-        if g in have: tests += paired(rounds, det, g, 'real')
-        if f'real + {g}' in have: tests += paired(rounds, det, f'real + {g}', 'real')
-    if {'GPT-4.1-mini graph-first', 'GPT-4.1-mini'} <= have:
-        tests += paired(rounds, det, 'GPT-4.1-mini graph-first', 'GPT-4.1-mini')
-        tests += paired(rounds, det, 'real + GPT-4.1-mini graph-first', 'real + GPT-4.1-mini')
-tests = pd.DataFrame(tests)
-tests.to_csv(os.path.join(R, 'paired_tests.csv'), index=False)
+def main():
+    # fresh runs plus the saved graph-first runs (see import_graph_first.py)
+    words = pd.concat([pd.read_csv(f) for f in sorted(glob.glob(os.path.join(R, 'words_*.csv')))], ignore_index=True)
+    graph = pd.concat([pd.read_csv(f) for f in sorted(glob.glob(os.path.join(R, 'graph_*.csv')))], ignore_index=True)
+    frames = [words, graph]
+    rounds = pd.concat([per_round(f) for f in frames])
+    rounds.reset_index().to_csv(os.path.join(R, 'per_round.csv'), index=False)
 
-# short readable view
-show = ['AUROC', 'AUPRC', 'F1', 'precision', 'recall', 'MCC', 'balanced_accuracy', 'accuracy', 'recall_at_1pct_FPR', 'FPR', 'ad_AUPRC']
-pd.set_option('display.width', 250)
-for det in ['LR/RF/XGB', 'logreg', 'random_forest', 'xgboost', 'graph']:
-    if det in summary.index.get_level_values(0):
-        print(f'\n== {det} (mean of six rounds) ==')
-        print(summary.loc[det][[c for c in show if c in summary]].round(3).to_string())
-key = tests[tests.metric.isin(['AUPRC', 'F1', 'MCC', 'recall', 'precision', 'FPR', 'AUROC']) & tests.a.str.startswith('real +')]
-print('\n== real + twins vs real ==')
-print(key[['detector', 'a', 'metric', 'mean_a', 'mean_b', 'diff', 'diff_ci_low', 'diff_ci_high', 'rounds_a_better', 'p_wilcoxon']].round(4).to_string(index=False))
+    summary = rounds.groupby(['detector', 'train_on']).mean()
+    summary.reset_index().to_csv(os.path.join(R, 'summary.csv'), index=False)
+    rounds.groupby(['detector', 'train_on']).agg(ci_half).reset_index().to_csv(os.path.join(R, 'summary_ci.csv'), index=False)
+
+    gens = sorted({t for t in summary.index.get_level_values(1) if t != 'real' and not t.startswith('real +')})
+    tests = []
+    for det in summary.index.get_level_values(0).unique():
+        have = set(summary.loc[det].index)
+        for g in gens:
+            if g in have: tests += paired(rounds, det, g, 'real')
+            if f'real + {g}' in have: tests += paired(rounds, det, f'real + {g}', 'real')
+        if {'GPT-4.1-mini graph-first', 'GPT-4.1-mini'} <= have:
+            tests += paired(rounds, det, 'GPT-4.1-mini graph-first', 'GPT-4.1-mini')
+            tests += paired(rounds, det, 'real + GPT-4.1-mini graph-first', 'real + GPT-4.1-mini')
+    tests = pd.DataFrame(tests)
+    tests['family'] = [family(a, b) for a, b in zip(tests.a, tests.b)]
+    tests['p_bh'] = tests.groupby(['detector', 'metric', 'family']).p_wilcoxon.transform(lambda p: bh_adjust(p.values))
+    tests.to_csv(os.path.join(R, 'paired_tests.csv'), index=False)
+
+    # short readable view
+    show = ['AUROC', 'AUPRC', 'F1', 'precision', 'recall', 'MCC', 'balanced_accuracy', 'accuracy', 'recall_at_1pct_FPR', 'FPR', 'ad_AUPRC']
+    pd.set_option('display.width', 250)
+    for det in ['LR/RF/XGB', 'logreg', 'random_forest', 'xgboost', 'graph']:
+        if det in summary.index.get_level_values(0):
+            print(f'\n== {det} (mean of six rounds) ==')
+            print(summary.loc[det][[c for c in show if c in summary]].round(3).to_string())
+    key = tests[tests.metric.isin(['AUPRC', 'F1', 'MCC', 'recall', 'precision', 'FPR', 'AUROC']) & tests.a.str.startswith('real +')]
+    print('\n== real + twins vs real ==')
+    print(key[['detector', 'a', 'metric', 'mean_a', 'mean_b', 'diff', 'diff_ci_low', 'diff_ci_high', 'rounds_a_better', 'p_wilcoxon']].round(4).to_string(index=False))
+
+
+if __name__ == '__main__':
+    main()

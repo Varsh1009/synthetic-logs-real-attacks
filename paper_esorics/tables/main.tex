@@ -1,0 +1,28 @@
+\begin{table}[t]
+\centering
+\caption{\TODO{caption: mean over six held-out exploit groups; $\pm$ = 95\% CI; R@1\% = recall at 1\% false alarms; FPR = false alarms on real normal test windows}}
+\label{tab:main}
+\scriptsize
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{lcccc@{\hspace{8pt}}cccc}
+\toprule
+ & \multicolumn{4}{c}{Word-based (LR/RF/XGBoost)} & \multicolumn{4}{c}{Graph (GraphSAGE)} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+Trained on & AUPRC & R@1\% & MCC & FPR & AUPRC & R@1\% & MCC & FPR \\
+\midrule
+Real logs & 0.81{\tiny$\pm$0.10} & 0.90 & 0.73 & 0.04\% & 0.86{\tiny$\pm$0.08} & 0.97 & 0.76 & 0.13\% \\
+\midrule
+Mistral 7B twins & 0.31{\tiny$\pm$0.09} & 0.65 & 0.32 & 2.4\% & 0.35{\tiny$\pm$0.07} & 0.73 & 0.34 & 0.35\% \\
+Qwen 7B twins & 0.32{\tiny$\pm$0.09} & 0.58 & 0.19 & 8.9\% & 0.44{\tiny$\pm$0.06} & 0.75 & 0.43 & 1.1\% \\
+Qwen 72B twins & 0.32{\tiny$\pm$0.08} & 0.56 & 0.19 & 11.6\% & 0.41{\tiny$\pm$0.10} & 0.73 & 0.39 & 1.7\% \\
+GPT-4.1-mini twins & 0.22{\tiny$\pm$0.05} & 0.46 & 0.15 & 36.1\% & 0.41{\tiny$\pm$0.09} & 0.72 & 0.39 & 1.3\% \\
+GPT-4.1 twins & 0.21{\tiny$\pm$0.07} & 0.48 & 0.07 & 64.4\% & 0.41{\tiny$\pm$0.05} & 0.63 & 0.24 & 12.6\% \\
+\midrule
+Real + Mistral 7B & 0.77{\tiny$\pm$0.09} & 0.88 & 0.70 & 0.08\% & 0.90{\tiny$\pm$0.05} & 0.99 & 0.82 & 0.10\% \\
+Real + Qwen 7B & 0.77{\tiny$\pm$0.09} & 0.88 & 0.69 & 0.09\% & 0.90{\tiny$\pm$0.04} & 0.99 & 0.82 & 0.11\% \\
+Real + Qwen 72B & 0.78{\tiny$\pm$0.10} & 0.89 & 0.71 & 0.07\% & 0.91{\tiny$\pm$0.05} & 1.00 & 0.82 & 0.10\% \\
+Real + GPT-4.1-mini & 0.78{\tiny$\pm$0.10} & 0.88 & 0.71 & 0.06\% & 0.90{\tiny$\pm$0.05} & 0.99 & 0.82 & 0.12\% \\
+Real + GPT-4.1 & 0.78{\tiny$\pm$0.10} & 0.88 & 0.71 & 0.04\% & 0.91{\tiny$\pm$0.05} & 1.00 & 0.82 & 0.11\% \\
+\bottomrule
+\end{tabular}
+\end{table}

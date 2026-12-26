@@ -1,0 +1,79 @@
+"""Check the headline numbers of the paper against the saved result files.
+
+Each claim is (what the paper says, the value as printed, how to read it from final_results/, rounding).
+A claim passes when the file value, rounded the way the paper rounds it, equals the printed value.
+Run after any rerun: if a result file changes, the claims it backs fail here before the paper goes out.
+
+    python paper_esorics/scripts/check_claims.py
+"""
+import json, sys
+from pathlib import Path
+import pandas as pd
+
+RES = Path(__file__).resolve().parents[2] / 'final_results'
+FM = RES / 'full_metrics'
+sm = pd.read_csv(FM / 'summary.csv').set_index(['detector', 'train_on'])
+pt = pd.read_csv(FM / 'paired_tests.csv')
+rq = json.load(open(RES / 'bigger_models_rq12.json'))
+la = json.load(open(RES / 'label_agreement.json'))
+jac = {(r['source'], r['group']): r['J_mean']
+       for r in json.load(open(RES / 'recomputed_rq1_overlap_and_bias.json'))['jaccard']}
+
+
+def s(det, src, col): return lambda: sm.loc[(det, src), col]
+def pct(f): return lambda: 100 * f()
+def rounds_lost(det, a, metric='AUPRC'):
+    r = pt[(pt.detector == det) & (pt.a == a) & (pt.b == 'real') & (pt.metric == metric)].iloc[0]
+    return lambda: r.n_rounds - r.rounds_a_better
+def p(det, a, col='p_wilcoxon', metric='AUPRC'):
+    return lambda: pt[(pt.detector == det) & (pt.a == a) & (pt.b == 'real') & (pt.metric == metric)][col].iloc[0]
+
+
+W, G = 'LR/RF/XGB', 'graph'
+CLAIMS = [
+    # data and labels (Sec. 4)
+    ('attack windows', 68, lambda: la['attack_windows'], 0),
+    ('attack windows with Sysmon attacker processes', 58, lambda: la['with_sysmon_attack_processes'], 0),
+    ('attack windows with Security attack events', 46, lambda: la['with_security_attack_events'], 0),
+    ('normal windows with attacker rows', 0, lambda: la['normal_windows_with_attack_rows'], 0),
+    # RQ1
+    ('real-vs-real overlap', 0.35, lambda: jac[('real vs real', 'benign')], 2),
+    ('GPT-4.1-mini overlap', 0.24, lambda: jac[('GPT-4.1-mini', 'benign')], 2),
+    ('Mistral overlap', 0.12, lambda: jac[('Mistral 7B', 'benign')], 2),
+    # RQ3 word-based
+    ('real logs, word AUPRC', 0.81, s(W, 'real', 'AUPRC'), 2),
+    ('GPT-4.1-mini twins, word AUPRC', 0.22, s(W, 'GPT-4.1-mini', 'AUPRC'), 2),
+    ('Qwen 7B twins, word AUPRC', 0.32, s(W, 'Qwen 2.5 7B', 'AUPRC'), 2),
+    ('GPT-4.1-mini loses rounds (word)', 6, rounds_lost(W, 'GPT-4.1-mini'), 0),
+    ('smallest Wilcoxon p', 0.031, p(W, 'GPT-4.1-mini'), 3),
+    # RQ3 graph
+    ('real logs, graph AUPRC', 0.86, s(G, 'real', 'AUPRC'), 2),
+    ('GPT-4.1-mini twins, graph AUPRC', 0.41, s(G, 'GPT-4.1-mini', 'AUPRC'), 2),
+    # RQ4
+    ('GPT-4.1-mini false alarms on real normal (%)', 36, pct(s(W, 'GPT-4.1-mini', 'FPR')), 0),
+    ('GPT-4.1-mini false alarms on own twins (%)', 0.03, pct(s(W, 'GPT-4.1-mini', 'FAR_own_twins_GPT-4.1-mini')), 2),
+    ('graph GPT-4.1-mini false alarms (%)', 1.3, pct(s(G, 'GPT-4.1-mini', 'FPR')), 1),
+    # larger generators
+    ('GPT-4.1 word AUPRC', 0.21, s(W, 'GPT-4.1', 'AUPRC'), 2),
+    ('Qwen 72B word AUPRC', 0.32, s(W, 'Qwen 2.5 72B', 'AUPRC'), 2),
+    ('GPT-4.1 graph AUPRC', 0.41, s(G, 'GPT-4.1', 'AUPRC'), 2),
+    ('Qwen 72B graph AUPRC', 0.41, s(G, 'Qwen 2.5 72B', 'AUPRC'), 2),
+    ('GPT-4.1 false alarms on real normal (%)', 64, pct(s(W, 'GPT-4.1', 'FPR')), 0),
+    ('GPT-4.1 graph false alarms (%)', 12.6, pct(s(G, 'GPT-4.1', 'FPR')), 1),
+    ('GPT-4.1 checker pass (%)', 64, lambda: 100 * rq['GPT-4.1']['checker_clean'], 0),
+    ('Qwen 72B checker pass (%)', 61, lambda: 100 * rq['Qwen 2.5 72B']['checker_clean'], 0),
+    ('GPT-4.1-mini checker pass (%)', 46, lambda: 100 * rq['GPT-4.1-mini']['checker_clean'], 0),
+    ('GPT-4.1 loses rounds (word)', 6, rounds_lost(W, 'GPT-4.1'), 0),
+    ('Qwen 72B loses rounds (graph)', 6, rounds_lost(G, 'Qwen 2.5 72B'), 0),
+]
+
+bad = 0
+for name, printed, get, nd in CLAIMS:
+    try:
+        v = float(get()); ok = round(v, nd) == round(printed, nd)
+    except Exception as e:
+        v, ok = f'error: {e}', False
+    bad += not ok
+    print(f"{'ok  ' if ok else 'FAIL'} {name:48s} paper {printed:<7} file {v if isinstance(v, str) else round(v, 4)}")
+print(f'\n{len(CLAIMS) - bad}/{len(CLAIMS)} claims match')
+sys.exit(1 if bad else 0)

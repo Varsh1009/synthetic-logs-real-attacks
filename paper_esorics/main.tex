@@ -55,7 +55,7 @@ Findings: classifier separates twins from real (ROC-AUC 0.999--1.000); twins los
 \textbf{Gap:} nobody has trained a host-log detector on LLM-written logs and tested it on real, unseen attacks; nobody measured whether the detector learns the generator.\\[2pt]
 \textbf{How we differ from Microsoft~\cite{microsoft2026synthetic}:} they generate attack logs only (no normal activity), judge fidelity by recall against ground truth, and train no detector; they say the logs ``still differ noticeably'' from real ones in paths and command lines. We generate attack and normal twins one-to-one from real seeds, train four detectors, test on held-out real exploits, compare to published datasets and a copy baseline, and measure generator bias. Our RQ2 agrees with their observation (twins keep program names but lose the parent--child chain: 0.05--0.09 overlap).\\[2pt]
 \textbf{Main question:} do detectors trained on LLM-written logs learn real attack behaviour, or how the logs were made?\\
-RQ1 do twins look real; RQ2 do they keep the attack chain; RQ3 do twin-trained detectors catch real attacks; RQ4 do detectors learn the generator.\\[2pt]
+RQ1 do twins look real; RQ2 do they keep the attack chain; RQ3 do twin-trained detectors catch real attacks; RQ4 do detectors learn the generator; RQ5 does a better generator (larger model, graph-first) fix it.\\[2pt]
 \textbf{Graph-first generator (2 lines here, professor asked):} the LLM writes a process graph (each process with parent, start/end time, path, command line, user); code checks it against real-log rules, sends errors back for up to three repairs, and code (not the LLM) turns the graph into log rows.\\[2pt]
 \textbf{Per-RQ findings} (for the end of the intro): RQ1 ROC-AUC 0.999--1.000, Jaccard 0.12--0.24 vs 0.35 real-vs-real; RQ2 chain overlap 0.05--0.09, exact chains 6\%/3\%/0\%; RQ3 0.22--0.32 vs 0.81, every round, adding twins no gain, k$\le$5 twins = copies; RQ4 36\% vs 0.03\%.}
 
@@ -132,12 +132,6 @@ Results: share of twins passing the original checker: GPT 46\%, Qwen 26\%, Mistr
 \subsection{Splits}
 \FACTS{Attacks grouped by exploited CVE: six groups G1--G6. Leave-one-group-out, six rounds. Each round: hidden group never seen in training and never used as a seed; train on the other five groups plus normal windows from July 15--17; test on the hidden group's real attack windows (6--18 per round) plus 2,298 real normal windows from July 18--19 and that group's attack-day normal windows. Attack rate per test round 0.3--0.8\%. Normal days split by date (later days for testing), following TESSERACT~\cite{pendlebury2019tesseract}. Figure: \texttt{figures/loo\_split.pdf}.}
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.8\textwidth]{figures/loo_split.pdf}
-\caption{\TODO{caption: leave-one-exploit-out rounds}}
-\label{fig:splits}
-\end{figure}
 
 \TODO{write}
 
@@ -151,11 +145,11 @@ Training sets: real; one LLM's twins (normal + attack); real + that LLM's twins.
 
 \subsection{Metrics and Statistics}
 \FACTS{\textbf{Professor:} pick some metrics, not all 21; make Cohen's kappa clear or drop it; cite why AUPRC; cite the 0.5 coin-flip test; Holm's correction is not needed, use a correction other papers use and cite it.\\
-Suggested set (tables \ref{tab:words}, \ref{tab:graph}): AUPRC (primary), ROC-AUC, recall at 1\% FPR, F1, MCC, attack-day AUPRC, FPR on real normal.\\
+Chosen set (Table~\ref{tab:main}): AUPRC (primary, with 95\% CI), recall at 1\% FPR, MCC, FPR on real normal; attack-day AUPRC in Fig.~\ref{fig:rq3checks}. The other metrics stay in the repository (\texttt{tables/words.tex}, \texttt{tables/graph.tex}, \texttt{full\_metrics/}).\\
 Why AUPRC: 0.3--0.8\% attacks per round; a detector that says ``normal'' to everything is 99\% accurate; ROC-AUC rewards thousands of easy normals; AUPRC tracks precision and recall at every threshold; random scores about the attack rate~\cite{davis2006relationship,saito2015precision}; Arp et al.\ recommend precision--recall curves for security tasks with low base rates (pitfall P8)~\cite{arp2022dos}; MCC over F1~\cite{chicco2020mcc}.\\
 Cohen's kappa: $\kappa=(p_o-p_e)/(1-p_e)$, agreement between predicted and true labels beyond chance. Not essential; MCC carries the same information. Recommendation: drop it. If kept: \cite{cohen1960kappa}.\\
 Coin flip: Lopez-Paz and Oquab frame the classifier two-sample test by accuracy: near chance (1/2) means the two samples cannot be told apart~\cite{lopezpaz2017c2st} (the paper does not say AUC); the SDMetrics detection metric uses ROC-AUC with 0.5 = indistinguishable~\cite{sdmetrics_detection}; Synthcity reports classifier-based detection scores~\cite{qian2023synthcity}.\\
-Statistics: average seeds within a round, treat each round as one paired comparison; 95\% $t$-interval over six rounds; two-sided Wilcoxon signed-rank~\cite{wilcoxon1945}; smallest possible $p$ with six rounds is 0.031 (one setup wins all six). Correction: replace Holm with Benjamini--Hochberg FDR~\cite{benjamini1995fdr}; with three generators and all $p=0.031$, the BH-adjusted values stay 0.031.}
+Statistics: average seeds within a round, treat each round as one paired comparison; 95\% $t$-interval over six rounds; two-sided Wilcoxon signed-rank~\cite{wilcoxon1945}; smallest possible $p$ with six rounds is 0.031 (one setup wins all six). Correction: replace Holm with Benjamini--Hochberg FDR~\cite{benjamini1995fdr}; with three generators and all $p=0.031$, the BH-adjusted values stay 0.031. Now computed (\texttt{paired\_tests.csv}, column \texttt{p\_bh}; family = one detector, one metric, one kind of comparison). Twins vs real: every generator stays at 0.031 after BH, both detectors. Real + twins vs real, word-based AUPRC: raw $p$ 0.031--0.16, BH 0.094--0.16, so the small drop is not significant after correction; say ``interval below zero'' only where it is, and do not call it significant.}
 
 \TODO{write}
 
@@ -189,8 +183,7 @@ Summary line: twins are 2.4--4.8 times closer to real than EvidenceForge but a l
 \TODO{write, then ``From RQ2 we found \ldots''}
 
 \subsection{RQ3: Can Twin-Trained Detectors Catch Real Attacks?}
-\input{tables/words}
-\input{tables/graph}
+\input{tables/main}
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/rq3_rounds.pdf}
@@ -204,32 +197,21 @@ Adding twins: word-based paired drop $-0.03$ to $-0.04$ (all three intervals bel
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.75\textwidth]{figures/attackday.pdf}
-\caption{\TODO{caption: attack-day-only AUPRC per round, graph detector}}
-\label{fig:attackday}
+\includegraphics[width=\textwidth]{figures/rq3_robust.pdf}
+\caption{\TODO{caption: (a) graph detector AUPRC on attack days only, per held-out group; (b) graph detector AUPRC with $k$ real attack windows: alone, with copies of them, with their twins (band = range over the three LLMs)}}
+\label{fig:rq3checks}
 \end{figure}
 \FACTS{\textbf{Attack days only} (rules out ``attack day just looks different''): random baseline about 0.26 (0.255); graph: real 0.93, Qwen 0.77, GPT 0.77, Mistral 0.68, twins lose all six rounds; word-based real 0.89 vs 0.59--0.67.}
 
 \TODO{write}
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.75\textwidth]{figures/scarcity.pdf}
-\caption{\TODO{caption: graph detector AUPRC with $k$ real attack windows}}
-\label{fig:scarcity}
-\end{figure}
 \FACTS{\textbf{Few real attacks} ($k$ = 1, 2, 5, 10 real attack windows): $k$ alone vs copies (oversampling) vs $k$ + their twins. Graph, mean over $k\le5$: alone 0.26, copies 0.34, twins 0.30--0.31; at $k$=10 twins 0.62--0.69 vs copies 0.62. Word-based: copies 0.39, twins 0.39--0.40. Twins of all training attacks: 0.52--0.68, not a fair test (each twin rewrites a real attack). Twins on top of the prompt-example windows: small gain that disappears when attacker tool names are masked.\\
 Point for discussion: synthetic logs only help if they differ from real logs in useful ways; ours did not.}
 
 \TODO{write, then ``From RQ3 we found \ldots''}
 
 \subsection{RQ4: Does the Detector Learn the Generator?}
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.75\textwidth]{figures/rq4_bias.pdf}
-\caption{\TODO{caption: (a) false alarms on real normal windows, mean of LR, RF, XGBoost; (b) GPT-trained detectors on GPT's held-out normal twins vs real normal windows}}
-\label{fig:rq4}
-\end{figure}
+\FACTS{Structure: the false-alarm numbers are the FPR columns of Table~\ref{tab:main}; the held-out check (0.03\% vs 36\%) is one sentence; Fig.~\ref{fig:gptstyle} explains why GPT.}
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/gpt_style.pdf}
@@ -242,14 +224,16 @@ Why GPT (Fig.~\ref{fig:gptstyle}): Mistral and Qwen leave 83\% / 81\% of normal 
 
 \TODO{write, then ``From RQ4 we found \ldots''}
 
-\subsection{Larger Generators}
+\subsection{RQ5: Does a Better Generator Fix It?}
+\FACTS{Two ways to improve the generator, same tests as RQ1--RQ4: a larger model of the same family, and graph-first generation with a checker. End with ``From RQ5 we found \ldots''.}
+\subsubsection{Larger models.}
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/bigger_models.pdf}
 \caption{\TODO{caption: smaller vs larger model of each family (open = smaller, filled = larger). (a) twins passing the checker; (b) AUPRC, blue lines = detectors trained on real logs; (c) false alarms on real normal windows}}
 \label{fig:bigger}
 \end{figure}
-\FACTS{Question: does a bigger model of the same family fix the problem? (Answers the old limitation.) Files: \texttt{final\_results/bigger\_models\_rq12.json}, \texttt{full\_metrics/summary.csv}, \texttt{paired\_tests.csv}; rows added to Tables~\ref{tab:words} and~\ref{tab:graph}.\\[2pt]
+\FACTS{Question: does a bigger model of the same family fix the problem? (Answers the old limitation.) Files: \texttt{final\_results/bigger\_models\_rq12.json}, \texttt{full\_metrics/summary.csv}, \texttt{paired\_tests.csv}; rows added to Table~\ref{tab:main}.\\[2pt]
 \textbf{Logs (RQ1/RQ2):} real-vs-twin classifier ROC-AUC still 0.995--1.000 on normal and attack windows for both (0.98--0.99 on attack-only windows). Jaccard with real normal: GPT-4.1 0.25 (mini 0.24), Qwen 72B 0.29 (7B 0.23), still below real-vs-real 0.35. Chain overlap: GPT-4.1 0.08 (mini 0.05), Qwen 72B 0.09 (7B 0.08); exact chains 3\% for both (mini 0\%, Qwen 7B 3\%). Passing the checker: GPT-4.1 64\% (mini 46\%), Qwen 72B 61\% (7B 26\%). Child-before-parent: GPT-4.1 155 twins (mini 282), Qwen 72B 166 (7B 40). Placeholders in normal twins: GPT-4.1 22\% (mini 52\%), Qwen 72B 9\% (7B 8\%). \texttt{muuid} in normal vs attack twins: GPT-4.1 2\% vs 11\% (mini 8\% vs 33\%; real 100\% vs 100\%), Qwen 72B 37\% vs 37\%.\\[2pt]
 \textbf{Detectors (RQ3):} word-based AUPRC: GPT-4.1 0.21 (mini 0.22), Qwen 72B 0.32 (7B 0.32) vs real 0.81; both lose all six rounds ($p$=0.031; paired difference $-0.60$ [$-0.70$, $-0.50$] and $-0.49$ [$-0.59$, $-0.39$]). Graph: GPT-4.1 0.41, Qwen 72B 0.41 vs real 0.86; lose all six rounds ($p$=0.031). Real + twins: word 0.78 (GPT-4.1) and 0.79 (Qwen 72B) vs 0.81 (Qwen 72B interval $-0.045$ to $-0.005$, below zero; GPT-4.1 $-0.071$ to $+0.005$); graph 0.91 and 0.91 vs 0.86, intervals include zero ($-0.010$ to $+0.103$; $-0.001$ to $+0.099$), 5 of 6 rounds.\\[2pt]
 \textbf{Bias (RQ4):} false alarms on real normal windows (word-based mean): GPT-4.1 \textbf{64\%} (mini 36\%): LR 6.3\%, RF 85\%, XGBoost 56\%; Qwen 72B 12\% (7B 8.9\%). On their own held-out normal twins: GPT-4.1 0.03\%, Qwen 72B 0.04\%. Graph detector trained on GPT-4.1 twins now also flags 12.6\% of real normal windows (mini 1.3\%); Qwen 72B 1.7\%.\\[2pt]
@@ -257,7 +241,7 @@ Why GPT (Fig.~\ref{fig:gptstyle}): Mistral and Qwen leave 83\% / 81\% of normal 
 
 \TODO{write}
 
-\subsection{Graph-First Generation}
+\subsubsection{Graph-first generation.}
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.85\textwidth]{figures/structure_aware.pdf}
@@ -291,6 +275,15 @@ LLM-use disclosure: Springer Nature says LLMs are not authors, AI used in the re
 \bibliography{references}
 
 \appendix
+\section{Evaluation Rounds}
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.75\textwidth]{figures/loo_split.pdf}
+\caption{\TODO{caption: leave-one-exploit-out rounds}}
+\label{fig:splits}
+\end{figure}
+\FACTS{Pointer from Sec.~5.1 (Splits).}
+
 \section{Case Studies}
 \FACTS{Professor: the old Section 5 (where the twins go wrong) moves here. Case material: G1 Firefox/Flash (title example), G6 order errors, G3 Word Equation Editor (Fig.~\ref{fig:case}).}
 \begin{figure}[h]

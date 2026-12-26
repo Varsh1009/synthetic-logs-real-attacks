@@ -23,9 +23,11 @@ ci = pd.read_csv(fm / 'summary_ci.csv').set_index(['detector', 'train_on'])
 
 ROWS = [('real', 'Real logs'),
         ('Mistral 7B', 'Mistral 7B twins'), ('Qwen 2.5 7B', 'Qwen 7B twins'), ('Qwen 2.5 72B', 'Qwen 72B twins'),
-        ('GPT-4.1-mini', 'GPT-4.1-mini twins'), ('GPT-4.1', 'GPT-4.1 twins'),
+        ('GPT-4.1-mini', 'GPT-4.1-mini twins'), ('GPT-4.1', 'GPT-4.1 twins'), ('GPT-5-mini', 'GPT-5-mini twins'),
         ('real + Mistral 7B', 'Real + Mistral 7B'), ('real + Qwen 2.5 7B', 'Real + Qwen 7B'), ('real + Qwen 2.5 72B', 'Real + Qwen 72B'),
-        ('real + GPT-4.1-mini', 'Real + GPT-4.1-mini'), ('real + GPT-4.1', 'Real + GPT-4.1')]
+        ('real + GPT-4.1-mini', 'Real + GPT-4.1-mini'), ('real + GPT-4.1', 'Real + GPT-4.1'), ('real + GPT-5-mini', 'Real + GPT-5-mini')]
+# keep only training sets that have results for both detectors (GPT-5-mini appears once its runs are in)
+ROWS = [r for r in ROWS if all((d, r[0]) in mean.index for d in ('LR/RF/XGB', 'graph'))]
 METRICS = [('AUPRC', 'AUPRC'), ('AUROC', 'ROC-AUC'), ('recall_at_1pct_FPR', 'R@1\\%'), ('F1', 'F1'),
            ('MCC', 'MCC'), ('ad_AUPRC', 'AUPRC$_{\\text{day}}$'), ('FPR', 'FPR')]
 
@@ -43,7 +45,7 @@ def table(det, label, caption):
              '\\begin{tabular}{l' + 'c' * len(METRICS) + '}', '\\toprule',
              'Trained on & ' + ' & '.join(n for _, n in METRICS) + ' \\\\', '\\midrule']
     for i, (src, name) in enumerate(ROWS):
-        if i in (1, 6):
+        if i > 0 and ROWS[i - 1][0] == 'real' or (src.startswith('real +') and not ROWS[i - 1][0].startswith('real +')):
             lines.append('\\midrule')
         lines.append(name + ' & ' + ' & '.join(cell(det, src, m) for m, _ in METRICS) + ' \\\\')
     lines += ['\\bottomrule', '\\end{tabular}', '\\end{table}']
@@ -52,4 +54,30 @@ def table(det, label, caption):
 
 table('LR/RF/XGB', 'tab:words', '\\TODO{caption: word-based detectors (LR, RF, XGBoost pooled), mean over six held-out rounds $\\pm$ 95\\% CI}')
 table('graph', 'tab:graph', '\\TODO{caption: graph detector (GraphSAGE), mean over six held-out rounds $\\pm$ 95\\% CI}')
+
+# Main results table: both detectors side by side, four metrics each (professor: pick some metrics, not all 21).
+MAIN = [('AUPRC', 'AUPRC'), ('recall_at_1pct_FPR', 'R@1\\%'), ('MCC', 'MCC'), ('FPR', 'FPR')]
+
+
+def main_cell(det, src, m):
+    v, h = mean.loc[(det, src), m], ci.loc[(det, src), m]
+    if m == 'FPR':
+        return f'{100 * v:.1f}\\%' if v >= 0.01 else f'{100 * v:.2f}\\%'
+    return f'{v:.2f}{{\\tiny$\\pm${h:.2f}}}' if m == 'AUPRC' else f'{v:.2f}'
+
+
+lines = ['\\begin{table}[t]', '\\centering',
+         '\\caption{\\TODO{caption: mean over six held-out exploit groups; $\\pm$ = 95\\% CI; R@1\\% = recall at 1\\% false alarms; FPR = false alarms on real normal test windows}}',
+         '\\label{tab:main}', '\\scriptsize', '\\setlength{\\tabcolsep}{2.6pt}',
+         '\\begin{tabular}{l' + 'cccc' + '@{\\hspace{8pt}}' + 'cccc}', '\\toprule',
+         ' & \\multicolumn{4}{c}{Word-based (LR/RF/XGBoost)} & \\multicolumn{4}{c}{Graph (GraphSAGE)} \\\\',
+         '\\cmidrule(lr){2-5}\\cmidrule(lr){6-9}',
+         'Trained on & ' + ' & '.join(n for _, n in MAIN) + ' & ' + ' & '.join(n for _, n in MAIN) + ' \\\\', '\\midrule']
+for i, (src, name) in enumerate(ROWS):
+    if i > 0 and ROWS[i - 1][0] == 'real' or (src.startswith('real +') and not ROWS[i - 1][0].startswith('real +')):
+        lines.append('\\midrule')
+    lines.append(name + ' & ' + ' & '.join(main_cell('LR/RF/XGB', src, m) for m, _ in MAIN) + ' & '
+                 + ' & '.join(main_cell('graph', src, m) for m, _ in MAIN) + ' \\\\')
+lines += ['\\bottomrule', '\\end{tabular}', '\\end{table}']
+(out / 'main.tex').write_text('\n'.join(lines) + '\n')
 print('wrote', sorted(p.name for p in out.glob('*.tex')))

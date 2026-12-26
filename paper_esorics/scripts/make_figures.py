@@ -160,6 +160,25 @@ ax.set_xticks(range(4), [f'k={x}' for x in ks]); ax.set_ylabel('Graph detector A
 ax.set_xlabel('Real attack windows available for training'); ax.legend(frameon=False, fontsize=6.2, loc='upper left')
 save(fig, 'scarcity')
 
+# ---------- Fig: RQ3 robustness, both checks in one figure (attack days only | few real attacks) ----------
+fig, (l, r) = plt.subplots(1, 2, figsize=(4.8, 1.7), gridspec_kw={'wspace': 0.32})
+for key, lab, cc, mk in [('real', 'Real logs', C['real'], 'o'), ('Mistral 7B', 'Mistral twins', C['mistral'], 'D'),
+                         ('Qwen 2.5 7B', 'Qwen twins', C['qwen'], 's'), ('GPT-4.1-mini', 'GPT twins', C['gpt'], '^')]:
+    l.plot(range(6), g.loc[key].values, marker=mk, ms=3, lw=1, color=cc, label=lab)
+l.set_xticks(range(6), list(g.columns)); l.set_ylim(.3, 1.02); l.set_xlabel('Held-out CVE group')
+l.set_ylabel('AUPRC, attack days only')
+l.legend(ncol=2, frameon=False, fontsize=6, loc='lower center', handlelength=1.4, columnspacing=.8)
+l.text(-0.02, 1.03, '(a)', transform=l.transAxes, ha='right', va='bottom', fontsize=7, fontweight='bold')
+r.plot(range(4), m.loc['real k'], color=C['old'], marker='o', ms=3, lw=1.1, label='$k$ real only')
+r.plot(range(4), m.loc['real k + copies (oversample)'], color=C['copy'], marker='s', ms=3, lw=1.1, label='+ copies')
+r.plot(range(4), own.mean(), color='#333333', marker='^', ms=3, lw=1.1, label='+ their twins (3 LLMs)')
+r.fill_between(range(4), own.min(), own.max(), color='#333333', alpha=.12, lw=0)
+r.set_xticks(range(4), [str(x) for x in ks]); r.set_ylim(0, .8)
+r.set_xlabel('Real attack windows, $k$'); r.set_ylabel('AUPRC')
+r.legend(frameon=False, fontsize=6, loc='upper left', handlelength=1.4)
+r.text(-0.02, 1.03, '(b)', transform=r.transAxes, ha='right', va='bottom', fontsize=7, fontweight='bold')
+save(fig, 'rq3_robust')
+
 # ---------- Fig: RQ4 false alarms ----------
 fig, (l, r) = plt.subplots(1, 2, figsize=(W1, 1.55), gridspec_kw={'width_ratios': [1.5, 1]})
 k = list(NOTEBOOK['far3']); v = [100 * NOTEBOOK['far3'][x] for x in k]

@@ -27,6 +27,9 @@ ap.add_argument('--models', nargs='+', default=['gpt-4.1-mini'])
 ap.add_argument('--mode', default='full', choices=['full', 'pilot'])
 ap.add_argument('--n-benign', type=int, default=250)
 ap.add_argument('--max-hours', type=float, default=12)
+ap.add_argument('--reasoning-effort', default=None, choices=['low', 'medium', 'high'],
+                help='for reasoning models (o4-mini): no temperature/seed (the API rejects them), reasoning tokens get extra budget')
+ap.add_argument('--max-cost', type=float, default=None, help='stop this process once its summed OpenRouter cost (USD) passes this')
 ap.add_argument('--shard', default='0/1', help='i/n: this process does every n-th window starting at i (run n processes in parallel, then merge)')
 args = ap.parse_args()
 
@@ -42,6 +45,7 @@ load_env()
 if not os.environ.get('OPENROUTER_API_KEY'):
     sys.exit('OPENROUTER_API_KEY is empty in .env.')
 client = OpenAI(base_url='https://openrouter.ai/api/v1', api_key=os.environ['OPENROUTER_API_KEY'], timeout=600, max_retries=0)
+SPENT = [0.0]   # running cost of this process, for --max-cost
 USAGE = []   # (prompt_tokens, completion_tokens, cost) per call, written to usage.jsonl
 
 D = os.path.expanduser(args.data)
@@ -388,13 +392,23 @@ def strict_schema(s):
 def generate(model, user, max_out, schema):
     for wait_s in (5, 20, 60, 120, None):             # back off on rate limits / network errors
         try:
+            if args.max_cost is not None and SPENT[0] > args.max_cost:
+                sys.exit(f'cost cap {args.max_cost} reached, stopping')
+            if args.reasoning_effort:   # reasoning models take no temperature or seed; budget covers hidden reasoning
+                kw = dict(max_completion_tokens=max_out + 16000)
+                eb = {'provider': {'require_parameters': True}, 'usage': {'include': True},
+                      'reasoning': {'effort': args.reasoning_effort}}
+            else:
+                kw = dict(temperature=TEMPERATURE, seed=42, max_completion_tokens=max_out)
+                eb = {'provider': {'require_parameters': True}, 'usage': {'include': True}}
             r = client.chat.completions.create(
-                model=model, temperature=TEMPERATURE, seed=42, max_completion_tokens=max_out,
+                model=model, **kw,
                 messages=[{'role': 'system', 'content': SYSTEM}, {'role': 'user', 'content': user}],
                 response_format={'type': 'json_schema',
                                  'json_schema': {'name': 'window', 'strict': True, 'schema': strict_schema(schema)}},
-                extra_body={'provider': {'require_parameters': True}, 'usage': {'include': True}})
+                extra_body=eb)
             u = r.usage
+            SPENT[0] += (getattr(u, 'cost', None) or 0) if u is not None else 0
             USAGE.append(dict(model=model, prompt_tokens=getattr(u, 'prompt_tokens', None), completion_tokens=getattr(u, 'completion_tokens', None),
                               cost=getattr(u, 'cost', None) if u is not None else None))
             return r.choices[0].message.content or '', u.completion_tokens if u else 0

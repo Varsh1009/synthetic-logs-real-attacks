@@ -44,49 +44,56 @@ scratch by `paper/scripts/rebuild_published.py` (`final_results/published_datase
 ## Layout
 
 ```
+Makefile                  one entry point: make check | summarize | tables | figures | paper | all
+requirements.txt          pinned versions the saved results were produced with
+tests/                    unit tests (metrics, statistics) and leakage tests on the real windows
 finalproject.ipynb        data prep, windowing, labels, first round of twin generation, RQ1-RQ4 analysis
 3_evaluation.ipynb        the original evaluation notebook (detectors, stats, cost)
-explorer_generation/      twin generation on the Explorer cluster (Ollama) and through the OpenAI API
-explorer_eval/            evaluation and the GraphSAGE detector as run on Explorer (Slurm scripts)
-partG.py, foldlevel.py    final graph-detector experiments and per-round significance tests
-structure_aware/          graph-first generator, its checker, its evaluation, and the "why GPT" comparison
+explorer_generation/      twin generation: Ollama on Explorer, OpenAI API, OpenRouter (larger models)
+explorer_eval/            evaluation and GraphSAGE as run on Explorer (Slurm), plus partG.py and foldlevel.py
+structure_aware/          graph-first generator, its checker, shared helpers (common.py)
 evaluation/               full-metrics rerun: every detector, every training set, every metric
-final_results/            all result tables (per round, per seed, summaries, Wilcoxon tests)
-paper/                    LaTeX source, bibliography, figures, and the scripts that draw the figures
-                          and recompute the RQ1 overlap, twin style and published-dataset numbers
+final_results/            all result tables (per round, per seed, summaries, paired tests)
+paper/                    CS 6983 report (ACM)
+paper_esorics/            ESORICS version (LNCS): fact sheets, tables, figures and the scripts that build them
 ```
+
+## Where each number comes from
+
+| Paper part | Result file | Built by |
+|---|---|---|
+| Labels (Sec. 4) | `final_results/label_agreement.json` | `paper_esorics/scripts/label_agreement.py` |
+| RQ1 classifier, overlap | `final_results/recomputed_rq1_overlap_and_bias.json`, `structure_aware/structured_results.json` | `paper/scripts/recompute_unbacked.py`, `structure_aware/eval_structured.py` |
+| RQ1/RQ2 for every generator | `final_results/bigger_models_rq12.json` | `paper_esorics/scripts/bigger_models_rq12.py` |
+| Published datasets | `final_results/published_datasets/` | `paper/scripts/rebuild_published.py` |
+| RQ3/RQ4 table, per-round results | `final_results/full_metrics/summary.csv`, `per_round.csv` | `evaluation/run_full_metrics.py` then `evaluation/summarize.py` |
+| Paired tests (Wilcoxon, BH) | `final_results/full_metrics/paired_tests.csv` | `evaluation/summarize.py` |
+| Few real attacks | `final_results/gnn_scarcity_final.csv` | `explorer_eval/partG.py` |
+| Graph-first | `final_results/structure_aware/` | `structure_aware/` |
+
+`make claims` re-reads the headline numbers from these files and fails if any no longer matches the paper.
 
 ## Running it
 
-You need Python 3.11 and `pandas pyarrow scikit-learn xgboost scipy torch matplotlib openai`.
-On a Mac, XGBoost also needs `brew install libomp`.
+Python 3.11. `make venv` installs `requirements.txt` into `.venv` (on a Mac, XGBoost also needs `brew install libomp`).
 
 1. Download ATLASv2 and the REAPr labels from the authors, plus the comparison datasets (EvidenceForge,
    OTRF Security Datasets / Mordor, AIT-LDS v2, CAM-LDS) from their own pages. We don't redistribute raw logs,
    windows or twins.
 2. Run `finalproject.ipynb` up to the windowing step. It writes `windows_splits.parquet`.
 3. Generate twins. Open models: `explorer_generation/run_generation.sbatch` (see the README in that folder).
-   GPT: `explorer_generation/generate_gpt.py`. Graph-first GPT twins: `structure_aware/generate_structured.py`.
-   Both GPT scripts read `OPENAI_API_KEY` from a local `.env` file, which is git-ignored.
-   We keep the twins in `~/Desktop/synthlogs_twins/<model>/twins.jsonl`; every script takes the folder as an argument.
-4. Full metrics:
+   GPT: `explorer_generation/generate_gpt.py`. Larger and reasoning models: `explorer_generation/generate_openrouter.py`
+   (`--shard i/n` to run in parallel, `--max-cost` to cap spending, `--reasoning-effort` for reasoning models).
+   Graph-first GPT twins: `structure_aware/generate_structured.py`.
+   Keys (`OPENAI_API_KEY`, `OPENROUTER_API_KEY`) are read from a local `.env` file, which is git-ignored.
+   Twins live in `<twins dir>/<model>/twins.jsonl`.
+4. Evaluate and rebuild everything:
    ```
-   python evaluation/run_full_metrics.py --part words
-   python evaluation/run_full_metrics.py --part graph --folds G1     # one process per round, G1 ... G6
-   python evaluation/import_graph_first.py
-   python evaluation/summarize.py
+   make eval-words GEN='GPT-4.1' TWINS=<twins dir>
+   make eval-graph GEN='GPT-4.1' TWINS=<twins dir>
+   make all WINDOWS=<windows_splits.parquet> TWINS=<twins dir>
    ```
-5. Supporting numbers:
-   ```
-   python paper/scripts/recompute_unbacked.py <twins dir> final_results/recomputed_rq1_overlap_and_bias.json
-   python paper/scripts/rebuild_published.py      # downloads and rebuilds EvidenceForge, Mordor, AIT-LDS, CAM-LDS
-   ```
-6. Figures:
-   ```
-   python paper/scripts/make_figures.py --results final_results --twins <twins dir> --windows <windows_splits.parquet> --out paper/figures
-   python paper/scripts/make_gpt_style_figure.py --results final_results --out paper/figures
-   ```
-7. Paper: compile `paper/main.tex` with pdfLaTeX, XeLaTeX or LuaLaTeX (ACM `acmart`, `sigconf`).
+   `make all` runs summarize, RQ1/RQ2, tables, figures, the paper and `make check` (tests, claims, wording).
 
 ## A few honest caveats
 
@@ -94,13 +101,14 @@ On a Mac, XGBoost also needs `brew install libomp`.
   the test set), so AUPRC moves a lot between rounds. The gaps held in every round, but more data would help.
 - One window length (two minutes), one twin per seed, one prompt design, and attack labels built by matching
   rules rather than by hand.
+- Larger generators (GPT-4.1, Qwen 2.5 72B) and a reasoning model (GPT-5-mini) were run through OpenRouter with the same prompts and seeds.
 - The graph-first twins were only made with GPT-4.1-mini. Rerunning the open models with repair rounds was too
   slow on the hardware we had left.
 - The graph-first twins were scored right after generation. That run saved ROC-AUC, AUPRC, precision, recall
   and false alarms per round. The other thresholded metrics for those rows are computed from the confusion
   counts (`evaluation/import_graph_first.py` explains how). Brier score and log loss are missing for them.
 - With six rounds, the Wilcoxon test can't go below p = 0.031, so "wins all six rounds" is the strongest
-  result we can report. p-values are unadjusted; with Holm's correction over three generators, 0.031 becomes 0.094.
+  result we can report. `paired_tests.csv` also gives Benjamini-Hochberg adjusted p (`p_bh`), one family per detector, metric and kind of comparison. Twins-only vs real stays at 0.031 after adjustment; the small drop from adding twins to real data (word-based) does not (0.094).
 - The graph detector scored higher than logistic regression on real logs in five of six rounds (p = 0.06).
   That's a hint that process structure matters, not proof.
 - Only a 111-row pilot of the graph-first twins file is kept; the numbers for the full graph-first run come from

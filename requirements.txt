@@ -1,0 +1,13 @@
+# One environment runs everything (generation, detectors incl. GraphSAGE, figures, tests).
+# Versions are the ones the saved results were produced with. On a Mac, XGBoost also needs: brew install libomp
+numpy==2.4.4
+pandas==2.3.3
+pyarrow==23.0.1
+scipy==1.15.3
+scikit-learn==1.8.0
+xgboost==3.2.0
+torch==2.11.0
+matplotlib==3.10.8
+openai==3.7.0
+requests
+pytest
