@@ -22,8 +22,10 @@ mean = pd.read_csv(fm / 'summary.csv').set_index(['detector', 'train_on'])
 ci = pd.read_csv(fm / 'summary_ci.csv').set_index(['detector', 'train_on'])
 
 ROWS = [('real', 'Real logs'),
-        ('Mistral 7B', 'Mistral twins'), ('Qwen 2.5 7B', 'Qwen twins'), ('GPT-4.1-mini', 'GPT twins'),
-        ('real + Mistral 7B', 'Real + Mistral'), ('real + Qwen 2.5 7B', 'Real + Qwen'), ('real + GPT-4.1-mini', 'Real + GPT')]
+        ('Mistral 7B', 'Mistral 7B twins'), ('Qwen 2.5 7B', 'Qwen 7B twins'), ('Qwen 2.5 72B', 'Qwen 72B twins'),
+        ('GPT-4.1-mini', 'GPT-4.1-mini twins'), ('GPT-4.1', 'GPT-4.1 twins'),
+        ('real + Mistral 7B', 'Real + Mistral 7B'), ('real + Qwen 2.5 7B', 'Real + Qwen 7B'), ('real + Qwen 2.5 72B', 'Real + Qwen 72B'),
+        ('real + GPT-4.1-mini', 'Real + GPT-4.1-mini'), ('real + GPT-4.1', 'Real + GPT-4.1')]
 METRICS = [('AUPRC', 'AUPRC'), ('AUROC', 'ROC-AUC'), ('recall_at_1pct_FPR', 'R@1\\%'), ('F1', 'F1'),
            ('MCC', 'MCC'), ('ad_AUPRC', 'AUPRC$_{\\text{day}}$'), ('FPR', 'FPR')]
 
@@ -41,7 +43,7 @@ def table(det, label, caption):
              '\\begin{tabular}{l' + 'c' * len(METRICS) + '}', '\\toprule',
              'Trained on & ' + ' & '.join(n for _, n in METRICS) + ' \\\\', '\\midrule']
     for i, (src, name) in enumerate(ROWS):
-        if i in (1, 4):
+        if i in (1, 6):
             lines.append('\\midrule')
         lines.append(name + ' & ' + ' & '.join(cell(det, src, m) for m, _ in METRICS) + ' \\\\')
     lines += ['\\bottomrule', '\\end{tabular}', '\\end{table}']
