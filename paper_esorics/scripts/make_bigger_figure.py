@@ -1,4 +1,5 @@
-"""Figure: smaller vs larger generator of the same family (GPT-4.1-mini -> GPT-4.1, Qwen 2.5 7B -> 72B).
+"""Figure: smaller vs larger generator of the same family (GPT-4.1-mini -> GPT-4.1, Qwen 2.5 7B -> 72B),
+plus GPT-5-mini (a reasoning model) as a separate, unconnected point.
 
 Usage: python make_bigger_figure.py --results ../../final_results --out ../figures
 Reads final_results/bigger_models_rq12.json (checker) and final_results/full_metrics/summary.csv
@@ -24,13 +25,14 @@ plt.rcParams.update({'font.family': 'sans-serif', 'font.size': 7.5, 'axes.labels
 C = {'real': '#1f5fbf', 'qwen': '#2a9d6a', 'gpt': '#8a4fbf'}
 FAM = {'gpt': ('GPT-4.1-mini', 'GPT-4.1'), 'qwen': ('Qwen 2.5 7B', 'Qwen 2.5 72B')}
 NAME = {'gpt': 'GPT', 'qwen': 'Qwen'}
+R5 = 'GPT-5-mini'   # reasoning model, drawn as a star at x = 2
 
 rq = json.load(open(RES / 'bigger_models_rq12.json'))
 sm = pd.read_csv(RES / 'full_metrics' / 'summary.csv').set_index(['detector', 'train_on'])
 DET = {'words': 'LR/RF/XGB', 'graph': 'graph'}
 STYLE = {'words': dict(ls='-', marker='o'), 'graph': dict(ls='--', marker='s')}
 
-fig, axes = plt.subplots(1, 3, figsize=(4.8, 1.75), gridspec_kw={'wspace': 0.55})
+fig, axes = plt.subplots(1, 3, figsize=(4.8, 1.85), gridspec_kw={'wspace': 0.55})
 X = [0, 1]
 
 def tag(ax, s):
@@ -46,6 +48,7 @@ for f, (s, l) in FAM.items():
     ax.plot(X, v, color=C[f], lw=1.1, ms=3.4, marker='o', mfc='white', mew=1)
     ax.plot([1], [v[1]], 'o', color=C[f], ms=3.4)
     endlabel(ax, v[1], NAME[f], C[f], dy=3 if f == 'gpt' else -3)
+ax.plot([2], [100 * rq[R5]['checker_clean']], '*', color=C['gpt'], ms=6)
 ax.set_ylim(0, 80); ax.set_ylabel('Twins passing checker (%)')
 tag(ax, '(a)')
 
@@ -61,6 +64,10 @@ for f, (s, l) in FAM.items():
         v = [sm.loc[(DET[d], s), 'AUPRC'], sm.loc[(DET[d], l), 'AUPRC']]
         ax.plot(X, v, color=C[f], lw=1.1, ms=3.2, mfc='white', mew=1, **STYLE[d])
         ax.plot([1], [v[1]], STYLE[d]['marker'], color=C[f], ms=3.2)
+for d in DET:
+    v = sm.loc[(DET[d], R5), 'AUPRC']
+    ax.plot([2], [v], '*', color=C['gpt'], ms=6)
+    ax.text(1.88, v, 'words' if d == 'words' else 'graph', color=C['gpt'], fontsize=5.8, va='center', ha='right')
 ax.set_ylim(0, 1); ax.set_ylabel('AUPRC')
 tag(ax, '(b)')
 
@@ -72,19 +79,25 @@ for f, (s, l) in FAM.items():
         ax.plot(X, v, color=C[f], lw=1.1, ms=3.2, mfc='white', mew=1, **STYLE[d])
         ax.plot([1], [v[1]], STYLE[d]['marker'], color=C[f], ms=3.2)
         if f == 'gpt':
-            endlabel(ax, v[1], f'{v[1]:.0f}%' if v[1] >= 10 else f'{v[1]:.1f}%', C[f])
-ax.set_ylim(0, 70); ax.set_ylabel('False alarms, real normal (%)')
+            ax.text(0.92, v[1] + 4, f'{v[1]:.0f}%', color=C[f], fontsize=6.2, ha='right', va='bottom')
+for d in DET:
+    v = 100 * sm.loc[(DET[d], R5), 'FPR']
+    ax.plot([2], [v], '*', color=C['gpt'], ms=6)
+    ax.text(2.15, v, f"{v:.0f}% {'words' if d == 'words' else 'graph'}", color=C['gpt'], fontsize=5.8, va='center')
+ax.set_ylim(0, 75); ax.set_ylabel('False alarms, real normal (%)')
 tag(ax, '(c)')
 
 for ax in axes:
-    ax.set_xticks(X, ['smaller', 'larger']); ax.set_xlim(-0.25, 1.25)
+    ax.set_xticks([0, 1, 2], ['small', 'large', 'reason.']); ax.set_xlim(-0.3, 2.35); ax.tick_params(axis='x', labelsize=6.5)
+    ax.axvline(1.5, color='#cccccc', lw=0.6, ls=':')
 
 from matplotlib.lines import Line2D
 h = [Line2D([], [], color=C['gpt'], lw=1.1, label='GPT-4.1-mini \u2192 GPT-4.1'),
      Line2D([], [], color=C['qwen'], lw=1.1, label='Qwen 2.5 7B \u2192 72B'),
      Line2D([], [], color='#555555', lw=1.1, marker='o', ms=3, label='word-based detector'),
-     Line2D([], [], color='#555555', lw=1.1, ls='--', marker='s', ms=3, label='graph detector')]
-fig.legend(handles=h, ncol=4, frameon=False, loc='lower center', bbox_to_anchor=(0.5, 0.98),
+     Line2D([], [], color='#555555', lw=1.1, ls='--', marker='s', ms=3, label='graph detector'),
+     Line2D([], [], color=C['gpt'], ls='', marker='*', ms=6, label='GPT-5-mini (reasoning)')]
+fig.legend(handles=h, ncol=3, frameon=False, loc='lower center', bbox_to_anchor=(0.5, 0.98),
            handlelength=2.2, columnspacing=1.0, fontsize=6.2)
 OUT.mkdir(parents=True, exist_ok=True)
 fig.savefig(OUT / 'bigger_models.pdf')
