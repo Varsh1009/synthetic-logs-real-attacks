@@ -243,6 +243,12 @@ Why GPT (Fig.~\ref{fig:gptstyle}): Mistral and Qwen leave 83\% / 81\% of normal 
 \TODO{write, then ``From RQ4 we found \ldots''}
 
 \subsection{Larger Generators}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/bigger_models.pdf}
+\caption{\TODO{caption: smaller vs larger model of each family (open = smaller, filled = larger). (a) twins passing the checker; (b) AUPRC, blue lines = detectors trained on real logs; (c) false alarms on real normal windows}}
+\label{fig:bigger}
+\end{figure}
 \FACTS{Question: does a bigger model of the same family fix the problem? (Answers the old limitation.) Files: \texttt{final\_results/bigger\_models\_rq12.json}, \texttt{full\_metrics/summary.csv}, \texttt{paired\_tests.csv}; rows added to Tables~\ref{tab:words} and~\ref{tab:graph}.\\[2pt]
 \textbf{Logs (RQ1/RQ2):} real-vs-twin classifier ROC-AUC still 0.995--1.000 on normal and attack windows for both (0.98--0.99 on attack-only windows). Jaccard with real normal: GPT-4.1 0.25 (mini 0.24), Qwen 72B 0.29 (7B 0.23), still below real-vs-real 0.35. Chain overlap: GPT-4.1 0.08 (mini 0.05), Qwen 72B 0.09 (7B 0.08); exact chains 3\% for both (mini 0\%, Qwen 7B 3\%). Passing the checker: GPT-4.1 64\% (mini 46\%), Qwen 72B 61\% (7B 26\%). Child-before-parent: GPT-4.1 155 twins (mini 282), Qwen 72B 166 (7B 40). Placeholders in normal twins: GPT-4.1 22\% (mini 52\%), Qwen 72B 9\% (7B 8\%). \texttt{muuid} in normal vs attack twins: GPT-4.1 2\% vs 11\% (mini 8\% vs 33\%; real 100\% vs 100\%), Qwen 72B 37\% vs 37\%.\\[2pt]
 \textbf{Detectors (RQ3):} word-based AUPRC: GPT-4.1 0.21 (mini 0.22), Qwen 72B 0.32 (7B 0.32) vs real 0.81; both lose all six rounds ($p$=0.031; paired difference $-0.60$ [$-0.70$, $-0.50$] and $-0.49$ [$-0.59$, $-0.39$]). Graph: GPT-4.1 0.41, Qwen 72B 0.41 vs real 0.86; lose all six rounds ($p$=0.031). Real + twins: word 0.78 (GPT-4.1) and 0.79 (Qwen 72B) vs 0.81 (Qwen 72B interval $-0.045$ to $-0.005$, below zero; GPT-4.1 $-0.071$ to $+0.005$); graph 0.91 and 0.91 vs 0.86, intervals include zero ($-0.010$ to $+0.103$; $-0.001$ to $+0.099$), 5 of 6 rounds.\\[2pt]
