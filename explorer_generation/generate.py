@@ -24,7 +24,7 @@ D = args.data
 for k in ('NO_PROXY', 'no_proxy'):                       # never send local Ollama calls through a cluster proxy
     os.environ[k] = ','.join(filter(None, [os.environ.get(k, ''), '127.0.0.1,localhost']))
 OLLAMA = 'http://' + os.environ.get('OLLAMA_HOST', '127.0.0.1:11434')
-NUM_CTX, CMD_MAX, TEMPERATURE = 24576, 200, 0.8
+NUM_CTX, CMD_MAX, TEMPERATURE = int(os.environ.get('NUM_CTX', 24576)), 200, 0.8   # smaller NUM_CTX only saves memory; it must fit prompt + max_out
 w_atlas = pd.read_parquet(f'{D}/windows_splits.parquet')
 
 def start_ollama():
