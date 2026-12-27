@@ -5,7 +5,7 @@ For every generator we have (a) realism scores of the kind other work reports (s
 a consistency checker, overlap with real normal windows, parent-child chain overlap, how well a classifier
 separates twins from real windows) and (b) what a detector trained on the twins does on real test data
 (AUPRC and false alarms on real normal windows). We report Spearman rank correlations with an exact
-permutation p-value (all orderings; n is 6 or 7, so this is descriptive, not a strong test).
+permutation p-value (all orderings; n is 7 or 8, so this is descriptive, not a strong test).
 
 Writes final_results/realism_vs_utility.json and paper_esorics/figures/realism_utility.pdf
 
@@ -13,7 +13,7 @@ Writes final_results/realism_vs_utility.json and paper_esorics/figures/realism_u
 """
 import itertools, json, os
 import numpy as np, pandas as pd
-from scipy.stats import spearmanr
+from scipy.stats import rankdata, spearmanr
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
@@ -24,7 +24,7 @@ rq = json.load(open(os.path.join(RES, 'bigger_models_rq12.json')))
 sa = json.load(open(os.path.join(RES, 'structure_aware', 'structured_results.json')))
 sm = pd.read_csv(os.path.join(RES, 'full_metrics', 'summary.csv')).set_index(['detector', 'train_on'])
 
-GENS = ['Mistral 7B', 'Qwen 2.5 7B', 'Qwen 2.5 72B', 'GPT-4.1-mini', 'GPT-4.1', 'GPT-5-mini']
+GENS = ['Mistral 7B', 'Qwen 2.5 7B', 'Qwen 2.5 72B', 'GPT-4.1-mini', 'GPT-4.1', 'GPT-5-mini', 'GPT-4.1-mini + judge']
 rows = []
 for g in GENS:
     r = rq[g]
@@ -46,8 +46,10 @@ df = pd.DataFrame(rows)
 def exact_spearman(x, y):
     ok = ~(np.isnan(x) | np.isnan(y)); x, y = x[ok], y[ok]
     rho = spearmanr(x, y).statistic
-    perms = [spearmanr(x, np.array(p)).statistic for p in itertools.permutations(y)]
-    return float(rho), float(np.mean([abs(v) >= abs(rho) - 1e-12 for v in perms])), int(ok.sum())
+    # Spearman = Pearson on ranks, so all orderings can be scored with one matrix product
+    rx, ry = rankdata(x), rankdata(y); rx = (rx - rx.mean()) / rx.std(); ry = (ry - ry.mean()) / ry.std()
+    perms = np.array(list(itertools.permutations(ry))) @ rx / len(rx)
+    return float(rho), float(np.mean(np.abs(perms) >= abs(rho) - 1e-9)), int(ok.sum())
 
 
 out = {'per_generator': df.to_dict(orient='records'), 'spearman': {}}
@@ -65,11 +67,11 @@ plt.rcParams.update({'font.family': 'sans-serif', 'font.size': 7.5, 'xtick.label
                      'axes.grid': True, 'grid.color': '#e6e6e6', 'grid.linewidth': 0.5, 'axes.axisbelow': True,
                      'pdf.fonttype': 42, 'savefig.bbox': 'tight', 'savefig.pad_inches': 0.02})
 COL = {'Mistral 7B': '#e07b28', 'Qwen 2.5 7B': '#2a9d6a', 'Qwen 2.5 72B': '#2a9d6a', 'GPT-4.1-mini': '#8a4fbf',
-       'GPT-4.1': '#8a4fbf', 'GPT-5-mini': '#8a4fbf', gf: '#8a4fbf'}
+       'GPT-4.1': '#8a4fbf', 'GPT-5-mini': '#8a4fbf', gf: '#8a4fbf', 'GPT-4.1-mini + judge': '#8a4fbf'}
 SHORT = {'Mistral 7B': 'Mistral', 'Qwen 2.5 7B': 'Qwen 7B', 'Qwen 2.5 72B': 'Qwen 72B', 'GPT-4.1-mini': '4.1-mini',
-         'GPT-4.1': 'GPT-4.1', 'GPT-5-mini': 'GPT-5-mini', gf: 'graph-first'}
-OFF = {'Qwen 2.5 72B': (4, -6, 'left'), 'GPT-4.1': (3, 4, 'left'), 'GPT-4.1-mini': (0, 5, 'center'),
-       'Qwen 2.5 7B': (-3, 4, 'right'), 'GPT-5-mini': (3, -1, 'left'), 'Mistral 7B': (0, 5, 'center'), gf: (0, 5, 'center')}
+         'GPT-4.1': 'GPT-4.1', 'GPT-5-mini': 'GPT-5-mini', gf: 'graph-first', 'GPT-4.1-mini + judge': '+ judge'}
+OFF = {'Qwen 2.5 72B': (4, 5, 'right'), 'GPT-4.1': (0, -9, 'center'), 'GPT-4.1-mini': (-3, 3, 'right'),
+       'Qwen 2.5 7B': (-3, 4, 'right'), 'GPT-5-mini': (3, -1, 'left'), 'Mistral 7B': (0, 5, 'center'), gf: (0, 5, 'center'), 'GPT-4.1-mini + judge': (4, -1, 'left')}
 REAL = {'words': sm.loc[('LR/RF/XGB', 'real'), 'AUPRC'], 'graph': sm.loc[('graph', 'real'), 'AUPRC']}
 fig, axes = plt.subplots(1, 2, figsize=(4.8, 1.9), gridspec_kw={'wspace': 0.3})
 for ax, (xm, xl), tag in zip(axes, [('checker_pass', 'Twins passing the checker (%)'),
@@ -81,14 +83,14 @@ for ax, (xm, xl), tag in zip(axes, [('checker_pass', 'Twins passing the checker 
         ax.scatter([x], [r.graph_AUPRC], s=16, facecolor='white', edgecolor=COL[r.generator], lw=1, zorder=3)
         if xm == 'checker_pass' or r.generator == gf:
             dx, dy, ha = OFF.get(r.generator, (3, 3, 'left')) if xm == 'checker_pass' else (0, 5, 'center')
-            ax.annotate(SHORT[r.generator], (x, r.graph_AUPRC), xytext=(dx, dy), textcoords='offset points',
+            ax.annotate(SHORT[r.generator], (x, r.words_AUPRC if dy < -5 else r.graph_AUPRC), xytext=(dx, dy), textcoords='offset points',
                         fontsize=5.6, color='#444444', ha=ha)
     ax.axhline(REAL['words'], color='#1f5fbf', lw=0.8); ax.axhline(REAL['graph'], color='#1f5fbf', lw=0.8, ls='--')
     ax.set_ylim(0, 1); ax.set_xlabel(xl)
     if xm == 'checker_pass': ax.set_xlim(10, 80)
     ax.text(-0.02, 1.03, tag + ')', transform=ax.transAxes, ha='right', va='bottom', fontsize=7, fontweight='bold')
 axes[0].set_ylabel('AUPRC on real attacks')
-axes[0].text(2, REAL['graph'] + 0.03, 'trained on real logs', color='#1f5fbf', fontsize=6)
+axes[0].text(12, REAL['graph'] + 0.03, 'trained on real logs', color='#1f5fbf', fontsize=6)
 from matplotlib.lines import Line2D
 fig.legend(handles=[Line2D([], [], marker='o', ls='', color='#555555', ms=4, label='word-based detector'),
                     Line2D([], [], marker='o', ls='', mfc='white', mec='#555555', ms=4, label='graph detector')],

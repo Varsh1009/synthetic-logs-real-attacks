@@ -34,6 +34,9 @@ mix = pd.read_csv(RES / 'ablation' / 'mixing_summary.csv'); mix = mix[mix.factor
 ru = json.load(open(RES / 'realism_vs_utility.json'))['spearman'].values()
 GPTS = ('GPT-4.1-mini', 'GPT-4.1', 'GPT-5-mini')
 TWINS = GPTS + ('Mistral 7B', 'Qwen 2.5 7B', 'Qwen 2.5 72B')
+J = 'GPT-4.1-mini + judge'
+def vs_none(metric, col):
+    return lambda: pt[(pt.detector == 'LR/RF/XGB') & (pt.a == J) & (pt.b == 'GPT-4.1-mini') & (pt.metric == metric)][col].iloc[0]
 def fpr(g, v): return 100 * ab[f'{g} | {v}']['FPR']
 
 
@@ -61,6 +64,21 @@ CLAIMS = [
     ('GPT-4.1-mini false alarms on real normal (%)', 36, pct(s(W, 'GPT-4.1-mini', 'FPR')), 0),
     ('GPT-4.1-mini false alarms on own twins (%)', 0.03, pct(s(W, 'GPT-4.1-mini', 'FAR_own_twins_GPT-4.1-mini')), 2),
     ('graph GPT-4.1-mini false alarms (%)', 1.3, pct(s(G, 'GPT-4.1-mini', 'FPR')), 1),
+    # judge loop
+    ('judge: checker pass (%)', 67, lambda: 100 * rq[J]['checker_clean'], 0),
+    ('judge: child before parent', 146, lambda: rq[J]['child_before_parent'], 0),
+    ('judge: placeholders in normal twins (%)', 52, lambda: 100 * rq[J]['placeholders_normal'], 0),
+    ('judge: word AUPRC', 0.25, s(W, J, 'AUPRC'), 2),
+    ('judge: graph AUPRC', 0.44, s(G, J, 'AUPRC'), 2),
+    ('judge: loses rounds (word)', 6, rounds_lost(W, J), 0),
+    ('judge: loses rounds (graph)', 6, rounds_lost(G, J), 0),
+    ('judge: false alarms on real normal (%)', 13.6, pct(s(W, J, 'FPR')), 1),
+    ('judge: XGBoost false alarms (%)', 4, pct(s('xgboost', J, 'FPR')), 0),
+    ('judge: RF false alarms (%)', 24, pct(s('random_forest', J, 'FPR')), 0),
+    ('judge: graph false alarms (%)', 2.6, pct(s(G, J, 'FPR')), 1),
+    ('judge: false alarms on own twins (%)', 0.39, pct(s(W, J, 'FAR_own_twins_' + J)), 2),
+    ('judge vs none, false alarms, BH p', 0.0625, vs_none('FPR', 'p_bh'), 4),
+    ('judge vs none, word AUPRC, p', 0.44, vs_none('AUPRC', 'p_wilcoxon'), 2),
     # larger generators
     ('GPT-4.1 word AUPRC', 0.21, s(W, 'GPT-4.1', 'AUPRC'), 2),
     ('Qwen 72B word AUPRC', 0.32, s(W, 'Qwen 2.5 72B', 'AUPRC'), 2),
@@ -94,9 +112,9 @@ CLAIMS = [
     # mixing and realism
     ('mixing levels below real-only', 30, lambda: (mix.diff_vs_real < 0).sum(), 0),
     ('mixing, smallest BH p', 0.078, lambda: mix.p_bh.min(), 3),
-    ('realism, lowest correlation', -0.54, lambda: min(v['rho'] for v in ru), 2),
-    ('realism, highest correlation', 0.61, lambda: max(v['rho'] for v in ru), 2),
-    ('realism, smallest exact p', 0.17, lambda: min(v['p_exact'] for v in ru), 2),
+    ('realism, lowest correlation', -0.60, lambda: min(v['rho'] for v in ru), 2),
+    ('realism, highest correlation', 0.50, lambda: max(v['rho'] for v in ru), 2),
+    ('realism, smallest exact p', 0.13, lambda: min(v['p_exact'] for v in ru), 2),
     ('GPT-4.1 loses rounds (word)', 6, rounds_lost(W, 'GPT-4.1'), 0),
     ('Qwen 72B loses rounds (graph)', 6, rounds_lost(G, 'Qwen 2.5 72B'), 0),
 ]

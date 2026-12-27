@@ -106,6 +106,7 @@ Python 3.11. `make venv` installs `requirements.txt` into `.venv` (on a Mac, XGB
 - One window length (two minutes), one twin per seed, one prompt design, and attack labels built by matching
   rules rather than by hand.
 - Larger generators (GPT-4.1, Qwen 2.5 72B) and a reasoning model (GPT-5-mini) were run through OpenRouter with the same prompts and seeds.
+- `GPT-4.1-mini + judge` is GPT-4.1-mini with two review-and-rewrite rounds (`generate_openrouter.py --judge-rounds 2`); the same model writes and reviews.
 - The graph-first twins were only made with GPT-4.1-mini. Rerunning the open models with repair rounds was too
   slow on the hardware we had left.
 - The graph-first twins were scored right after generation. That run saved ROC-AUC, AUPRC, precision, recall

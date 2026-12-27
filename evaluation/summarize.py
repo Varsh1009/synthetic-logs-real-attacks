@@ -12,7 +12,8 @@ Paired tests: for each metric we compare two training sets round by round (six p
 difference with its 95% confidence interval, how many rounds A beats B, and the two-sided Wilcoxon signed-rank p. With six rounds the smallest possible p is 0.031.
 p_bh is the Benjamini-Hochberg adjusted p (false discovery rate, Benjamini and Hochberg 1995). One family is
 one detector, one metric and one kind of comparison (twins vs real, real + twins vs real, graph-first vs
-free-text), so each family holds one test per generator.
+free-text, judge loop vs no judge). The first two hold one test per generator; the last two hold two tests
+(twins alone, and real + twins).
 "Beats" respects the metric's direction (lower is better for FPR, FNR, Brier, log loss, FPR at 90% recall).
 
     python evaluation/summarize.py
@@ -59,6 +60,7 @@ def bh_adjust(p):
 
 def family(a, b):
     if b == 'real': return 'real + twins vs real' if a.startswith('real +') else 'twins vs real'
+    if '+ judge' in a: return 'judge loop vs no judge'
     return 'graph-first vs free-text'
 
 
@@ -103,6 +105,9 @@ def main():
         if {'GPT-4.1-mini graph-first', 'GPT-4.1-mini'} <= have:
             tests += paired(rounds, det, 'GPT-4.1-mini graph-first', 'GPT-4.1-mini')
             tests += paired(rounds, det, 'real + GPT-4.1-mini graph-first', 'real + GPT-4.1-mini')
+        if {'GPT-4.1-mini + judge', 'GPT-4.1-mini'} <= have:
+            tests += paired(rounds, det, 'GPT-4.1-mini + judge', 'GPT-4.1-mini')
+            tests += paired(rounds, det, 'real + GPT-4.1-mini + judge', 'real + GPT-4.1-mini')
     tests = pd.DataFrame(tests)
     tests['family'] = [family(a, b) for a, b in zip(tests.a, tests.b)]
     tests['p_bh'] = tests.groupby(['detector', 'metric', 'family']).p_wilcoxon.transform(lambda p: bh_adjust(p.values))

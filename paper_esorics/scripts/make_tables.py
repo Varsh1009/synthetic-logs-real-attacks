@@ -24,8 +24,10 @@ ci = pd.read_csv(fm / 'summary_ci.csv').set_index(['detector', 'train_on'])
 ROWS = [('real', 'Real logs'),
         ('Mistral 7B', 'Mistral 7B twins'), ('Qwen 2.5 7B', 'Qwen 7B twins'), ('Qwen 2.5 72B', 'Qwen 72B twins'),
         ('GPT-4.1-mini', 'GPT-4.1-mini twins'), ('GPT-4.1', 'GPT-4.1 twins'), ('GPT-5-mini', 'GPT-5-mini twins'),
+        ('GPT-4.1-mini + judge', 'GPT-4.1-mini + judge twins'),
         ('real + Mistral 7B', 'Real + Mistral 7B'), ('real + Qwen 2.5 7B', 'Real + Qwen 7B'), ('real + Qwen 2.5 72B', 'Real + Qwen 72B'),
-        ('real + GPT-4.1-mini', 'Real + GPT-4.1-mini'), ('real + GPT-4.1', 'Real + GPT-4.1'), ('real + GPT-5-mini', 'Real + GPT-5-mini')]
+        ('real + GPT-4.1-mini', 'Real + GPT-4.1-mini'), ('real + GPT-4.1', 'Real + GPT-4.1'), ('real + GPT-5-mini', 'Real + GPT-5-mini'),
+        ('real + GPT-4.1-mini + judge', 'Real + GPT-4.1-mini + judge')]
 # keep only training sets that have results for both detectors (GPT-5-mini appears once its runs are in)
 ROWS = [r for r in ROWS if all((d, r[0]) in mean.index for d in ('LR/RF/XGB', 'graph'))]
 METRICS = [('AUPRC', 'AUPRC'), ('AUROC', 'ROC-AUC'), ('recall_at_1pct_FPR', 'R@1\\%'), ('F1', 'F1'),
