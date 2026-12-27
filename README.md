@@ -53,6 +53,7 @@ explorer_generation/      twin generation: Ollama on Explorer, OpenAI API, OpenR
 explorer_eval/            evaluation and GraphSAGE as run on Explorer (Slurm), plus partG.py and foldlevel.py
 structure_aware/          graph-first generator, its checker, shared helpers (common.py)
 evaluation/               full-metrics rerun: every detector, every training set, every metric
+experiments/              what causes the false alarms (ablation), mixing ratio, realism vs usefulness
 final_results/            all result tables (per round, per seed, summaries, paired tests)
 paper/                    CS 6983 report (ACM)
 paper_esorics/            ESORICS version (LNCS): fact sheets, tables, figures and the scripts that build them
@@ -70,6 +71,9 @@ paper_esorics/            ESORICS version (LNCS): fact sheets, tables, figures a
 | Paired tests (Wilcoxon, BH) | `final_results/full_metrics/paired_tests.csv` | `evaluation/summarize.py` |
 | Few real attacks | `final_results/gnn_scarcity_final.csv` | `explorer_eval/partG.py` |
 | Graph-first | `final_results/structure_aware/` | `structure_aware/` |
+| Cause of the false alarms | `final_results/ablation/shortcut_summary.json` | `experiments/shortcut_ablation.py`, `make_ablation_figure.py` |
+| Mixing ratio | `final_results/ablation/mixing_summary.csv` | `experiments/mixing_ratio.py`, `make_mixing_figure.py` |
+| Realism vs usefulness | `final_results/realism_vs_utility.json` | `experiments/realism_vs_utility.py` |
 
 `make claims` re-reads the headline numbers from these files and fails if any no longer matches the paper.
 

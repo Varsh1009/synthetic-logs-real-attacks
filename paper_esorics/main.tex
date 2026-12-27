@@ -206,26 +206,39 @@ Adding twins: word-based paired drop $-0.03$ to $-0.04$ (all three intervals bel
 \TODO{write}
 
 \FACTS{\textbf{Few real attacks} ($k$ = 1, 2, 5, 10 real attack windows): $k$ alone vs copies (oversampling) vs $k$ + their twins. Graph, mean over $k\le5$: alone 0.26, copies 0.34, twins 0.30--0.31; at $k$=10 twins 0.62--0.69 vs copies 0.62. Word-based: copies 0.39, twins 0.39--0.40. Twins of all training attacks: 0.52--0.68, not a fair test (each twin rewrites a real attack). Twins on top of the prompt-example windows: small gain that disappears when attacker tool names are masked.\\
+\textbf{More twins on top of real logs} (\texttt{ablation/mixing\_summary.csv}, word-based, two seeds): all real windows plus 0.25--4 times one generator's twins (3--34\% of the training set), six generators. AUPRC is below real-only (0.81) in all 30 combinations, by 0.01--0.05; none is significant after BH ($p\ge0.078$). False alarms stay below 0.15\%. Related theory: \cite{kazdan2025collapse,dohmatob2025strong}.\\
 Point for discussion: synthetic logs only help if they differ from real logs in useful ways; ours did not.}
 
 \TODO{write, then ``From RQ3 we found \ldots''}
 
 \subsection{RQ4: Does the Detector Learn the Generator?}
-\FACTS{Structure: the false-alarm numbers are the FPR columns of Table~\ref{tab:main}; the held-out check (0.03\% vs 36\%) is one sentence; Fig.~\ref{fig:gptstyle} explains why GPT.}
+\FACTS{Structure: the false-alarm numbers are the FPR columns of Table~\ref{tab:main}; the held-out check (0.03\% vs 36\%) is one sentence; Fig.~\ref{fig:ablation} tests what causes the false alarms. Fig.~\ref{fig:gptstyle} (appendix) only describes the style differences.}
 \begin{figure}[t]
 \centering
-\includegraphics[width=\textwidth]{figures/gpt_style.pdf}
-\caption{\TODO{caption: (a) normal windows with empty command lines, \%; (b) normal windows with placeholders such as example.com, \%; (c) windows containing the monitoring command word muuid, light = normal, dark = attack}}
-\label{fig:gptstyle}
+\includegraphics[width=\textwidth]{figures/shortcut_ablation.pdf}
+\caption{\TODO{caption: (a) false alarms on real normal windows, \%, when the twins are fixed or the detector is restricted; top row = same detectors trained on real logs; (b) detector trained on real normal windows + twin attacks: share of the generator's own held-out normal twins it flags}}
+\label{fig:ablation}
 \end{figure}
 \FACTS{False alarms on real normal windows (word-based mean): real 0.04\%, Mistral 2.4\%, Qwen 8.9\%, GPT 36\% (LR 9.4\%, RF 7.9\%, XGBoost 70\%). FPR at 90\% recall also 36\%. Graph detector trained on GPT twins: 1.3\% (own-twin check not run for the graph detector).\\
 Held-out check: 50 of GPT's normal twins never used for training; across all rounds and runs GPT-trained word-based detectors flag 1 of 3,300 checks (0.03\%; LR and RF none) while flagging 36\% of real normal windows. Real-trained detectors: 0.04\% on real normal vs 0--0.09\% on synthetic normal.\\
-Why GPT (Fig.~\ref{fig:gptstyle}): Mistral and Qwen leave 83\% / 81\% of normal command lines empty, GPT 0.4\%; GPT puts placeholders in 52\% of normal twins; the monitoring agent's \texttt{muuid} word is in every real window but in 8\% of GPT's normal and 33\% of its attack twins, so ordinary background lines up with the attack label. Logistic regression trained on all twins gives real normal windows an average attack score of 0.37 (GPT), 0.25 (Qwen), 0.11 (Mistral).}
+\textbf{What causes them? (new, Fig.~\ref{fig:ablation}; \texttt{final\_results/ablation/shortcut\_summary.json})} Same rounds, detectors and seeds as Table~\ref{tab:main}; one thing changed at a time.\\
+-- \textbf{Fixing the visible habits does not help.} Adding \texttt{muuid} to every twin, or deleting placeholders, moves false alarms by at most about 2 points for the three GPT models, every interval includes zero. The old draft said the \texttt{muuid} pattern was the likely reason; \textbf{do not repeat that claim}.\\
+-- \textbf{It is not only invented words.} Using only words that occur in the round's real training windows still leaves 40\% (4.1-mini, no change), 54\% (GPT-4.1, $-10$ points, $p$=0.031) and 49\% (GPT-5-mini, $-18$ points, $p$=0.031).\\
+-- \textbf{It is in more than one part of the log.} Programs only: 37--84\% for every generator, Mistral included (46\%); command words only: 70--88\% for the GPT models and Qwen 72B. Control: the same restricted detectors trained on real logs stay at or below 0.45\%.\\
+-- \textbf{Real normal windows + twin attacks} (normal logs plentiful, attacks scarce): false alarms on real normal at most 0.05\%, but the detector flags 90--93\% of the GPT models' own held-out normal twins (Mistral 33\%, Qwen 7B 52\%, Qwen 72B 74\%), and AUPRC on real attacks is only 0.16--0.28. Caveat to state: here every synthetic training window is an attack, so the setup itself rewards ``synthetic = attack''.\\
+Not shown: which mechanism is responsible. Safe wording: no single feature we tested explains it.}
 
 \TODO{write, then ``From RQ4 we found \ldots''}
 
 \subsection{RQ5: Does a Better Generator Fix It?}
-\FACTS{Two ways to improve the generator, same tests as RQ1--RQ4: a larger model of the same family, and graph-first generation with a checker. End with ``From RQ5 we found \ldots''.}
+\FACTS{\textbf{Realism scores do not tell you which twins train better detectors} (Fig.~\ref{fig:realism}, \texttt{final\_results/realism\_vs\_utility.json}): Spearman correlations between checker pass rate, overlap, chain overlap or real-vs-twin ROC-AUC and AUPRC or false alarms lie between $-0.54$ and $+0.61$, all exact $p>0.16$. Graph-first twins pass the checker most often (74\%) and give among the lowest AUPRC. Caveat: only seven generators (six for overlap), so this cannot rule out a relationship; say ``we found no''. Contrast: AttackLogGen~\cite{kumar2026attackloggen} and ProvSyn~\cite{huang2025provsyn} report fidelity scores (read both before writing the contrast; ProvSyn also reports detection gains).\\[2pt]
+Two ways to improve the generator, same tests as RQ1--RQ4: a larger model of the same family, and graph-first generation with a checker. End with ``From RQ5 we found \ldots''.}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/realism_utility.pdf}
+\caption{\TODO{caption: realism score of each generator's twins vs AUPRC of detectors trained on them; (a) checker pass rate, (b) chain overlap; blue lines = trained on real logs}}
+\label{fig:realism}
+\end{figure}
 \subsubsection{Larger models.}
 \begin{figure}[t]
 \centering
@@ -237,7 +250,7 @@ Why GPT (Fig.~\ref{fig:gptstyle}): Mistral and Qwen leave 83\% / 81\% of normal 
 \textbf{Logs (RQ1/RQ2):} real-vs-twin classifier ROC-AUC still 0.995--1.000 on normal and attack windows for both (0.98--0.99 on attack-only windows). Jaccard with real normal: GPT-4.1 0.25 (mini 0.24), Qwen 72B 0.29 (7B 0.23), still below real-vs-real 0.35. Chain overlap: GPT-4.1 0.08 (mini 0.05), Qwen 72B 0.09 (7B 0.08); exact chains 3\% for both (mini 0\%, Qwen 7B 3\%). Passing the checker: GPT-4.1 64\% (mini 46\%), Qwen 72B 61\% (7B 26\%). Child-before-parent: GPT-4.1 155 twins (mini 282), Qwen 72B 166 (7B 40). Placeholders in normal twins: GPT-4.1 22\% (mini 52\%), Qwen 72B 9\% (7B 8\%). \texttt{muuid} in normal vs attack twins: GPT-4.1 2\% vs 11\% (mini 8\% vs 33\%; real 100\% vs 100\%), Qwen 72B 37\% vs 37\%.\\[2pt]
 \textbf{Detectors (RQ3):} word-based AUPRC: GPT-4.1 0.21 (mini 0.22), Qwen 72B 0.32 (7B 0.32) vs real 0.81; both lose all six rounds ($p$=0.031; paired difference $-0.60$ [$-0.70$, $-0.50$] and $-0.49$ [$-0.59$, $-0.39$]). Graph: GPT-4.1 0.41, Qwen 72B 0.41 vs real 0.86; lose all six rounds ($p$=0.031). Real + twins: word 0.78 (GPT-4.1) and 0.79 (Qwen 72B) vs 0.81 (Qwen 72B interval $-0.045$ to $-0.005$, below zero; GPT-4.1 $-0.071$ to $+0.005$); graph 0.91 and 0.91 vs 0.86, intervals include zero ($-0.010$ to $+0.103$; $-0.001$ to $+0.099$), 5 of 6 rounds.\\[2pt]
 \textbf{Bias (RQ4):} false alarms on real normal windows (word-based mean): GPT-4.1 \textbf{64\%} (mini 36\%): LR 6.3\%, RF 85\%, XGBoost 56\%; Qwen 72B 12\% (7B 8.9\%). On their own held-out normal twins: GPT-4.1 0.03\%, Qwen 72B 0.04\%. Graph detector trained on GPT-4.1 twins now also flags 12.6\% of real normal windows (mini 1.3\%); Qwen 72B 1.7\%.\\[2pt]
-\textbf{Reasoning model, GPT-5-mini} (OpenRouter, reasoning effort low; temperature not settable for reasoning models, so API default instead of 0.8; 582/582 twins; \$3.90). Logs: real-vs-twin ROC-AUC 1.000 (attack-only 0.998); Jaccard 0.21; chain overlap 0.06, exact 3\%; checker pass 27\% (mini 46\%); child-before-parent 323 twins (mini 282); placeholders in 86\% of normal twins (mini 52\%); \texttt{muuid} normal 1\% vs attack 22\%. Detectors: word-based AUPRC 0.13 (worst of all generators) vs 0.81, loses all six rounds ($p$=0.031, BH 0.031); graph 0.33 vs 0.86, loses all six. False alarms on real normal: word-based 67\% (LR 10\%, RF 84\%, XGBoost 61\%), graph 9.5\%; on its own held-out normal twins 0.36\%. Real + GPT-5-mini: word 0.77 (interval $-0.063$ to $-0.012$, BH $p$ 0.088), graph 0.92 (interval includes zero). Reading: reasoning does not help; it has the strongest version of the GPT pattern (placeholders, label-aligned \texttt{muuid}).\\[2pt]
+\textbf{Reasoning model, GPT-5-mini} (OpenRouter, reasoning effort low; temperature not settable for reasoning models, so API default instead of 0.8; 582/582 twins; \$3.90). Logs: real-vs-twin ROC-AUC 1.000 (attack-only 0.998); Jaccard 0.21; chain overlap 0.06, exact 3\%; checker pass 27\% (mini 46\%); child-before-parent 323 twins (mini 282); placeholders in 86\% of normal twins (mini 52\%); \texttt{muuid} normal 1\% vs attack 22\%. Detectors: word-based AUPRC 0.13 (worst of all generators) vs 0.81, loses all six rounds ($p$=0.031, BH 0.031); graph 0.33 vs 0.86, loses all six. False alarms on real normal: word-based 67\% (LR 10\%, RF 84\%, XGBoost 61\%), graph 9.5\%; on its own held-out normal twins 0.36\%. Real + GPT-5-mini: word 0.77 (interval $-0.063$ to $-0.012$, BH $p$ 0.088), graph 0.92 (interval includes zero). Reading: reasoning does not help; it also has the most placeholders, but the ablation (Fig.~\ref{fig:ablation}) shows these do not cause its false alarms.\\[2pt]
 \textbf{Takeaway:} the bigger models write cleaner logs (more pass the checker, fewer placeholders), but detectors trained on them are no better, and the stronger GPT model makes the generator bias worse, not better.}
 
 \TODO{write}
@@ -256,7 +269,7 @@ Why GPT (Fig.~\ref{fig:gptstyle}): Mistral and Qwen leave 83\% / 81\% of normal 
 %=====================================================================
 \section{Discussion}
 \FACTS{\textbf{Professor:} expand discussion and ethics.\\
-Points: (1) why GPT's twins do worst: richer detail that lines up with labels (Fig.~\ref{fig:gptstyle}); (2) checking one twin at a time cannot catch a set-level pattern; (3) twins worth no more than copies; (4) graph detector better on real logs (0.86 vs 0.77 LR, 5 of 6 rounds, $p$=0.06; attack days 0.93 vs 0.90), structure is what twins lose; (5) recommendation: train on synthetic, test on held-out real attacks, compare false alarms on real normal vs generator's own normal.\\
+Points: (1) removing the visible habits does not remove the false alarms (Fig.~\ref{fig:ablation}), so cleaning up twins by hand is not enough; the exact mechanism stays open; (2) checking one twin at a time cannot catch a set-level pattern; (3) twins worth no more than copies; (4) graph detector better on real logs (0.86 vs 0.77 LR, 5 of 6 rounds, $p$=0.06; attack days 0.93 vs 0.90), structure is what twins lose; (5) recommendation: train on synthetic, test on held-out real attacks, compare false alarms on real normal vs generator's own normal.\\
 Limitations: ATLASv2 small (2 machines, 10 attacks); one prompt design, one example per prompt; no security-tuned models (larger ones now tested: GPT-4.1, Qwen 72B; reasoning: GPT-5-mini); graph-first only with GPT; 6--18 attack windows per round, six rounds; one window length; one twin per seed; labels by matching rules, not by hand.\\
 Ethics: ATLASv2 public, lab machines, no real person; names masked before any API call; open models on university hardware; release code and results, not raw logs or twins (they can carry attacker addresses); dual use, but public, years-old exploits. ESORICS CFP has no ethics, artifact or LLM section; Springer policy applies.\\
 LLM-use disclosure: Springer Nature says LLMs are not authors, AI used in the research goes in the Methods, and AI used to prepare the manuscript (including copy editing) goes in an ``AI Use Declaration'' at the end. IEEE S\&P 2026 asks for an ``LLM usage considerations'' section; NDSS 2026 a note in the acknowledgements. Our Methods already describe the LLMs as research tools (generators). Add a declaration that matches what you actually did.}
@@ -284,6 +297,15 @@ LLM-use disclosure: Springer Nature says LLMs are not authors, AI used in the re
 \label{fig:splits}
 \end{figure}
 \FACTS{Pointer from Sec.~5.1 (Splits).}
+
+\section{Style of the Twins}
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{figures/gpt_style.pdf}
+\caption{\TODO{caption: (a) normal windows with empty command lines, \%; (b) normal windows with placeholders such as example.com, \%; (c) windows containing the monitoring command word muuid, light = normal, dark = attack}}
+\label{fig:gptstyle}
+\end{figure}
+\FACTS{Descriptive only, not the cause of the false alarms (see RQ4). Mistral and Qwen leave 83\% / 81\% of normal command lines empty, GPT 0.4\%; GPT puts placeholders in 52\% of normal twins; \texttt{muuid} is in every real window but in 8\% of GPT's normal and 33\% of its attack twins.}
 
 \section{Case Studies}
 \FACTS{Professor: the old Section 5 (where the twins go wrong) moves here. Case material: G1 Firefox/Flash (title example), G6 order errors, G3 Word Equation Editor (Fig.~\ref{fig:case}).}

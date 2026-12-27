@@ -368,7 +368,7 @@ def log_one(out_file, rec, cond, i, n):
 
 t_start, unfinished = time.time(), False
 for model in args.models:
-    out_dir = f'{D}/synthetic/{model.replace(":", "_")}'
+    out_dir = f"{D}/synthetic/{model.replace(':', '_').replace('/', '_')}"
     os.makedirs(out_dir, exist_ok=True)
     out_file = f'{out_dir}/{"pilot" if args.mode == "pilot" else "twins"}.jsonl'
     finished = load_done(out_file)

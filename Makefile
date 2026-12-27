@@ -9,7 +9,7 @@ GEN     ?= GPT-4.1-mini
 FOLDS    = G1 G2 G3 G4 G5 G6
 export TWINS_DIR = $(TWINS)
 
-.PHONY: help venv test claims wording check eval-words eval-graph summarize rq12 labels tables figures paper all
+.PHONY: experiments help venv test claims wording check eval-words eval-graph summarize rq12 labels tables figures paper all
 
 help:
 	@echo "make venv         create .venv from requirements.txt"
@@ -22,6 +22,7 @@ help:
 	@echo "make summarize    per-round means, 95% intervals, Wilcoxon + Benjamini-Hochberg"
 	@echo "make rq12         RQ1/RQ2 numbers for every generator"
 	@echo "make tables figures paper"
+	@echo "make experiments  ablation + mixing sweep (about an hour); make experiment-figures redraws only"
 	@echo "make all          summarize -> rq12 -> tables -> figures -> paper -> check"
 
 venv:
@@ -60,6 +61,18 @@ figures:
 	$(PY) $(PAPER)/scripts/make_figures.py --results $(RES) --twins $(TWINS) --windows $(WINDOWS) --out $(PAPER)/figures
 	$(PY) $(PAPER)/scripts/make_gpt_style_figure.py --results $(RES) --out $(PAPER)/figures
 	$(PY) $(PAPER)/scripts/make_bigger_figure.py --results $(RES) --out $(PAPER)/figures
+
+# extra experiments: ablation, mixing (both resume), then their summaries and figures
+experiments:
+	$(PY) -u experiments/shortcut_ablation.py --twins-dir $(TWINS)
+	$(PY) -u experiments/shortcut_ablation.py --twins-dir $(TWINS) --generators real --variants original no_cmd_words only_proc only_cmd only_file only_net
+	$(PY) -u experiments/mixing_ratio.py --twins-dir $(TWINS)
+	$(MAKE) experiment-figures
+
+experiment-figures:
+	$(PY) experiments/make_ablation_figure.py
+	$(PY) experiments/make_mixing_figure.py
+	$(PY) experiments/realism_vs_utility.py
 
 paper:
 	cd $(PAPER) && tectonic -X compile main.tex

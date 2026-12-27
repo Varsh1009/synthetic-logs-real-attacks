@@ -1,0 +1,136 @@
+{
+ "per_generator": [
+  {
+   "generator": "Mistral 7B",
+   "checker_pass": 0.16494845360824742,
+   "overlap": 0.116595231754275,
+   "chain": 0.09468199631871005,
+   "c2st_attack_only": 0.9803888419273037,
+   "words_AUPRC": 0.3129308737907531,
+   "graph_AUPRC": 0.3458526838827369,
+   "words_FPR": 0.024465726434414
+  },
+  {
+   "generator": "Qwen 2.5 7B",
+   "checker_pass": 0.2646048109965636,
+   "overlap": 0.22932488383754263,
+   "chain": 0.08039418900585402,
+   "c2st_attack_only": 0.9300084530853763,
+   "words_AUPRC": 0.3154047498016419,
+   "graph_AUPRC": 0.443006181429225,
+   "words_FPR": 0.0885878520946025
+  },
+  {
+   "generator": "Qwen 2.5 72B",
+   "checker_pass": 0.6082474226804123,
+   "overlap": 0.28573661559362895,
+   "chain": 0.09109766590969598,
+   "c2st_attack_only": 0.9885883347421809,
+   "words_AUPRC": 0.3244587484141477,
+   "graph_AUPRC": 0.4077214335945774,
+   "words_FPR": 0.1157827783191953
+  },
+  {
+   "generator": "GPT-4.1-mini",
+   "checker_pass": 0.4587628865979381,
+   "overlap": 0.23724981602468265,
+   "chain": 0.053939738930188844,
+   "c2st_attack_only": 0.9900253592561284,
+   "words_AUPRC": 0.216713839912684,
+   "graph_AUPRC": 0.4137423801616218,
+   "words_FPR": 0.3607394858655704
+  },
+  {
+   "generator": "GPT-4.1",
+   "checker_pass": 0.6391752577319587,
+   "overlap": 0.2472478153968159,
+   "chain": 0.0833914504646212,
+   "c2st_attack_only": 0.9839391377852916,
+   "words_AUPRC": 0.2074627974923291,
+   "graph_AUPRC": 0.4071607634186658,
+   "words_FPR": 0.643731421489595
+  },
+  {
+   "generator": "GPT-5-mini",
+   "checker_pass": 0.2663230240549828,
+   "overlap": 0.21199466915768359,
+   "chain": 0.06417076826931516,
+   "c2st_attack_only": 0.9976331360946744,
+   "words_AUPRC": 0.1256371297546074,
+   "graph_AUPRC": 0.3327712105829902,
+   "words_FPR": 0.6697580885855138
+  },
+  {
+   "generator": "GPT-4.1-mini graph-first",
+   "checker_pass": 0.7392923649906891,
+   "overlap": NaN,
+   "chain": 0.19567836453975068,
+   "c2st_attack_only": 0.922159090909091,
+   "words_AUPRC": 0.1632569431243722,
+   "graph_AUPRC": 0.2122112108735349,
+   "words_FPR": 0.3578338575538974
+  }
+ ],
+ "spearman": {
+  "checker_pass vs words_AUPRC": {
+   "rho": -0.3214285714285715,
+   "p_exact": 0.4976190476190476,
+   "n": 7
+  },
+  "checker_pass vs graph_AUPRC": {
+   "rho": -0.3214285714285715,
+   "p_exact": 0.4976190476190476,
+   "n": 7
+  },
+  "checker_pass vs words_FPR": {
+   "rho": 0.4642857142857144,
+   "p_exact": 0.30238095238095236,
+   "n": 7
+  },
+  "overlap vs words_AUPRC": {
+   "rho": 0.3142857142857143,
+   "p_exact": 0.5638888888888889,
+   "n": 6
+  },
+  "overlap vs graph_AUPRC": {
+   "rho": 0.4285714285714286,
+   "p_exact": 0.41944444444444445,
+   "n": 6
+  },
+  "overlap vs words_FPR": {
+   "rho": 0.2571428571428572,
+   "p_exact": 0.6583333333333333,
+   "n": 6
+  },
+  "chain vs words_AUPRC": {
+   "rho": 0.10714285714285716,
+   "p_exact": 0.8396825396825397,
+   "n": 7
+  },
+  "chain vs graph_AUPRC": {
+   "rho": -0.5357142857142858,
+   "p_exact": 0.2357142857142857,
+   "n": 7
+  },
+  "chain vs words_FPR": {
+   "rho": -0.5,
+   "p_exact": 0.26666666666666666,
+   "n": 7
+  },
+  "c2st_attack_only vs words_AUPRC": {
+   "rho": -0.1785714285714286,
+   "p_exact": 0.7130952380952381,
+   "n": 7
+  },
+  "c2st_attack_only vs graph_AUPRC": {
+   "rho": 0.10714285714285716,
+   "p_exact": 0.8396825396825397,
+   "n": 7
+  },
+  "c2st_attack_only vs words_FPR": {
+   "rho": 0.6071428571428572,
+   "p_exact": 0.16666666666666666,
+   "n": 7
+  }
+ }
+}

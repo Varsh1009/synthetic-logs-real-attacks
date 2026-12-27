@@ -19,7 +19,7 @@ Usage:  python3 generate_gpt.py --data ~/Downloads --models gpt-4.1-mini --mode 
 """
 import os, sys, json, re, time, hashlib, argparse, pathlib
 import numpy as np, pandas as pd
-from openai import OpenAI, APIError, APIConnectionError, RateLimitError, APITimeoutError
+from openai import OpenAI, APIError, APIConnectionError, RateLimitError, APITimeoutError, InternalServerError
 
 ap = argparse.ArgumentParser()
 ap.add_argument('--data', required=True)
@@ -30,6 +30,9 @@ ap.add_argument('--max-hours', type=float, default=12)
 ap.add_argument('--reasoning-effort', default=None, choices=['low', 'medium', 'high'],
                 help='for reasoning models (o4-mini): no temperature/seed (the API rejects them), reasoning tokens get extra budget')
 ap.add_argument('--max-cost', type=float, default=None, help='stop this process once its summed OpenRouter cost (USD) passes this')
+ap.add_argument('--judge-rounds', type=int, default=0,
+                help='LLM-as-judge loop (as in Microsoft 2026): after each twin a judge lists realism problems and the '
+                     'model rewrites the twin, up to this many rounds; output goes to <model>_judge/')
 ap.add_argument('--shard', default='0/1', help='i/n: this process does every n-th window starting at i (run n processes in parallel, then merge)')
 args = ap.parse_args()
 
@@ -389,7 +392,7 @@ def strict_schema(s):
             for v in o: walk(v)
     walk(s); return s
 
-def generate(model, user, max_out, schema):
+def generate(model, user, max_out, schema, system=None):
     for wait_s in (5, 20, 60, 120, None):             # back off on rate limits / network errors
         try:
             if args.max_cost is not None and SPENT[0] > args.max_cost:
@@ -403,7 +406,7 @@ def generate(model, user, max_out, schema):
                 eb = {'provider': {'require_parameters': True}, 'usage': {'include': True}}
             r = client.chat.completions.create(
                 model=model, **kw,
-                messages=[{'role': 'system', 'content': SYSTEM}, {'role': 'user', 'content': user}],
+                messages=[{'role': 'system', 'content': system or SYSTEM}, {'role': 'user', 'content': user}],
                 response_format={'type': 'json_schema',
                                  'json_schema': {'name': 'window', 'strict': True, 'schema': strict_schema(schema)}},
                 extra_body=eb)
@@ -412,17 +415,60 @@ def generate(model, user, max_out, schema):
             USAGE.append(dict(model=model, prompt_tokens=getattr(u, 'prompt_tokens', None), completion_tokens=getattr(u, 'completion_tokens', None),
                               cost=getattr(u, 'cost', None) if u is not None else None))
             return r.choices[0].message.content or '', u.completion_tokens if u else 0
-        except (RateLimitError, APIConnectionError, APITimeoutError) as e:
+        except (RateLimitError, APIConnectionError, APITimeoutError, InternalServerError) as e:
             if wait_s is None: raise
             print(f'  API busy ({type(e).__name__}), waiting {wait_s}s', flush=True); time.sleep(wait_s)
 
 def start_ollama(): return True                        # nothing to restart for an API model
+
+# ---------------- optional LLM-as-judge loop (--judge-rounds) ----------------
+JUDGE_SYSTEM = ("You review synthetic Windows 7 host logs written for security research. You get the task the writer was "
+                "given (including one real example window) and the writer's draft. List concrete problems that make the "
+                "draft unlike real Sysmon and Windows Security logs: missing or impossible parent processes, wrong timing or "
+                "order, placeholder values, unrealistic paths, command lines or counts, labels that do not fit the stated "
+                "condition. User and host names are masked as <user> and <host> on purpose; do not flag that. "
+                "At most 8 short problems. Return an empty list if the draft looks like a real log.")
+JUDGE_SCHEMA = {"type": "object", "required": ["problems"],
+                "properties": {"problems": {"type": "array", "items": {"type": "string"}}}}
+_base_run_one = run_one
+
+def run_one(model, seed, cond):
+    rec = _base_run_one(model, seed, cond)
+    if not args.judge_rounds or not rec['valid_json']:
+        return rec
+    user, real, has_attack, max_out, schema, _ = build_prompt(seed, cond)
+    raw, log = rec['output'], []
+    for rnd in range(1, args.judge_rounds + 1):
+        auto = rec['issues'] or 'none'
+        verdict, n1 = generate(model, f"TASK GIVEN TO THE WRITER:\n{user}\n\nDRAFT:\n{raw}\n\n"
+                               f"Automatic consistency checks flagged: {auto}", 1500, JUDGE_SCHEMA, JUDGE_SYSTEM)
+        rec['tokens_out'] += n1
+        try:
+            problems = [p for p in json.loads(verdict)['problems'] if p.strip()][:8]
+        except (json.JSONDecodeError, KeyError, TypeError):
+            problems = []
+        log.append(problems)
+        if not problems:
+            break
+        fix = (f"{user}\n\nYour previous draft:\n{raw}\n\nA reviewer found these problems:\n- " + '\n- '.join(problems) +
+               "\n\nWrite the corrected window in the same format, keeping the same condition and row counts.")
+        new, n2 = generate(model, fix, max_out, schema); rec['tokens_out'] += n2
+        try:
+            obj = json.loads(new); issues = check(obj, cond, has_attack, real)
+        except (json.JSONDecodeError, KeyError, TypeError):
+            continue                                        # keep the last valid draft
+        if any(i in ('no attack rows', 'attack rows in a benign window', 'bad time values') for i in issues):
+            continue
+        raw, rec['issues'] = new, '; '.join(issues)
+        rec['synth_rows'] = f"{len(obj['proc'])}/{len(obj['files'])}/{len(obj['net'])}"
+    rec['output'], rec['judge_problems'], rec['judge_rounds'] = raw, log, len(log)
+    return rec
 def warm_up(model): return None
 
 # ======================= loop (same logic as generate.py, sequential) =======================
 t_start, unfinished = time.time(), False
 for model in args.models:
-    out_dir = f'{D}/synthetic/{model.replace(":", "_").replace("/", "_")}'
+    out_dir = f'{D}/synthetic/{model.replace(":", "_").replace("/", "_")}' + ('_judge' if args.judge_rounds else '')
     os.makedirs(out_dir, exist_ok=True)
     si, sn = map(int, args.shard.split('/'))
     tag = f'.shard{si}of{sn}' if sn > 1 else ''

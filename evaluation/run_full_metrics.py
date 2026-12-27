@@ -40,7 +40,8 @@ os.makedirs(args.out, exist_ok=True)
 
 FILES = {'Mistral 7B': 'mistral_7b', 'Qwen 2.5 7B': 'qwen2.5_7b',
          'GPT-4.1-mini': 'gpt-4.1-mini', 'GPT-4.1-mini graph-first': 'gpt-4.1-mini_graph',
-         'GPT-4.1': 'gpt-4.1', 'Qwen 2.5 72B': 'qwen2.5_72b', 'GPT-5-mini': 'gpt-5-mini'}   # larger generators via OpenRouter (ESORICS revision)
+         'GPT-4.1': 'gpt-4.1', 'Qwen 2.5 72B': 'qwen2.5_72b', 'GPT-5-mini': 'gpt-5-mini',
+         'GPT-4.1-mini + judge': 'gpt-4.1-mini_judge', 'Foundation-Sec 8B': 'foundation-sec-8b'}   # larger generators via OpenRouter (ESORICS revision)
 
 
 def load_generator(name):

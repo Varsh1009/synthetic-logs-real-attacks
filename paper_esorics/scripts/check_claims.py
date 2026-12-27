@@ -29,6 +29,14 @@ def p(det, a, col='p_wilcoxon', metric='AUPRC'):
     return lambda: pt[(pt.detector == det) & (pt.a == a) & (pt.b == 'real') & (pt.metric == metric)][col].iloc[0]
 
 
+ab = json.load(open(RES / 'ablation' / 'shortcut_summary.json'))['per_generator_variant']
+mix = pd.read_csv(RES / 'ablation' / 'mixing_summary.csv'); mix = mix[mix.factor > 0]
+ru = json.load(open(RES / 'realism_vs_utility.json'))['spearman'].values()
+GPTS = ('GPT-4.1-mini', 'GPT-4.1', 'GPT-5-mini')
+TWINS = GPTS + ('Mistral 7B', 'Qwen 2.5 7B', 'Qwen 2.5 72B')
+def fpr(g, v): return 100 * ab[f'{g} | {v}']['FPR']
+
+
 W, G = 'LR/RF/XGB', 'graph'
 CLAIMS = [
     # data and labels (Sec. 4)
@@ -71,6 +79,24 @@ CLAIMS = [
     ('GPT-5-mini placeholders in normal twins (%)', 86, lambda: 100 * rq['GPT-5-mini']['placeholders_normal'], 0),
     ('GPT-5-mini loses rounds (word)', 6, rounds_lost(W, 'GPT-5-mini'), 0),
     ('GPT-5-mini loses rounds (graph)', 6, rounds_lost(G, 'GPT-5-mini'), 0),
+    # ablation (RQ4): 'original' must reproduce the main table, then the ranges quoted in the text
+    # (LR and XGBoost match exactly; random forest differs slightly for the three oldest generators, whose main
+    #  rows were made in an earlier Python environment: at most 0.02 points on the average)
+    ('ablation original = main table, max gap (points)', 0, lambda: max(abs(fpr(g, 'original') - 100 * sm.loc[(W, g), 'FPR']) for g in TWINS), 1),
+    ('largest change from fixing muuid/placeholders', 2, lambda: max(abs(fpr(g, v) - fpr(g, 'original')) for g in GPTS for v in ('muuid_fixed', 'no_placeholders')), 0),
+    ('programs only, lowest (%)', 37, lambda: min(fpr(g, 'only_proc') for g in TWINS), 0),
+    ('programs only, highest (%)', 84, lambda: max(fpr(g, 'only_proc') for g in TWINS), 0),
+    ('restricted detector on real logs, highest (%)', 0.45, lambda: max(fpr('real', v) for v in ('no_cmd_words', 'only_proc', 'only_cmd', 'only_file', 'only_net')), 2),
+    ('real words only, GPT-4.1 (%)', 54, lambda: fpr('GPT-4.1', 'real_vocab'), 0),
+    ('real normal + twin attacks, highest FPR (%)', 0.05, lambda: max(fpr(g, 'real_normal') for g in TWINS), 2),
+    ('... flags own normal twins, GPT lowest (%)', 90, lambda: min(100 * ab[f'{g} | real_normal']['FAR_own_twins'] for g in GPTS), 0),
+    ('... flags own normal twins, GPT highest (%)', 93, lambda: max(100 * ab[f'{g} | real_normal']['FAR_own_twins'] for g in GPTS), 0),
+    # mixing and realism
+    ('mixing levels below real-only', 30, lambda: (mix.diff_vs_real < 0).sum(), 0),
+    ('mixing, smallest BH p', 0.078, lambda: mix.p_bh.min(), 3),
+    ('realism, lowest correlation', -0.54, lambda: min(v['rho'] for v in ru), 2),
+    ('realism, highest correlation', 0.61, lambda: max(v['rho'] for v in ru), 2),
+    ('realism, smallest exact p', 0.17, lambda: min(v['p_exact'] for v in ru), 2),
     ('GPT-4.1 loses rounds (word)', 6, rounds_lost(W, 'GPT-4.1'), 0),
     ('Qwen 72B loses rounds (graph)', 6, rounds_lost(G, 'Qwen 2.5 72B'), 0),
 ]
