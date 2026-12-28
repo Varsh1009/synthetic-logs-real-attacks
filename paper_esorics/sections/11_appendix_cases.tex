@@ -1,12 +1,12 @@
 \section{Case Studies}\label{sec:cases}
-\textbf{Flash exploit (G1).} In the real window, Firefox starts \texttt{plugin-container.exe} with a long command line that loads one specific Flash library. Qwen 7B copies this almost word for word. Mistral has the right parent and child and no command lines. GPT-4.1-mini adds \texttt{malicious\_doc.exe} in a temporary folder as the parent of Firefox, and a \texttt{dllhost} process with an ID that just counts up from 1. A person would spot this attack at once. A real attack does not label itself.
+The Flash example is in Sect.~\ref{sec:twins}. Here are two more.
 
 \textbf{Wrong order (G6).} In one GPT-4.1-mini twin, the file \texttt{document.docx} is listed as the program that starts \texttt{winword.exe}. In the same twin, \texttt{conhost.exe} is started by a \texttt{cmd.exe} that itself starts 0.2 seconds later.
 
 \textbf{Word Equation Editor exploit (G3).} Figure~\ref{fig:case} compares a real window with its GPT-4.1-mini twin. In the real log, Word starts first. The Equation Editor starts about ten seconds later, and Word is not its parent. It then launches \texttt{regsvr32}, which downloads a script from the attacker's server. The twin makes Word the parent of the Equation Editor, which is how this exploit is usually explained in text but not what the log shows. It also fits the whole chain into about one second, names the script \texttt{exploit.sct}, and adds links from \texttt{regsvr32} to \texttt{dllhost} and on to \texttt{svchost} that are not in the real window.
 \begin{figure}[h]
 \centering
-\includegraphics[width=0.75\textwidth]{figures/case_graph.pdf}
+\includegraphics[width=0.68\textwidth]{figures/case_graph.pdf}
 \caption{A real attack window (left) and its twin (right) as process graphs. Thick arrows are links that do not occur in the real window.}
 \label{fig:case}
 \end{figure}
