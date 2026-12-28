@@ -37,7 +37,7 @@ From RQ2 we found that the twins name the right programs and lose most of the li
 \caption{Word-based detectors on real attacks. (a) AUPRC in each test round. ``Same real windows'' are the windows the twins were written from. (b) Detectors trained on published datasets; the dashed lines are the two real baselines. EF is EvidenceForge.}
 \label{fig:rq3}
 \end{figure}
-Table~\ref{tab:main} gives the main results.
+Table~\ref{tab:main} gives the main results. The top two rows are the real baselines, and each row below them is one generator.
 
 \textbf{Twins do worse than the same number of real windows.} With all real logs, the word-based detectors reach an AUPRC of 0.81. With only the real windows the twins were written from, they reach 0.49. So a good part of the drop comes from having fewer windows and a different share of attacks, and it would be wrong to blame the LLM for it. The twins score lower again, between 0.13 and 0.32. The graph detector shows the same order: 0.86 with all real logs, 0.65 with the same real windows, and 0.33--0.44 with twins. Every generator is below the same-size baseline in all six rounds and with both kinds of detector ($p=0.031$, also after correction). Figure~\ref{fig:rq3}a shows the rounds one by one for three of the models.
 
@@ -45,7 +45,7 @@ Twin-trained detectors do win on plain recall in some cases, but only because th
 
 \textbf{Published datasets do worse still.} In Fig.~\ref{fig:rq3}b, the published datasets reach about 0.10 at best, even when we add real attacks or real normal windows to it. Twins at least start from the same machines as the test data.
 
-\textbf{Adding twins to real logs is like adding copies.} A team that already has real logs would add twins to them. The third block of Table~\ref{tab:main} shows what happens. The word-based detectors go from 0.81 to 0.77--0.78, and copies of the real windows also give 0.77. The graph detector goes from 0.86 to 0.90--0.92, and copies give 0.89. None of the differences between twins and copies is significant after correction. We also varied the amount, from a quarter to four times the twins of one generator, for six generators. AUPRC was below real logs alone in all 30 combinations, by 0.01--0.05, though none of these drops is significant after correction either.
+\textbf{Adding twins to real logs is like adding copies.} A team that already has real logs would add twins to them. The ``Added'' columns of Table~\ref{tab:main} show what happens. The word-based detectors go from 0.81 to 0.77--0.78, and copies of the real windows also give 0.77. The graph detector goes from 0.86 to 0.90--0.92, and copies give 0.89. None of the differences between twins and copies is significant after correction. We also varied the amount, from a quarter to four times the twins of one generator, for six generators. AUPRC was below real logs alone in all 30 combinations, by 0.01--0.05, though none of these drops is significant after correction either.
 
 \textbf{The gap remains on attack days alone.} The attack days might differ from the normal days in ways that have nothing to do with the attacks, which would make the test too easy. We therefore also tested on windows from the attack days only, where a random detector would score about 0.26. The graph detector gets 0.93 with real logs and 0.68--0.77 with twins from the first three models, which again lose every round.
 
@@ -62,7 +62,7 @@ From RQ3 we found that twins are worse training data than the real windows they 
 \end{figure}
 If a detector has learned what attacks look like, it should treat real and synthetic normal activity alike. We compare its false alarms on real normal windows with its false alarms on 50 normal twins per generator that we kept out of training.
 
-\textbf{The detector accepts its generator's normal logs and rejects real ones.} The FPR columns of Table~\ref{tab:main} show the first half. Word-based detectors trained on GPT-4.1-mini twins flag 36\% of real normal windows. For GPT-4.1 this is 64\%, and for GPT-5-mini 67\%. On held-out normal twins from the same generator, the rate is at most 0.4\% for every generator we tested. For GPT-4.1-mini it is a single alarm in 3,300 checks. Training size does not explain this, since the same-size real baseline flags only 1.1\%.
+\textbf{The detector accepts its generator's normal logs and rejects real ones.} The false alarm columns of Table~\ref{tab:main} show the first half. Word-based detectors trained on GPT-4.1-mini twins flag 36\% of real normal windows. For GPT-4.1 this is 64\%, and for GPT-5-mini 67\%. On held-out normal twins from the same generator, the rate is at most 0.4\% for every generator we tested. For GPT-4.1-mini it is a single alarm in 3,300 checks. Training size does not explain this, since the same-size real baseline flags only 1.1\%.
 
 \textbf{The size of the problem depends on the LLM and the detector.} The two Qwen models cause 9\% and 12\% false alarms. Mistral (2.4\%) and Foundation-Sec (3.6\%) are only a little above the baseline. With GPT-4.1-mini twins, XGBoost flags 70\% of real normal windows, while LR and RF flag 9\% and 8\%. The graph detector is affected less. It stays below 2\% for most generators, but reaches 13\% for GPT-4.1 and 9\% for GPT-5-mini. We did not run the check on held-out twins for the graph detector.
 
