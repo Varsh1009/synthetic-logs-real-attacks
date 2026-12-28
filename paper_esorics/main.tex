@@ -12,18 +12,23 @@
 \usepackage{url}
 \emergencystretch=2em
 
-\newif\ifnotes
-\notestrue
-% \notesfalse
-\ifnotes
-  \newcommand{\TODO}[1]{{\color{red}\bfseries [TODO: #1]}}
+% ---- comments: \commenttrue shows them, \commentfalse hides them (use for the submission) ----
+\newif\ifcomment
+
+\commenttrue
+% \commentfalse
+
+\ifcomment
+\newcommand{\shri}[1]{{\bf \textcolor{blue}{Shri: #1}}}
+\newcommand{\shweta}[1]{{\bf \textcolor{violet}{Shweta: #1}}}
+\newcommand{\mohit}[1]{{\bf \textcolor{red}{Mohit: #1}}}
+\newcommand{\TODO}[1]{{\bf \textcolor{orange}{TODO: #1}}}
 \else
-  \newcommand{\TODO}[1]{}
+\newcommand{\shri}[1]{}
+\newcommand{\shweta}[1]{}
+\newcommand{\mohit}[1]{}
+\newcommand{\TODO}[1]{}
 \fi
-% comment macros in the style the professor shared
-\newcommand{\mohit}[1]{\ifnotes{\bfseries\color{red}Mohit: #1}\fi}
-\newcommand{\shri}[1]{\ifnotes{\bfseries\color{blue}Shri: #1}\fi}
-\newcommand{\shweta}[1]{\ifnotes{\bfseries\color{violet}Shweta: #1}\fi}
 
 \begin{document}
 
