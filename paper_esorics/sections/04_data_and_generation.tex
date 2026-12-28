@@ -1,16 +1,15 @@
 \section{Data and Generation Pipeline}\label{sec:data}
 \begin{figure}[t]
 \centering
-\includegraphics[width=\textwidth]{figures/pipeline.pdf}
-\caption{Overview. Logs from two Windows hosts are cut into two-minute windows. Each LLM gets 582 of them as seeds and writes one twin per seed. Detectors are trained on real windows, on the seeds only, or on twins, and are always tested on real windows with an exploit group they have not seen.}
+\includegraphics[width=0.92\textwidth]{figures/pipeline.pdf}
+\caption{Overview. Logs from two Windows hosts are cut into two-minute windows. Each LLM writes one twin for each of 582 seeds. Detectors are always tested on real windows with an exploit group they have not seen.}
 \label{fig:pipeline}
 \end{figure}
-Figure~\ref{fig:pipeline} shows the whole pipeline.
 
 \subsection{Real Logs}
-\textbf{Source.} ATLASv2~\cite{riddle2023atlasv2} contains logs from two Windows~7 hosts. Two researchers used them as their main workstations for four days, about eight hours a day, and carried out ten attacks on the fifth day. The logs we use run from July 15 to 20, 2022. We use the Sysmon and Windows Security logs, a 12\,GB archive of XML files.
+\textbf{Source.} Figure~\ref{fig:pipeline} shows the whole pipeline. ATLASv2~\cite{riddle2023atlasv2} contains logs from two Windows~7 hosts. Two researchers used them as their main workstations for four days, about eight hours a day, and carried out ten attacks on the fifth day. The logs we use run from July 15 to 20, 2022. We use the Sysmon and Windows Security logs, a 12\,GB archive of XML files.
 
-\textbf{From raw logs to windows.} We parse the XML with \texttt{lxml}, store the events as Parquet files with \texttt{pandas}, and use DuckDB to join tables and remove duplicates. We keep process, file, network and logon events, and trim each attack file to the time of its own attack. We then cut each host's logs into two-minute windows. An attack step usually happens in a short burst, so two minutes keeps a step together and still fits into an LLM prompt. Process events are kept in full, with time, program, parent, command line and user. File and network events are far more numerous, so we summarize them as counts per program and target. User and host names are replaced by \texttt{<user>} and \texttt{<host>}.
+\textbf{From raw logs to windows.} We parse the XML with \texttt{lxml}, store the events as Parquet files with \texttt{pandas}, and use DuckDB to join tables and remove duplicates. We keep process, file, network and logon events, and trim each attack file to the time of its own attack. We then cut each host's logs into two-minute windows. Two minutes usually keeps an attack step together and still fits into an LLM prompt. Process events are kept in full, with time, program, parent, command line and user. File and network events are far more numerous, so we summarize them as counts per program and target. User and host names are replaced by \texttt{<user>} and \texttt{<host>}.
 
 \textbf{Labels.} All labels are assigned by code. No person labeled or corrected single events, so there is no agreement between annotators to report. Sysmon events are labeled with the REAPr process list that comes with ATLASv2. An event counts as part of the attack only if both its process ID and its program name match and the attack has already started. Security events are labeled with the record IDs in the ATLASv2 ground truth. To check the matching, we compare the two sources. Of the 68 attack windows, 58 contain attacker processes according to the first source, 46 contain attacker file or network events according to the second, and 38 contain both. At least one source therefore confirms 66 windows (97\%). The other two show no attacker event in our window format, so we do not use them as seeds. None of the 6,032 normal windows contains an attacker process.
 

@@ -1,12 +1,10 @@
 \section{Case Studies}\label{sec:cases}
-The Flash example is in Sect.~\ref{sec:twins}. This appendix gives two more examples.
-
-\textbf{Wrong order (G6).} In one GPT-4.1-mini twin, the file \texttt{document.docx} is listed as the program that starts \texttt{winword.exe}. In the same twin, \texttt{conhost.exe} is started by a \texttt{cmd.exe} that itself starts 0.2 seconds later.
+\textbf{Wrong order (G6).} In one GPT-4.1-mini twin, \texttt{conhost.exe} is started by a \texttt{cmd.exe} that itself starts 0.2 seconds later.
 
 \textbf{Word Equation Editor exploit (G3).} Figure~\ref{fig:case} compares a real window with its GPT-4.1-mini twin. In the real log, Word starts first. The Equation Editor starts about ten seconds later, and Word is not its parent. It then launches \texttt{regsvr32}, which downloads a script from the attacker's server. The twin makes Word the parent of the Equation Editor, which is how this exploit is usually explained in text but not what the log shows. It also fits the whole chain into about one second, names the script \texttt{exploit.sct}, and adds links from \texttt{regsvr32} to \texttt{dllhost} and on to \texttt{svchost} that are not in the real window.
 \begin{figure}[h]
 \centering
-\includegraphics[width=0.68\textwidth]{figures/case_graph.pdf}
-\caption{A real attack window (left) and its twin (right) as process graphs. Thick arrows are links that do not occur in the real window.}
+\includegraphics[width=0.55\textwidth]{figures/case_graph.pdf}
+\caption{A real attack window (left) and its twin (right) as process graphs. Thick arrows are links not in the real window.}
 \label{fig:case}
 \end{figure}
