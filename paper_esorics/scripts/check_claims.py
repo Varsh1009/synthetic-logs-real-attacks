@@ -33,8 +33,8 @@ ab = json.load(open(RES / 'ablation' / 'shortcut_summary.json'))['per_generator_
 mix = pd.read_csv(RES / 'ablation' / 'mixing_summary.csv'); mix = mix[mix.factor > 0]
 ru = json.load(open(RES / 'realism_vs_utility.json'))['spearman'].values()
 GPTS = ('GPT-4.1-mini', 'GPT-4.1', 'GPT-5-mini')
-TWINS = GPTS + ('Mistral 7B', 'Qwen 2.5 7B', 'Qwen 2.5 72B')
-J, RS = 'GPT-4.1-mini + judge', 'Real seeds'
+TWINS = GPTS + ('Mistral 7B', 'Qwen 2.5 7B', 'Qwen 2.5 72B', 'Foundation-Sec 8B')
+J, RS, FS = 'GPT-4.1-mini + judge', 'Real seeds', 'Foundation-Sec 8B'
 def vs_control(det, g, metric='AUPRC'):
     return pt[(pt.detector == det) & (pt.a == g) & (pt.b == RS) & (pt.metric == metric)].iloc[0]
 def vs_none(metric, col):
@@ -75,9 +75,17 @@ CLAIMS = [
     ('control: restricted detectors, highest (%)', 2.5, lambda: max(fpr(RS, v) for v in ('no_cmd_words', 'only_proc', 'only_cmd', 'only_file', 'only_net')), 1),
     ('real + copies, word AUPRC', 0.77, s(W, 'real + ' + RS, 'AUPRC'), 2),
     ('real + copies, graph AUPRC', 0.89, s(G, 'real + ' + RS, 'AUPRC'), 2),
-    ('generators below control, word (of 6)', 6, lambda: sum(vs_control(W, g).rounds_a_better == 0 for g in TWINS), 0),
-    ('generators below control, graph (of 6)', 6, lambda: sum(vs_control(G, g).rounds_a_better == 0 for g in TWINS), 0),
+    ('generators below control, word (of 7)', 7, lambda: sum(vs_control(W, g).rounds_a_better == 0 for g in TWINS), 0),
+    ('generators below control, graph (of 7)', 7, lambda: sum(vs_control(G, g).rounds_a_better == 0 for g in TWINS), 0),
     ('largest BH p, twins vs control', 0.031, lambda: max(vs_control(d, g).p_bh for d in (W, G) for g in TWINS), 3),
+    # security-tuned model
+    ('Foundation-Sec word AUPRC', 0.26, s(W, FS, 'AUPRC'), 2),
+    ('Foundation-Sec graph AUPRC', 0.40, s(G, FS, 'AUPRC'), 2),
+    ('Foundation-Sec word false alarms (%)', 3.6, pct(s(W, FS, 'FPR')), 1),
+    ('Foundation-Sec graph false alarms (%)', 1.8, pct(s(G, FS, 'FPR')), 1),
+    ('Foundation-Sec own twins flagged (%)', 0.09, pct(s(W, FS, 'FAR_own_twins_' + FS)), 2),
+    ('Foundation-Sec checker pass (%)', 35, lambda: 100 * rq[FS]['checker_clean'], 0),
+    ('Foundation-Sec programs only (%)', 67, lambda: fpr(FS, 'only_proc'), 0),
     # judge loop
     ('judge: checker pass (%)', 67, lambda: 100 * rq[J]['checker_clean'], 0),
     ('judge: child before parent', 146, lambda: rq[J]['child_before_parent'], 0),
@@ -126,9 +134,9 @@ CLAIMS = [
     # mixing and realism
     ('mixing levels below real-only', 30, lambda: (mix.diff_vs_real < 0).sum(), 0),
     ('mixing, smallest BH p', 0.078, lambda: mix.p_bh.min(), 3),
-    ('realism, lowest correlation', -0.60, lambda: min(v['rho'] for v in ru), 2),
-    ('realism, highest correlation', 0.50, lambda: max(v['rho'] for v in ru), 2),
-    ('realism, smallest exact p', 0.13, lambda: min(v['p_exact'] for v in ru), 2),
+    ('realism, lowest correlation', -0.47, lambda: min(v['rho'] for v in ru), 2),
+    ('realism, highest correlation', 0.52, lambda: max(v['rho'] for v in ru), 2),
+    ('realism, smallest exact p', 0.16, lambda: min(v['p_exact'] for v in ru), 2),
     ('GPT-4.1 loses rounds (word)', 6, rounds_lost(W, 'GPT-4.1'), 0),
     ('Qwen 72B loses rounds (graph)', 6, rounds_lost(G, 'Qwen 2.5 72B'), 0),
 ]

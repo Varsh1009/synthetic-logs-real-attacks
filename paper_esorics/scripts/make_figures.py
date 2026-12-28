@@ -123,15 +123,17 @@ fig.tight_layout(w_pad=.8); save(fig, 'rq2_structure')
 
 # ---------- Fig: RQ3 transfer by round (full width) ----------
 fig, (l, r) = plt.subplots(1, 2, figsize=(4.8, 1.9), gridspec_kw={'width_ratios': [2.6, 1.3]})
-R = NOTEBOOK['rounds']; w = .2
-for i, (name, cc) in enumerate(zip(R, [C['real'], C['mistral'], C['qwen'], C['gpt']])):
-    l.bar([x + (i - 1.5) * w for x in range(6)], R[name], width=w, color=cc, label=name + (' logs' if name == 'Real' else ' twins'))
+R = NOTEBOOK['rounds']; w = .165
+R = {'All real logs': R['Real'], 'Same real windows': list(_pr.loc['Real seeds']), **{f'{k} twins': v for k, v in R.items() if k != 'Real'}}
+for i, (name, cc) in enumerate(zip(R, [C['real'], '#8fb1e3', C['mistral'], C['qwen'], C['gpt']])):
+    l.bar([x + (i - 2) * w for x in range(6)], R[name], width=w, color=cc, label=name)
 l.set_xticks(range(6), [f'G{i}' for i in range(1, 7)]); l.set_ylim(0, 1)
-l.set_ylabel('AUPRC'); l.set_xlabel('Held-out CVE group'); l.legend(ncol=4, frameon=False, loc='lower left', bbox_to_anchor=(0, 1.0), fontsize=6, handlelength=1, columnspacing=.8)
+l.set_ylabel('AUPRC'); l.set_xlabel('Held-out CVE group'); l.legend(ncol=3, frameon=False, loc='lower left', bbox_to_anchor=(0, 1.0), fontsize=6, handlelength=1, columnspacing=.8)
 l.text(-0.02, 1.02, '(a)', transform=l.transAxes, ha='right', va='bottom', fontsize=7, fontweight='bold')
 k = list(NOTEBOOK['existing']); v = [NOTEBOOK['existing'][x] for x in k]
 bs = r.bar(range(4), v, color=C['old'], width=.6); barlabels(r, bs, '{:.2f}', .005)
-r.axhline(.813, color=C['real'], lw=.8, ls='--'); r.text(3.4, .83, 'real logs 0.81', ha='right', fontsize=6, color=C['real'])
+for src, cc, lab in [('real', C['real'], 'all real logs'), ('Real seeds', '#6d94cf', 'same real windows')]:
+    v_ = _pr.loc[src].mean(); r.axhline(v_, color=cc, lw=.8, ls='--'); r.text(3.4, v_ + .02, f'{lab} {v_:.2f}', ha='right', fontsize=6, color=cc)
 r.set_xticks(range(4), ['EF', 'Mordor', 'CAM\n+real', 'AIT\n+real'], fontsize=5.8); r.set_ylim(0, 1); r.text(-0.02, 1.02, '(b)', transform=r.transAxes, ha='right', va='bottom', fontsize=7, fontweight='bold')
 fig.tight_layout(w_pad=1.2); save(fig, 'rq3_rounds')
 

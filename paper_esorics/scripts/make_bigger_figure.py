@@ -57,7 +57,8 @@ ax = axes[1]
 for d in DET:
     r = sm.loc[(DET[d], 'real'), 'AUPRC']
     ax.axhline(r, color=C['real'], lw=0.8, ls=STYLE[d]['ls'], zorder=1)
-ax.text(0.5, sm.loc[('graph', 'real'), 'AUPRC'] + 0.03, 'trained on real logs', color=C['real'],
+    ax.axhline(sm.loc[(DET[d], 'Real seeds'), 'AUPRC'], color='#8fb1e3', lw=0.8, ls=STYLE[d]['ls'], zorder=1)   # same real windows
+ax.text(0.5, sm.loc[('graph', 'real'), 'AUPRC'] + 0.03, 'all real logs', color=C['real'],
         fontsize=6.2, ha='center', va='bottom')
 for f, (s, l) in FAM.items():
     for d in DET:

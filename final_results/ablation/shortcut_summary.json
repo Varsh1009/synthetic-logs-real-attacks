@@ -1,5 +1,75 @@
 {
  "per_generator_variant": {
+  "Foundation-Sec 8B | muuid_fixed": {
+   "AUPRC": 0.2525176845910772,
+   "FPR": 0.03320132095568836,
+   "recall_at_1pct_FPR": 0.5273892773892773,
+   "FAR_own_twins": 0.00030303030303030303,
+   "runs": 66
+  },
+  "Foundation-Sec 8B | no_cmd_words": {
+   "AUPRC": 0.33323358662011465,
+   "FPR": 0.019421589557788433,
+   "recall_at_1pct_FPR": 0.6410071410071411,
+   "FAR_own_twins": 0.008181818181818182,
+   "runs": 66
+  },
+  "Foundation-Sec 8B | no_placeholders": {
+   "AUPRC": 0.24724641948772555,
+   "FPR": 0.03222890972625393,
+   "recall_at_1pct_FPR": 0.5257751507751508,
+   "FAR_own_twins": 0.0006060606060606061,
+   "runs": 66
+  },
+  "Foundation-Sec 8B | only_cmd": {
+   "AUPRC": 0.1876061040060013,
+   "FPR": 0.0464877041375586,
+   "recall_at_1pct_FPR": 0.3433418433418433,
+   "FAR_own_twins": 0.00818181818181818,
+   "runs": 66
+  },
+  "Foundation-Sec 8B | only_file": {
+   "AUPRC": 0.18550624203379965,
+   "FPR": 0.0033796445002833696,
+   "recall_at_1pct_FPR": 0.4267399267399267,
+   "FAR_own_twins": 0.010303030303030303,
+   "runs": 66
+  },
+  "Foundation-Sec 8B | only_net": {
+   "AUPRC": 0.29083262057321896,
+   "FPR": 0.016201403974841582,
+   "recall_at_1pct_FPR": 0.5064010064010064,
+   "FAR_own_twins": 0.011515151515151515,
+   "runs": 66
+  },
+  "Foundation-Sec 8B | only_proc": {
+   "AUPRC": 0.1718467431435862,
+   "FPR": 0.6715032199669073,
+   "recall_at_1pct_FPR": 0.41789229289229285,
+   "FAR_own_twins": 0.009393939393939394,
+   "runs": 66
+  },
+  "Foundation-Sec 8B | original": {
+   "AUPRC": 0.25578509927900944,
+   "FPR": 0.03575592667474012,
+   "recall_at_1pct_FPR": 0.5413244163244163,
+   "FAR_own_twins": 0.0009090909090909092,
+   "runs": 66
+  },
+  "Foundation-Sec 8B | real_normal": {
+   "AUPRC": 0.1834691460081298,
+   "FPR": 0.0002729224787811621,
+   "recall_at_1pct_FPR": 0.4132996632996633,
+   "FAR_own_twins": 0.5518181818181819,
+   "runs": 66
+  },
+  "Foundation-Sec 8B | real_vocab": {
+   "AUPRC": 0.21379594681890446,
+   "FPR": 0.11871315729894534,
+   "recall_at_1pct_FPR": 0.4691974691974692,
+   "FAR_own_twins": 0.0,
+   "runs": 66
+  },
   "GPT-4.1 | muuid_fixed": {
    "AUPRC": 0.21615118412100862,
    "FPR": 0.6342815488070137,

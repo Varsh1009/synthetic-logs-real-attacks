@@ -152,5 +152,27 @@
   "muuid_attack": 0.2878787878787879,
   "gen_seconds": 16199.6,
   "tokens_out": 4844908
+ },
+ "Foundation-Sec 8B": {
+  "n_twins": 582,
+  "valid_json": 1.0,
+  "checker_clean": 0.3487972508591065,
+  "child_before_parent": 32,
+  "c2st_auc": {
+   "normal": 1.0,
+   "attack": 1.0,
+   "attack-day normal": 0.9998750000000001,
+   "attack only": 0.9726965342349958
+  },
+  "jaccard_normal": 0.14944748447399453,
+  "chain_overlap": 0.05817034654753953,
+  "chain_exact": 0.0,
+  "placeholders_normal": 0.13777777777777778,
+  "self_describing_all": 0.15807560137457044,
+  "empty_cmd_normal": 0.4288888888888889,
+  "muuid_normal": 0.23777777777777778,
+  "muuid_attack": 0.09848484848484848,
+  "gen_seconds": 90385.3,
+  "tokens_out": 1690889
  }
 }

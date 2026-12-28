@@ -21,8 +21,8 @@ runs = d.groupby(['generator', 'variant']).size()
 json.dump({'per_generator_variant': {f'{g} | {v}': {**m.loc[(g, v)].to_dict(), 'runs': int(runs[(g, v)])} for g, v in m.index}},
           open(os.path.join(A, 'shortcut_summary.json'), 'w'), indent=1)
 
-GENS = ['real', 'Real seeds', 'Mistral 7B', 'Qwen 2.5 7B', 'Qwen 2.5 72B', 'GPT-4.1-mini', 'GPT-4.1', 'GPT-5-mini']
-GLAB = ['Real, all', 'Real, same size', 'Mistral 7B', 'Qwen 7B', 'Qwen 72B', 'GPT-4.1-mini', 'GPT-4.1', 'GPT-5-mini']
+GENS = ['real', 'Real seeds', 'Mistral 7B', 'Foundation-Sec 8B', 'Qwen 2.5 7B', 'Qwen 2.5 72B', 'GPT-4.1-mini', 'GPT-4.1', 'GPT-5-mini']
+GLAB = ['Real, all', 'Real, same size', 'Mistral 7B', 'Foundation-Sec', 'Qwen 7B', 'Qwen 72B', 'GPT-4.1-mini', 'GPT-4.1', 'GPT-5-mini']
 VARS = [('original', 'as generated'), ('muuid_fixed', 'muuid fixed'), ('no_placeholders', 'no placeholders'),
         ('no_cmd_words', 'no cmd words'), ('real_vocab', 'real words only'), ('only_proc', 'programs only'),
         ('only_cmd', 'cmd words only'), ('only_file', 'files only'), ('only_net', 'network only')]
@@ -30,7 +30,7 @@ F = np.array([[100 * m.loc[(g, v), 'FPR'] if (g, v) in m.index else np.nan for v
 
 plt.rcParams.update({'font.family': 'sans-serif', 'font.size': 7, 'xtick.labelsize': 6.2, 'ytick.labelsize': 6.8,
                      'pdf.fonttype': 42, 'savefig.bbox': 'tight', 'savefig.pad_inches': 0.02})
-fig, (ax, bx) = plt.subplots(1, 2, figsize=(4.8, 2.65), gridspec_kw={'width_ratios': [3.4, 1], 'wspace': 0.08})
+fig, (ax, bx) = plt.subplots(1, 2, figsize=(4.8, 2.85), gridspec_kw={'width_ratios': [3.4, 1], 'wspace': 0.08})
 ax.imshow(np.nan_to_num(F), cmap='Purples', vmin=0, vmax=100, aspect='auto')
 for i in range(F.shape[0]):
     for j in range(F.shape[1]):

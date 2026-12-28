@@ -39,7 +39,8 @@ import common as C
 from metrics import all_metrics
 
 FILES = {'Mistral 7B': 'mistral_7b', 'Qwen 2.5 7B': 'qwen2.5_7b', 'Qwen 2.5 72B': 'qwen2.5_72b',
-         'GPT-4.1-mini': 'gpt-4.1-mini', 'GPT-4.1': 'gpt-4.1', 'GPT-5-mini': 'gpt-5-mini', 'Real seeds': 'real_seeds'}   # last one: control, see real_seed_control.py
+         'GPT-4.1-mini': 'gpt-4.1-mini', 'GPT-4.1': 'gpt-4.1', 'GPT-5-mini': 'gpt-5-mini',
+         'Foundation-Sec 8B': 'foundation-sec-8b', 'Real seeds': 'real_seeds'}   # last one: control, see real_seed_control.py
 VARIANTS = ['original', 'muuid_fixed', 'no_placeholders', 'no_cmd_words', 'real_normal',
             'only_proc', 'only_cmd', 'only_file', 'only_net', 'real_vocab']
 FAMILY = {'only_proc': ('p:', 'e:', 'pc:'), 'only_cmd': ('c:',), 'only_file': ('f:', 'fd:'), 'only_net': ('n:', 'na:', 'nd:')}
