@@ -80,5 +80,5 @@ for src, name in ROWS:
     lines.append(name + ' & ' + main_cells('LR/RF/XGB', src) + ' & ' + main_cells('graph', src) + ' \\\\')
     if src == 'Real seeds': lines.append('\\midrule')
 lines += ['\\bottomrule', '\\end{tabular}', '\\end{table}']
-(out / 'main.tex').write_text('\n'.join(lines) + '\n')
+(out / 'results_table.tex').write_text('\n'.join(lines) + '\n')
 print('wrote', sorted(p.name for p in out.glob('*.tex')))
