@@ -420,6 +420,48 @@
    "FAR_own_twins": 0.0006060606060606061,
    "runs": 66
   },
+  "Real seeds | no_cmd_words": {
+   "AUPRC": 0.5614607902266201,
+   "FPR": 0.005310309417539814,
+   "recall_at_1pct_FPR": 0.7064879564879565,
+   "FAR_own_twins": 0.0,
+   "runs": 66
+  },
+  "Real seeds | only_cmd": {
+   "AUPRC": 0.31238958198028866,
+   "FPR": 0.023043090161827904,
+   "recall_at_1pct_FPR": 0.513907388907389,
+   "FAR_own_twins": 0.0009090909090909092,
+   "runs": 66
+  },
+  "Real seeds | only_file": {
+   "AUPRC": 0.40809409080978537,
+   "FPR": 0.007031206221876224,
+   "recall_at_1pct_FPR": 0.7171994671994671,
+   "FAR_own_twins": 0.0024242424242424242,
+   "runs": 66
+  },
+  "Real seeds | only_net": {
+   "AUPRC": 0.235307101794195,
+   "FPR": 0.005419730445340579,
+   "recall_at_1pct_FPR": 0.47795260295260295,
+   "FAR_own_twins": 0.00393939393939394,
+   "runs": 66
+  },
+  "Real seeds | only_proc": {
+   "AUPRC": 0.3730015566742288,
+   "FPR": 0.024503298869734996,
+   "recall_at_1pct_FPR": 0.6057784807784808,
+   "FAR_own_twins": 0.008181818181818182,
+   "runs": 66
+  },
+  "Real seeds | original": {
+   "AUPRC": 0.49432085848669693,
+   "FPR": 0.011430093110635966,
+   "recall_at_1pct_FPR": 0.6737799237799238,
+   "FAR_own_twins": 0.0006060606060606061,
+   "runs": 66
+  },
   "real | no_cmd_words": {
    "AUPRC": 0.8207288962836929,
    "FPR": 0.0006814288909693333,

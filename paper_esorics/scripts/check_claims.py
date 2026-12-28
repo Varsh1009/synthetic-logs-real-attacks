@@ -34,7 +34,9 @@ mix = pd.read_csv(RES / 'ablation' / 'mixing_summary.csv'); mix = mix[mix.factor
 ru = json.load(open(RES / 'realism_vs_utility.json'))['spearman'].values()
 GPTS = ('GPT-4.1-mini', 'GPT-4.1', 'GPT-5-mini')
 TWINS = GPTS + ('Mistral 7B', 'Qwen 2.5 7B', 'Qwen 2.5 72B')
-J = 'GPT-4.1-mini + judge'
+J, RS = 'GPT-4.1-mini + judge', 'Real seeds'
+def vs_control(det, g, metric='AUPRC'):
+    return pt[(pt.detector == det) & (pt.a == g) & (pt.b == RS) & (pt.metric == metric)].iloc[0]
 def vs_none(metric, col):
     return lambda: pt[(pt.detector == 'LR/RF/XGB') & (pt.a == J) & (pt.b == 'GPT-4.1-mini') & (pt.metric == metric)][col].iloc[0]
 def fpr(g, v): return 100 * ab[f'{g} | {v}']['FPR']
@@ -64,6 +66,18 @@ CLAIMS = [
     ('GPT-4.1-mini false alarms on real normal (%)', 36, pct(s(W, 'GPT-4.1-mini', 'FPR')), 0),
     ('GPT-4.1-mini false alarms on own twins (%)', 0.03, pct(s(W, 'GPT-4.1-mini', 'FAR_own_twins_GPT-4.1-mini')), 2),
     ('graph GPT-4.1-mini false alarms (%)', 1.3, pct(s(G, 'GPT-4.1-mini', 'FPR')), 1),
+    # same-size real control
+    ('control: word AUPRC', 0.49, s(W, RS, 'AUPRC'), 2),
+    ('control: graph AUPRC', 0.65, s(G, RS, 'AUPRC'), 2),
+    ('control: word false alarms (%)', 1.1, pct(s(W, RS, 'FPR')), 1),
+    ('control: graph false alarms (%)', 0.45, pct(s(G, RS, 'FPR')), 2),
+    ('control: programs only, false alarms (%)', 2.5, lambda: fpr(RS, 'only_proc'), 1),
+    ('control: restricted detectors, highest (%)', 2.5, lambda: max(fpr(RS, v) for v in ('no_cmd_words', 'only_proc', 'only_cmd', 'only_file', 'only_net')), 1),
+    ('real + copies, word AUPRC', 0.77, s(W, 'real + ' + RS, 'AUPRC'), 2),
+    ('real + copies, graph AUPRC', 0.89, s(G, 'real + ' + RS, 'AUPRC'), 2),
+    ('generators below control, word (of 6)', 6, lambda: sum(vs_control(W, g).rounds_a_better == 0 for g in TWINS), 0),
+    ('generators below control, graph (of 6)', 6, lambda: sum(vs_control(G, g).rounds_a_better == 0 for g in TWINS), 0),
+    ('largest BH p, twins vs control', 0.031, lambda: max(vs_control(d, g).p_bh for d in (W, G) for g in TWINS), 3),
     # judge loop
     ('judge: checker pass (%)', 67, lambda: 100 * rq[J]['checker_clean'], 0),
     ('judge: child before parent', 146, lambda: rq[J]['child_before_parent'], 0),

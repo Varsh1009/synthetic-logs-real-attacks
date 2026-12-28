@@ -21,11 +21,11 @@ out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
 mean = pd.read_csv(fm / 'summary.csv').set_index(['detector', 'train_on'])
 ci = pd.read_csv(fm / 'summary_ci.csv').set_index(['detector', 'train_on'])
 
-ROWS = [('real', 'Real logs'),
+ROWS = [('real', 'Real logs, all'), ('Real seeds', 'Real logs, twins\' windows'),
         ('Mistral 7B', 'Mistral 7B twins'), ('Qwen 2.5 7B', 'Qwen 7B twins'), ('Qwen 2.5 72B', 'Qwen 72B twins'),
         ('GPT-4.1-mini', 'GPT-4.1-mini twins'), ('GPT-4.1', 'GPT-4.1 twins'), ('GPT-5-mini', 'GPT-5-mini twins'),
         ('GPT-4.1-mini + judge', 'GPT-4.1-mini + judge twins'),
-        ('real + Mistral 7B', 'Real + Mistral 7B'), ('real + Qwen 2.5 7B', 'Real + Qwen 7B'), ('real + Qwen 2.5 72B', 'Real + Qwen 72B'),
+        ('real + Real seeds', 'Real + copies of twins\' windows'), ('real + Mistral 7B', 'Real + Mistral 7B'), ('real + Qwen 2.5 7B', 'Real + Qwen 7B'), ('real + Qwen 2.5 72B', 'Real + Qwen 72B'),
         ('real + GPT-4.1-mini', 'Real + GPT-4.1-mini'), ('real + GPT-4.1', 'Real + GPT-4.1'), ('real + GPT-5-mini', 'Real + GPT-5-mini'),
         ('real + GPT-4.1-mini + judge', 'Real + GPT-4.1-mini + judge')]
 # keep only training sets that have results for both detectors (GPT-5-mini appears once its runs are in)
@@ -47,7 +47,7 @@ def table(det, label, caption):
              '\\begin{tabular}{l' + 'c' * len(METRICS) + '}', '\\toprule',
              'Trained on & ' + ' & '.join(n for _, n in METRICS) + ' \\\\', '\\midrule']
     for i, (src, name) in enumerate(ROWS):
-        if i > 0 and ROWS[i - 1][0] == 'real' or (src.startswith('real +') and not ROWS[i - 1][0].startswith('real +')):
+        if i > 0 and ROWS[i - 1][0] == 'Real seeds' or (src.startswith('real +') and not ROWS[i - 1][0].startswith('real +')):
             lines.append('\\midrule')
         lines.append(name + ' & ' + ' & '.join(cell(det, src, m) for m, _ in METRICS) + ' \\\\')
     lines += ['\\bottomrule', '\\end{tabular}', '\\end{table}']
@@ -76,7 +76,7 @@ lines = ['\\begin{table}[t]', '\\centering',
          '\\cmidrule(lr){2-5}\\cmidrule(lr){6-9}',
          'Trained on & ' + ' & '.join(n for _, n in MAIN) + ' & ' + ' & '.join(n for _, n in MAIN) + ' \\\\', '\\midrule']
 for i, (src, name) in enumerate(ROWS):
-    if i > 0 and ROWS[i - 1][0] == 'real' or (src.startswith('real +') and not ROWS[i - 1][0].startswith('real +')):
+    if i > 0 and ROWS[i - 1][0] == 'Real seeds' or (src.startswith('real +') and not ROWS[i - 1][0].startswith('real +')):
         lines.append('\\midrule')
     lines.append(name + ' & ' + ' & '.join(main_cell('LR/RF/XGB', src, m) for m, _ in MAIN) + ' & '
                  + ' & '.join(main_cell('graph', src, m) for m, _ in MAIN) + ' \\\\')

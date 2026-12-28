@@ -73,6 +73,7 @@ paper_esorics/            ESORICS version (LNCS): fact sheets, tables, figures a
 | Graph-first | `final_results/structure_aware/` | `structure_aware/` |
 | Cause of the false alarms | `final_results/ablation/shortcut_summary.json` | `experiments/shortcut_ablation.py`, `make_ablation_figure.py` |
 | Mixing ratio | `final_results/ablation/mixing_summary.csv` | `experiments/mixing_ratio.py`, `make_mixing_figure.py` |
+| Same-size real control | `final_results/full_metrics/` (`Real seeds` rows) | `experiments/real_seed_control.py`, then `make eval-words`/`eval-graph GEN='Real seeds'` |
 | Realism vs usefulness | `final_results/realism_vs_utility.json` | `experiments/realism_vs_utility.py` |
 
 `make claims` re-reads the headline numbers from these files and fails if any no longer matches the paper.

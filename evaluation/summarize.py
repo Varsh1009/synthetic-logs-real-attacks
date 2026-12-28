@@ -12,7 +12,7 @@ Paired tests: for each metric we compare two training sets round by round (six p
 difference with its 95% confidence interval, how many rounds A beats B, and the two-sided Wilcoxon signed-rank p. With six rounds the smallest possible p is 0.031.
 p_bh is the Benjamini-Hochberg adjusted p (false discovery rate, Benjamini and Hochberg 1995). One family is
 one detector, one metric and one kind of comparison (twins vs real, real + twins vs real, graph-first vs
-free-text, judge loop vs no judge). The first two hold one test per generator; the last two hold two tests
+free-text, judge loop vs no judge, twins vs real seeds, real + twins vs real + real seeds). The first two hold one test per generator; the last two hold two tests
 (twins alone, and real + twins).
 "Beats" respects the metric's direction (lower is better for FPR, FNR, Brier, log loss, FPR at 90% recall).
 
@@ -59,8 +59,11 @@ def bh_adjust(p):
 
 
 def family(a, b):
+    if 'Real seeds' in a: return 'real seeds vs real'
     if b == 'real': return 'real + twins vs real' if a.startswith('real +') else 'twins vs real'
-    if '+ judge' in a: return 'judge loop vs no judge'
+    if b == 'Real seeds': return 'twins vs real seeds'
+    if b == 'real + Real seeds': return 'real + twins vs real + real seeds'
+    if '+ judge' in a and 'GPT-4.1-mini' in b: return 'judge loop vs no judge'
     return 'graph-first vs free-text'
 
 
@@ -101,6 +104,9 @@ def main():
         have = set(summary.loc[det].index)
         for g in gens:
             if g in have: tests += paired(rounds, det, g, 'real')
+            if g != 'Real seeds' and {g, 'Real seeds'} <= have:       # same windows, size and attack share as the twins
+                tests += paired(rounds, det, g, 'Real seeds')
+                tests += paired(rounds, det, f'real + {g}', 'real + Real seeds')
             if f'real + {g}' in have: tests += paired(rounds, det, f'real + {g}', 'real')
         if {'GPT-4.1-mini graph-first', 'GPT-4.1-mini'} <= have:
             tests += paired(rounds, det, 'GPT-4.1-mini graph-first', 'GPT-4.1-mini')
