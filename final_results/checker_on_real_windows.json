@@ -1,0 +1,24 @@
+{
+ "windows": 582,
+ "passed": 542,
+ "share": 0.9312714776632303,
+ "by_condition": {
+  "M": [
+   66,
+   66
+  ],
+  "BM": [
+   230,
+   266
+  ],
+  "B": [
+   246,
+   250
+  ]
+ },
+ "issues": {
+  "process stops before it starts": 37,
+  "attack rows in a benign window": 2,
+  "child starts before its parent": 1
+ }
+}

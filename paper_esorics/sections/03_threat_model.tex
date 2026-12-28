@@ -5,4 +5,4 @@ The attacker is a real intruder who exploits a program on one of these hosts, ru
 
 The LLM is honest. Nobody has tampered with it, its prompt or its output. It does have its own way of writing, and we ask whether that alone is enough to harm the detector. The failure we study is therefore a side effect of the training data and not an attack. An attacker who shapes activity to match the style of synthetic normal logs, a poisoned generator, and prompt injection are out of scope.
 
-We trust the ATLASv2 labels after the checks in Sect.~\ref{sec:data}. We do not trust the LLM output, so every twin goes through a checker. The defender wants to protect two things: the ability to catch real attacks without too many false alarms, and the privacy of the real logs.
+We trust the ATLASv2 labels after the checks in Sect.~\ref{sec:data}. We do not trust the LLM output, so every twin goes through a checker. The defender wants to catch real attacks with few false alarms and to keep the real logs private.
