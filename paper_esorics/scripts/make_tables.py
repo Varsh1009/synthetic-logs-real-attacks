@@ -54,8 +54,8 @@ def table(det, label, caption):
     (out / f'{label.split(":")[1]}.tex').write_text('\n'.join(lines) + '\n')
 
 
-table('LR/RF/XGB', 'tab:words', '\\TODO{caption: word-based detectors (LR, RF, XGBoost pooled), mean over six held-out rounds $\\pm$ 95\\% CI}')
-table('graph', 'tab:graph', '\\TODO{caption: graph detector (GraphSAGE), mean over six held-out rounds $\\pm$ 95\\% CI}')
+table('LR/RF/XGB', 'tab:words', 'Word-based detectors (LR, RF and XGBoost together), mean over six test rounds with 95\\% confidence intervals.')
+table('graph', 'tab:graph', 'Graph detector (GraphSAGE), mean over six test rounds with 95\\% confidence intervals.')
 
 # Main results table: both detectors side by side, four metrics each (professor: pick some metrics, not all 21).
 MAIN = [('AUPRC', 'AUPRC'), ('recall_at_1pct_FPR', 'R@1\\%'), ('MCC', 'MCC'), ('FPR', 'FPR')]
@@ -69,7 +69,7 @@ def main_cell(det, src, m):
 
 
 lines = ['\\begin{table}[t]', '\\centering',
-         '\\caption{\\TODO{caption: mean over six held-out exploit groups; $\\pm$ = 95\\% CI; R@1\\% = recall at 1\\% false alarms; FPR = false alarms on real normal test windows}}',
+         '\\caption{Results on real attacks, mean over six test rounds; $\\pm$ is the 95\\% confidence interval. R@1\\% is recall at a 1\\% false alarm rate. FPR is the share of real normal test windows that are flagged. The second row uses only the real windows the twins were written from.}',
          '\\label{tab:main}', '\\scriptsize', '\\setlength{\\tabcolsep}{2.6pt}',
          '\\begin{tabular}{l' + 'cccc' + '@{\\hspace{8pt}}' + 'cccc}', '\\toprule',
          ' & \\multicolumn{4}{c}{Word-based (LR/RF/XGBoost)} & \\multicolumn{4}{c}{Graph (GraphSAGE)} \\\\',

@@ -1,0 +1,341 @@
+% ESORICS 2027 version (Springer LNCS). Body limit: 16 pages, bibliography and appendices extra.
+% Deadline: 8 January 2027, 23:59 AoE, EasyChair, PDF only. Single blind: names stay.
+%
+% HOW THIS FILE WORKS
+%   - \FACTS{...}  grey boxes = notes and numbers for you. Write your own paragraphs from them,
+%                  then delete the box. Every number in them is traced to a file in final_results/.
+%   - \TODO{...}   red = something still missing (caption, choice, citation).
+%   - Set \notesfalse below to hide every box and TODO (to see the real page count).
+%   - Professor rule: no prose in the paper may be written by AI. The boxes are notes, not text.
+\documentclass[runningheads]{llncs}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{url}
+
+\newif\ifnotes
+\notestrue
+% \notesfalse
+\ifnotes
+  \newcommand{\TODO}[1]{{\color{red}\bfseries [TODO: #1]}}
+  \newcommand{\FACTS}[1]{\par\noindent\fcolorbox{gray!60}{gray!8}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\footnotesize\sffamily #1}}\par}
+\else
+  \newcommand{\TODO}[1]{}
+  \newcommand{\FACTS}[1]{}
+\fi
+% comment macros in the style the professor shared
+\newcommand{\mohit}[1]{\ifnotes{\bfseries\color{red}Mohit: #1}\fi}
+\newcommand{\shri}[1]{\ifnotes{\bfseries\color{blue}Shri: #1}\fi}
+\newcommand{\shweta}[1]{\ifnotes{\bfseries\color{violet}Shweta: #1}\fi}
+
+\begin{document}
+
+\title{\TODO{new title}}
+\titlerunning{\TODO{short title}}
+\author{Shrivarshini Narayanan \and Shweta Pattanaik \and \TODO{professor name, if co-author}}
+\authorrunning{S. Narayanan et al.}
+\institute{Northeastern University, Boston, MA, USA}
+
+\maketitle
+
+\begin{abstract}
+\FACTS{Order: context, gap, ``In this paper, we'', findings (at most 1--2 numbers), implication. 150--250 words (LNCS). No anecdotes or file names.
+Facts: ATLASv2 real Windows host logs; seven LLMs (Mistral 7B, Qwen 2.5 7B and 72B, Foundation-Sec 8B, GPT-4.1-mini, GPT-4.1, GPT-5-mini) rewrite the same 582 real 2-minute windows into twins (4,074 total, plus graph-first and judge-loop versions of GPT-4.1-mini); four detectors (LR, RF, XGBoost on TF-IDF; GraphSAGE); test only on real attacks from a held-out exploit.
+Findings: classifier separates twins from real (ROC-AUC 0.999--1.000); twins lose the process chain (overlap 0.05--0.09); twin-trained AUPRC 0.22--0.32 vs 0.81 real, lower in every round; adding twins: no gain; GPT-trained word detectors flag 36\% of real normal windows but almost none of GPT's own; graph-first generation fixes logs, not detectors.}
+\keywords{synthetic logs \and large language models \and intrusion detection \and generator bias \and provenance graphs}
+\end{abstract}
+
+%=====================================================================
+\section{Introduction}
+\FACTS{\textbf{Professor:} (1) describe the current state of work, i.e. how teams do this today; (2) state the research gap clearly; (3) say how we differ from other papers; (4) no ``contributions'' list: write ``For RQ1 we found \ldots'' per RQ, then ``Overall, our work shows \ldots''.\\[2pt]
+\textbf{Current state:} Microsoft Defender team (May 2026) generates attack logs with LLMs (prompting, multi-turn, LLM judge, agentic generate--evaluate--improve loop, RL with verifiable rewards) and measures recall of expected log entries against ATLASv2, OTRF and goal-driven campaigns~\cite{microsoft2026synthetic}. Kampourakis et al.\ train classifiers on LLM-written Wi-Fi traffic~\cite{kampourakis2026knowledge}. Real attack data: only about 1\% of ATLASv2 windows have attacker activity; logs hold user, host and address data, so they are rarely shared.\\[2pt]
+\textbf{Gap (NOT CONFIRMED, needs a literature check before you write ``nobody'' or ``first''):} we have not found work that trains a host-log detector on LLM-written logs and tests it on real, unseen attacks, or that measures whether the detector learns the generator. See the closest-work notes in Section~2 for what is and is not safe to claim (literature check, Dec 28, 2026).\\[2pt]
+\textbf{How we differ from Microsoft~\cite{microsoft2026synthetic}:} their post describes generating attack logs only, judges fidelity by recall against ground truth, and reports no detector training; they say the logs ``still differ noticeably'' from real ones in paths and command lines. We generate attack and normal twins one-to-one from real seeds, train four detectors, test on held-out real exploits, compare to published datasets and a copy baseline, and measure generator bias. Our RQ2 agrees with their observation (twins keep program names but lose the parent--child chain: 0.05--0.09 overlap).\\[2pt]
+\textbf{Main question:} do detectors trained on LLM-written logs learn real attack behaviour, or how the logs were made?\\
+RQ1 do twins look real; RQ2 do they keep the attack chain; RQ3 do twin-trained detectors catch real attacks; RQ4 do detectors learn the generator; RQ5 does a better generator (larger model, graph-first) fix it.\\[2pt]
+\textbf{Graph-first generator (2 lines here, professor asked):} the LLM writes a process graph (each process with parent, start/end time, path, command line, user); code checks it against real-log rules, sends errors back for up to three repairs, and code (not the LLM) turns the graph into log rows.\\[2pt]
+\textbf{Per-RQ findings} (for the end of the intro): RQ1 ROC-AUC 0.999--1.000, Jaccard 0.12--0.24 vs 0.35 real-vs-real; RQ2 chain overlap 0.05--0.09, exact chains 6\%/3\%/0\%; RQ3 0.13--0.32 vs 0.49 for the same real windows (0.81 with all real logs), below in every round, adding twins to real logs = adding copies; RQ4 false alarms on real normal 36--67\% (GPT models) vs 1.1\% for the same real windows and at most 0.4\% on the generator's own normal twins.}
+
+\TODO{write the introduction}
+
+%=====================================================================
+\section{Background and Related Work}
+\FACTS{Groups already covered in the old draft (paper/main.tex, Sec.~2): LLM-written security data~\cite{microsoft2026synthetic,kampourakis2026knowledge,bertiger2025evaluating,li2023synthetic}; synthetic security data before LLMs (GANs~\cite{ring2019flow,lin2020doppelganger,yin2022netshare}; rule-based SAGA~\cite{huang2025saga}, EvidenceForge~\cite{talos2026evidenceforge}; lab recordings Mordor~\cite{otrf2020mordor}, AIT-LDS~\cite{landauer2022maintainable}, CAM-LDS~\cite{landauer2026camlds}); how synthetic data is judged (train-synthetic-test-real~\cite{esteban2017rcgan}, classifier two-sample test~\cite{lopezpaz2017c2st}, LLM idiosyncrasies~\cite{sun2025idiosyncrasies}); provenance detection~\cite{alsaheel2021atlas,riddle2023atlasv2,du2017deeplog,king2003backtracking,manzoor2016streamspot,milajerdi2019holmes,han2020unicorn,cheng2024kairos}; pitfalls~\cite{mchugh2000testing,engelen2021troubleshooting,sommer2010outside,arp2022dos,pendlebury2019tesseract,geirhos2020shortcut,shumailov2024collapse}.\\
+New verified citations: ThreaTrace uses GraphSAGE~\cite{wang2022threatrace}; FLASH adapts GraphSAGE~\cite{rehman2024flash} (say ``builds on'', not ``uses''); log anomaly detection with classical ML~\cite{he2016experience,le2022log}; Sysmon logs with RF/LR~\cite{smiliotopoulos2023lateral}; LLM data augmentation for web intrusion detection with Mistral-7B and Qwen-2.5-7B~\cite{lee2026scale}. Note: Kampourakis et al.\ used GPT-5, Claude Opus 4.1, Gemini 2.5 Pro and Qwen3 on AWID3 Wi-Fi data.}
+
+\FACTS{\textbf{Closest work (checked Dec 28, 2026).}\\
+-- \textbf{Li and Liu~\cite{li2026priorshift} (Dec 1, 2026), the closest; must be cited.} Network flows, not host logs. LLM flows that a classifier can barely tell from real ones (C2ST 0.52--0.55) still do not beat class weighting or oversampling, and benign false positives go up. So ``realistic is not the same as useful'' and ``no better than copies'' are \emph{already shown for network flows}: say our results agree, on host logs. They add rare-attack flows to real data (benign flows appear to be real; check). We also replace the normal class, study the twin-only detector's false alarms on real vs its own generator's normal activity, and run an ablation.\\
+-- \textbf{ProvSyn~\cite{huang2025provsyn} (RAID 2026)}: provenance graphs, graph model plus fine-tuned Llama 3.2 3B. Compares real with real + synthetic only; balanced accuracy goes up in most cases (best 0.17$\rightarrow$0.55), which they credit to more varied benign graphs. We found no synthetic-only detector, copy baseline or significance test in it. Not a contradiction: our graph detector also goes up when twins are added (0.86$\rightarrow$0.90--0.92, not significant), but fails on twins alone.\\
+-- \textbf{Kampourakis et al.~\cite{kampourakis2026knowledge}}: trains on LLM-written normal \emph{and} attack Wi-Fi records, tests on real ones, F1 up to 0.956. So never write that nobody trains on LLM data and tests on real data. We found no real-trained baseline in it; ours has one. Their data are 16-column records, ours are process, file and network events with parent--child chains.\\
+-- \textbf{AttackLogGen~\cite{kumar2026attackloggen}} (full paper read Dec 28, 2026): GPT-4o, GPT-4o-mini, GPT-4-turbo and LLaMA 3.1 write attack and benign logs; the attack study uses Linux system, audit and auth logs from a nine-VM lab, compared by text similarity, distribution statistics and a real-vs-generated classifier. \textbf{They train no intrusion detector on the generated logs; Sec.~7 names exactly that (train an IDS on synthetic logs, compare with one trained on real logs) as future work.} Our RQ3 does this experiment, on Windows host logs. Their classifier detected all system logs (85--100\% accuracy), but GPT-4o-mini audit logs passed (64--70\%); ours never pass (ROC-AUC 0.995--1.000 on normal and attack windows). They also say high similarity is necessary but not sufficient, which fits our RQ5.\\
+\textbf{Do not claim:} first to train on LLM data and test on real; first to show realism is not usefulness; first to generate normal activity.\\
+\textbf{Can claim, with ``to our knowledge'':} first test of detectors trained only on LLM-written Windows host logs (attack and normal) against real unseen exploits, next to real-log and copy baselines; and first measurement of how such detectors treat real normal activity vs their own generator's (36--67\% vs at most 0.4\% for the three GPT models).}
+
+\TODO{write related work}
+
+%=====================================================================
+\section{Threat Model}
+\FACTS{\textbf{Professor:} do not call it ``Setting''; do a proper threat model and pick one angle, adversarial or non-adversarial.\\[2pt]
+\textbf{Option A, non-adversarial (fits our experiments):} the defender has few real attack logs and uses an LLM to write more; the LLM is honest but has its own style; the attacker is a real attacker whose activity must be caught in real logs and who does not know about or target the synthetic data. Failure we study: generator bias (a shortcut~\cite{geirhos2020shortcut}), not an attack. Out of scope: evasion, poisoning of the generator, prompt injection.\\
+\textbf{Option B, adversarial (would need new experiments):} an attacker who knows the detector was trained on LLM twins shapes activity to look like ``normal'' twin style. We have no experiment for this, so B would only be discussion.\\
+Assets: the detector's ability to catch real attacks; the real logs (privacy). Trust: ATLASv2 labels are trusted after our checks; the LLM output is untrusted and is checked.}
+
+\TODO{choose A or B and write the threat model}
+
+%=====================================================================
+\section{Data and Generation Pipeline}
+\FACTS{\textbf{Professor:} explain how you built it: where the data came from, raw to clean, the tools used, preprocessing, why each model was chosen (cite prior papers so reviewers do not ask), and give examples.}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/pipeline.pdf}
+\caption{\TODO{caption: go through the figure from the hosts to the alerts. Professor said ``create it by yourself'': edit figures/src/pipeline.tex or redraw it}}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Real Data}
+\FACTS{Source: ATLASv2~\cite{riddle2023atlasv2}, two Windows 7 hosts, about four days of scripted normal use (July 15--19 2022; first and last days partial), then ten attacks on July 19--20; 12\,GB archive; Sysmon and Windows Security XML; labels: REAPr process list~\cite{riddle2023atlasv2} plus ATLASv2 ground-truth record IDs.\\
+Tools: \texttt{lxml} streaming XML parser, \texttt{pandas}/\texttt{pyarrow} (Parquet), \texttt{DuckDB} for joins and de-duplication.\\
+Steps: (1) parse Sysmon and Security events (process, file, network, logon); (2) Sysmon labels: REAPr process ID \emph{and} name must match, only after each attack's start time, known attacker artifacts added by indicator match, logging tools (Wireshark, Python capture) set to benign, every change recorded in a \texttt{label\_source} column; (3) Security labels from ground-truth record IDs; (4) remove duplicates (same record ID and same time); (5) trim attack files to their own attack window; (6) cut into 2-minute windows per host; process events kept in full (time, program, parent, command line, user), file and network activity summarised; user and host names replaced by \texttt{<user>}/\texttt{<host>}.\\
+Result: 6,139 windows = 68 attack + 200 attack-day normal + 5,832 normal-day + 39 attack-day unlabeled (not used).\\
+\textbf{Label matching was done by code, not by people} (professor asked). How well the two independent label sources agree (\texttt{final\_results/label\_agreement.json}): of 68 attack windows, 58 have attacker processes from REAPr matching (Sysmon), 46 have attacker file/network events from the ground-truth record IDs (Security), 38 have both; 0 normal windows contain an attacker process row; 266 attacker process rows in total (top: payload.exe, conhost.exe, cmd.exe, firefox.exe, winword.exe).\\
+Window length: an attack step happens in a short burst; 2 minutes keeps a step together and fits an LLM prompt; 10 attacks become 68 attack windows.}
+
+\TODO{write}
+
+\subsection{Synthetic Twins}
+\FACTS{One twin per seed window per model, same exploit group and label. 582 seeds per model (516 distinct windows; 66 of 68 attack windows reused as attack-only seeds): 250 normal-day, 266 attack-day (66 attack, 200 normal), 66 attack-only. 1,746 twins in total; 132 of 582 per model contain an attack (23\%).\\
+Prompt: output JSON schema, one real example window (normal examples from training days only; attack examples from the same exploit group only; never from a test round), a description of the wanted window; for attack windows also the attack type, stages, attacker programs and addresses.\\
+Models and why: GPT-4.1-mini (closed, cheap API, \$0.40/\$1.60 per million input/output tokens)~\cite{openai2025gpt41}; Mistral 7B~\cite{jiang2023mistral} and Qwen 2.5 7B~\cite{qwen2024qwen25} (open, run on Northeastern's Explorer GPUs through Ollama, so logs never leave university machines). A team could afford all three at scale. \textbf{Larger generators (added for ESORICS):} GPT-4.1 (the full model of the same family, \$2/\$8 per million input/output tokens) and Qwen 2.5 72B (same family as Qwen 7B, ten times larger, \$0.36/\$0.40), both through the OpenRouter API with the same prompts, seeds, examples and checks; GPT-4.1 582 twins (all valid JSON, 1.9\,h total over 4 parallel workers), Qwen 72B 575 of 582 valid JSON; cost \$16.83 for both (\texttt{usage*.jsonl}). Prior use: Lee and Kim generate synthetic web intrusion data with Mistral-7B and Qwen-2.5-7B, among others~\cite{lee2026scale} (they found Mistral the weakest generator).\\
+Settings: temperature 0.8; open models: 24,576-token context. All 1,746 outputs were valid JSON on the first try. Cost (from \texttt{twins.jsonl}): GPT 2.9\,h, \$2.32 output tokens; Qwen 7.2\,h; Mistral 7.2\,h.\\
+\textbf{Example} (professor asked for examples): G1 Firefox/Flash window: real \texttt{firefox.exe} $\rightarrow$ \texttt{plugin-container.exe} with a long command line; Qwen copies it closely; Mistral keeps parent and child but empty command lines; GPT invents \texttt{malicious\_doc.exe} as Firefox's parent and \texttt{malicious.example.com}.}
+
+\TODO{write}
+
+\subsection{Graph-First Generator}
+\FACTS{Run with GPT-4.1-mini only. The model writes a process graph instead of rows: every process with parent, start/end time, path, command line, user. Prompt adds real paths and parent--child links of the window's programs from data the twin may see (training days; other windows of the same exploit group; never the seed or a test day). Code checks the graph (rules in Sec.~\ref{sec:checker}); errors go back for up to three repairs; graphs that still fail are dropped; code renders rows. First drafts passing: 8/582; after repairs 537 (92\%): 284 after one, 202 after two, 43 after three; 45 rejected. 7.7\,M input and 3.2\,M output tokens, about \$8.}
+
+\TODO{write}
+
+\subsection{The Checker}\label{sec:checker}
+\FACTS{\textbf{Professor (-0.2):} what is the checker and how was it built.\\
+Purpose: flag rows that are malformed or impossible on a real Windows machine. Built as Python rules, written after reading real ATLASv2 windows; each rule encodes a property every real window satisfies.\\
+Rules (original checker, used for RQ2): child process starts before its parent; process stops before it starts; user not masked or odd; bad network destination; time outside 0--120\,s or out of order; odd process paths; bad file extension; process row count off.\\
+Graph checker (stricter, for graph-first): also parent--child link never seen in the reference; system program from an unseen path; program shown starting that never starts in real windows; placeholder domain, documentation IP range or dummy ID; self-describing word (malicious, exploit, \ldots); attack traffic to an address not given; attack rows in a normal window or missing from an attack window.\\
+Tested on real data (graph checker): passes 399 of 400 normal test-day windows, 99 of 100 normal attack-day windows, 56 of 68 attack windows, 58 of 68 attack-only windows; most real failures are attack links seen in only one run.\\
+Results: share of twins passing the original checker: GPT 46\%, Qwen 26\%, Mistral 16\%; GPT fails mostly child-before-parent (282 twins), Mistral and Qwen mostly unmasked/odd users (428 and 358).}
+
+\TODO{write; a small table of rules may help}
+
+\subsection{Published Datasets}
+\FACTS{Same windowing for EvidenceForge~\cite{talos2026evidenceforge} (generated Windows logs with attacks; 2,819 normal, 28 attack windows), Mordor~\cite{otrf2020mordor} (lab-recorded Windows attacks; 16 windows, 6 normal, 10 attack), AIT-LDS v2~\cite{landauer2022maintainable} (Linux; 937 normal windows, used with real attacks), CAM-LDS~\cite{landauer2026camlds} (attack steps, used with real normal windows). Two candidates dropped: one had no attack labels, one had no Sysmon and almost no attacks.}
+
+\TODO{write}
+
+%=====================================================================
+\section{Experimental Setup}
+\subsection{Splits}
+\FACTS{Attacks grouped by exploited CVE: six groups G1--G6. Leave-one-group-out, six rounds. Each round: hidden group never seen in training and never used as a seed; train on the other five groups plus normal windows from July 15--17; test on the hidden group's real attack windows (6--18 per round) plus 2,298 real normal windows from July 18--19 and that group's attack-day normal windows. Attack rate per test round 0.3--0.8\%. Normal days split by date (later days for testing), following TESSERACT~\cite{pendlebury2019tesseract}. Figure: \texttt{figures/loo\_split.pdf}.}
+
+
+\TODO{write}
+
+\subsection{Detectors}
+\FACTS{\textbf{Professor (-0.1):} why classical ML and not an LLM as the detector. Points: (1) host-log anomaly detection work uses these as standard baselines \cite{he2016experience,le2022log,smiliotopoulos2023lateral}; (2) they are fast and cheap enough to run on every 2-minute window of every host, an LLM is not; (3) an LLM detector could share style with the LLM generator, which would mix up the very bias we measure; (4) a linear model makes the learned tokens inspectable.\\
+Word-based: tokens = program names, event types, parent$\rightarrow$child pairs, command-line words, file activity (program, extension, folder), network activity (program, port, action); TF-IDF; LR, RF (200 trees), XGBoost~\cite{chen2016xgboost} (300 trees, depth 6, learning rate 0.1).\\
+Graph: GraphSAGE~\cite{hamilton2017graphsage}, 3 layers, PyTorch; nodes = programs, files, addresses; edges = started, touched, connected to. GraphSAGE is used for provenance detection in ThreaTrace~\cite{wang2022threatrace}; FLASH builds on it~\cite{rehman2024flash}.\\
+Training sets: real; one LLM's twins (normal + attack); real + that LLM's twins. Threshold: maximises F1 on a random 20\% validation split of the training data (synthetic too when training on twins). Seeds: 10 per round. Masking variant: program names never seen in normal training replaced by \texttt{RARE}.}
+
+\TODO{write}
+
+\subsection{Metrics and Statistics}
+\FACTS{\textbf{Professor:} pick some metrics, not all 21; make Cohen's kappa clear or drop it; cite why AUPRC; cite the 0.5 coin-flip test; Holm's correction is not needed, use a correction other papers use and cite it.\\
+Chosen set (Table~\ref{tab:main}): AUPRC (primary, with 95\% CI), recall at 1\% FPR, MCC, FPR on real normal; attack-day AUPRC in Fig.~\ref{fig:rq3checks}. The other metrics stay in the repository (\texttt{tables/words.tex}, \texttt{tables/graph.tex}, \texttt{full\_metrics/}).\\
+Why AUPRC: 0.3--0.8\% attacks per round; a detector that says ``normal'' to everything is 99\% accurate; ROC-AUC rewards thousands of easy normals; AUPRC tracks precision and recall at every threshold; random scores about the attack rate~\cite{davis2006relationship,saito2015precision}; Arp et al.\ recommend precision--recall curves for security tasks with low base rates (pitfall P8)~\cite{arp2022dos}; MCC over F1~\cite{chicco2020mcc}.\\
+Cohen's kappa: $\kappa=(p_o-p_e)/(1-p_e)$, agreement between predicted and true labels beyond chance. Not essential; MCC carries the same information. Recommendation: drop it. If kept: \cite{cohen1960kappa}.\\
+Coin flip: Lopez-Paz and Oquab frame the classifier two-sample test by accuracy: near chance (1/2) means the two samples cannot be told apart~\cite{lopezpaz2017c2st} (the paper does not say AUC); the SDMetrics detection metric uses ROC-AUC with 0.5 = indistinguishable~\cite{sdmetrics_detection}; Synthcity reports classifier-based detection scores~\cite{qian2023synthcity}.\\
+Statistics: average seeds within a round, treat each round as one paired comparison; 95\% $t$-interval over six rounds; two-sided Wilcoxon signed-rank~\cite{wilcoxon1945}; smallest possible $p$ with six rounds is 0.031 (one setup wins all six). Correction: replace Holm with Benjamini--Hochberg FDR~\cite{benjamini1995fdr}; with every generator at $p=0.031$, the BH-adjusted values stay 0.031. Now computed (\texttt{paired\_tests.csv}, column \texttt{p\_bh}; family = one detector, one metric, one kind of comparison). Twins vs real: every generator stays at 0.031 after BH, both detectors. Real + twins vs real, word-based AUPRC: raw $p$ 0.031--0.16, BH 0.09--0.16, so the small drop is not significant after correction; say ``interval below zero'' only where it is, and do not call it significant.}
+
+\TODO{write}
+
+%=====================================================================
+\section{Results}
+\FACTS{\textbf{Professor:} more depth; for every table and figure, say in the text what it shows; end each RQ with a short summary (``From RQ1 we found \ldots''); no Table~1 (short answers); no plot titles.}
+
+\subsection{RQ1: Do the Twins Look Real?}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/rq1_fidelity.pdf}
+\caption{\TODO{caption: (a) ROC-AUC of a real-vs-twin classifier on attack windows, dashed = 0.5; (b) Jaccard overlap with real normal windows}}
+\label{fig:rq1}
+\end{figure}
+\FACTS{Classifier: TF-IDF + LR, five-fold CV. ROC-AUC on attack windows: GPT 1.000, Mistral 0.999, Qwen 0.999; attack-only windows 0.93--0.99; normal windows 1.000 for all three.\\
+Jaccard over program names, parent--child pairs, 3-event sequences, command words (mean of four): real train vs real test days 0.35; GPT 0.24, Qwen 0.23, Mistral 0.12; EvidenceForge 0.05; Mordor and AIT-LDS about 0 (\texttt{recomputed\_rq1\_overlap\_and\_bias.json}).\\
+\textbf{Why Mordor and AIT-LDS are 0 (professor asked):} Mordor has only 16 windows, its 6 normal windows contain no process-start rows (only registry, DLL-load and network events), so there is nothing to compare; AIT-LDS is Linux (audit/auth logs), its only processes are systemd services, so it shares no Windows programs (J\,=\,0.0002).\\
+Summary line: twins are 2.4--4.8 times closer to real than EvidenceForge but a linear model still separates them almost perfectly.}
+
+\TODO{write, then ``From RQ1 we found \ldots''}
+
+\subsection{RQ2: Do the Twins Keep the Attack Chain?}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/rq2_structure.pdf}
+\caption{\TODO{caption: (a) parent--child chain overlap between each attack twin and its seed; (b) checker issues per model, 582 twins each}}
+\label{fig:rq2}
+\end{figure}
+\FACTS{Chain overlap = shared links / all distinct links (Jaccard). Mistral 0.09, Qwen 0.08, GPT 0.05. Exact full chain: Mistral 6\%, Qwen 3\%, GPT 0\%. Worked example: real A$\rightarrow$B$\rightarrow$C$\rightarrow$D, twin A$\rightarrow$B$\rightarrow$X$\rightarrow$D gives 1/5 = 0.2. Stages and attacker programs we asked for are present (we named them in the prompt). Checker results: see Sec.~\ref{sec:checker}. Example of order errors: GPT twin where \texttt{document.docx} starts \texttt{winword.exe}; \texttt{conhost.exe} launched by a \texttt{cmd.exe} that starts 0.2\,s later; child-before-parent in 282 GPT twins.}
+
+\TODO{write, then ``From RQ2 we found \ldots''}
+
+\subsection{RQ3: Can Twin-Trained Detectors Catch Real Attacks?}
+\input{tables/main}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/rq3_rounds.pdf}
+\caption{\TODO{caption: (a) AUPRC per held-out CVE group, mean of LR, RF, XGBoost; light blue = same real windows as the twins; (b) published datasets, dashed = all real logs (0.81) and same real windows (0.49). EF = EvidenceForge}}
+\label{fig:rq3}
+\end{figure}
+\FACTS{\textbf{Fair comparison (new control, use this one for the main claim).} Real-log detectors train on 3,732--3,772 windows with about 1.5\% attacks; twin detectors on 449--496 windows, 20--24\% attacks. So ``0.81 vs 0.22'' mixes two things: who wrote the logs, and size and attack share. Control (\texttt{experiments/real\_seed\_control.py}, second row of Table~\ref{tab:main}): train on the \emph{real} windows the twins were written from, in the same format, same windows, same size, same attack share.\\
+-- AUPRC: word-based 0.81 (all real) $\rightarrow$ 0.49 (control) $\rightarrow$ 0.13--0.32 (twins); graph 0.86 $\rightarrow$ 0.65 $\rightarrow$ 0.33--0.44. Every generator is below the control in all six rounds, both detectors ($p$=0.031, BH 0.031).\\
+-- So for the word-based detectors about half or more of the drop from 0.81 comes from size and attack share, the rest from the LLM. \textbf{Never give 0.81 vs a twin score without the 0.49.}\\
+-- Added to all real logs: twins 0.77--0.79 vs copies of the real windows 0.77 (word), 0.90--0.92 vs 0.89 (graph); no AUPRC difference is significant after BH. Twins on top of real logs are worth about as much as copies.}
+
+\FACTS{Word-based: real 0.81$\pm$0.10; twins 0.31 (Mistral), 0.32 (Qwen), 0.22 (GPT): 2.5--3.7 times lower; lose all six rounds for every model ($p$=0.031). Graph: real 0.86$\pm$0.08; twins 0.35--0.44; lose every round. Recall at 1\% FPR 0.90 vs 0.46--0.65; MCC 0.73 vs 0.15--0.32. Exceptions: recall, miss rate (and balanced accuracy, G-mean for Mistral/Qwen) where twin-trained detectors win by flagging much of everything; e.g.\ LR on GPT twins: recall 86\%, precision 6\%. Published: EvidenceForge 0.02, Mordor 0.05, CAM-LDS + real normal 0.08, AIT-LDS + real attacks 0.10.\\
+Adding twins: word-based paired drop $-0.03$ to $-0.04$ (all three intervals below zero, between $-0.07$ and $-0.002$); graph 0.86$\rightarrow$0.90, paired gain about $+0.04$, interval about $-0.03$ to $+0.12$ (includes zero); G3 real-only graph AUPRC ranges 0.35--0.98 across seeds.}
+
+\TODO{write; explain each table and figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/rq3_robust.pdf}
+\caption{\TODO{caption: (a) graph detector AUPRC on attack days only, per held-out group; (b) graph detector AUPRC with $k$ real attack windows: alone, with copies of them, with their twins (band = range over the three LLMs)}}
+\label{fig:rq3checks}
+\end{figure}
+\FACTS{\textbf{Attack days only} (rules out ``attack day just looks different''): random baseline about 0.26 (0.255); graph: real 0.93, Qwen 0.77, GPT 0.77, Mistral 0.68, twins lose all six rounds; word-based real 0.89 vs 0.59--0.67.}
+
+\TODO{write}
+
+\FACTS{\textbf{Few real attacks} ($k$ = 1, 2, 5, 10 real attack windows): $k$ alone vs copies (oversampling) vs $k$ + their twins. Graph, mean over $k\le5$: alone 0.26, copies 0.34, twins 0.30--0.31; at $k$=10 twins 0.62--0.69 vs copies 0.62. Word-based: copies 0.39, twins 0.39--0.40. Twins of all training attacks: 0.52--0.68, not a fair test (each twin rewrites a real attack). Twins on top of the prompt-example windows: small gain that disappears when attacker tool names are masked.\\
+\textbf{More twins on top of real logs} (\texttt{ablation/mixing\_summary.csv}, word-based, two seeds): all real windows plus 0.25--4 times one generator's twins (3--34\% of the training set), six generators. AUPRC is below real-only (0.81) in all 30 combinations, by 0.01--0.05; none is significant after BH ($p\ge0.078$). False alarms stay below 0.15\%. Related theory: \cite{kazdan2025collapse,dohmatob2025strong}.\\
+Point for discussion: synthetic logs only help if they differ from real logs in useful ways; ours did not.}
+
+\TODO{write, then ``From RQ3 we found \ldots''}
+
+\subsection{RQ4: Does the Detector Learn the Generator?}
+\FACTS{Structure: the false-alarm numbers are the FPR columns of Table~\ref{tab:main}; the held-out check (0.03\% vs 36\%) is one sentence; Fig.~\ref{fig:ablation} tests what causes the false alarms. Fig.~\ref{fig:gptstyle} (appendix) only describes the style differences.}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/shortcut_ablation.pdf}
+\caption{\TODO{caption: (a) false alarms on real normal windows, \%, when the twins are fixed or the detector is restricted; top two rows = same detectors trained on all real logs, and on the real windows the twins were written from; (b) detector trained on real normal windows + twin attacks: share of the generator's own held-out normal twins it flags}}
+\label{fig:ablation}
+\end{figure}
+\FACTS{\textbf{Size and attack share do not explain the false alarms} (same control as RQ3): word-based 1.1\% for the real windows vs 8.9\% and 11.6\% (Qwen 7B, 72B) and 36--67\% (GPT models), higher in all six rounds ($p$=0.031, BH 0.031). Mistral (2.4\%) and Foundation-Sec (3.6\%) are only a little higher, so do not say ``every LLM causes many false alarms''. Graph: control 0.45\%; GPT-4.1 12.6\%, GPT-5-mini 9.5\%, Foundation-Sec 1.8\%, Qwen 72B 1.7\%, GPT-4.1-mini 1.3\%, Qwen 7B 1.1\%, but Mistral (0.35\%) and graph-first (0.18\%) are not higher.}
+
+\FACTS{False alarms on real normal windows (word-based mean): real 0.04\%, Mistral 2.4\%, Qwen 8.9\%, GPT 36\% (LR 9.4\%, RF 7.9\%, XGBoost 70\%). FPR at 90\% recall also 36\%. Graph detector trained on GPT twins: 1.3\% (own-twin check not run for the graph detector).\\
+Held-out check: 50 of GPT's normal twins never used for training; across all rounds and runs GPT-trained word-based detectors flag 1 of 3,300 checks (0.03\%; LR and RF none) while flagging 36\% of real normal windows. Real-trained detectors: 0.04\% on real normal vs 0--0.09\% on synthetic normal.}
+
+\FACTS{\textbf{What causes them? (new, Fig.~\ref{fig:ablation}; \texttt{final\_results/ablation/shortcut\_summary.json})} Same rounds, detectors and seeds as Table~\ref{tab:main}; one thing changed at a time.\\
+-- \textbf{Fixing the visible habits does not help.} Adding \texttt{muuid} to every twin, or deleting placeholders, moves false alarms by at most about 2 points for the three GPT models, every interval includes zero. The old draft said the \texttt{muuid} pattern was the likely reason; \textbf{do not repeat that claim}.\\
+-- \textbf{It is not only invented words.} Using only words that occur in the round's real training windows still leaves 40\% (4.1-mini, no change), 54\% (GPT-4.1, $-10$ points, $p$=0.031) and 49\% (GPT-5-mini, $-18$ points, $p$=0.031).\\
+-- \textbf{It is in more than one part of the log.} Programs only: 37--84\% for every generator, Mistral included (46\%); command words only: 70--88\% for the GPT models and Qwen 72B. Control: the same restricted detectors stay at or below 0.45\% when trained on all real logs, and at or below 2.5\% when trained on the twins' own real windows (programs only 2.5\%, command words only 2.3\%).\\
+-- \textbf{Real normal windows + twin attacks} (normal logs plentiful, attacks scarce): false alarms on real normal at most 0.05\%, but the detector flags 90--93\% of the GPT models' own held-out normal twins (Mistral 33\%, Qwen 7B 52\%, Foundation-Sec 55\%, Qwen 72B 74\%), and AUPRC on real attacks is only 0.16--0.28. Caveat to state: here every synthetic training window is an attack, so the setup itself rewards ``synthetic = attack''.\\
+Not shown: which mechanism is responsible. Safe wording: no single feature we tested explains it.}
+
+\TODO{write, then ``From RQ4 we found \ldots''}
+
+\subsection{RQ5: Does a Better Generator Fix It?}
+\FACTS{\textbf{Realism scores do not tell you which twins train better detectors} (Fig.~\ref{fig:realism}, \texttt{final\_results/realism\_vs\_utility.json}): Spearman correlations between checker pass rate, overlap, chain overlap or real-vs-twin ROC-AUC and AUPRC or false alarms lie between $-0.47$ and $+0.52$, all exact $p\ge0.16$. Graph-first twins pass the checker most often (74\%) and give among the lowest AUPRC. Caveat: only nine sets of twins (eight for overlap), and three of them come from GPT-4.1-mini, so this cannot rule out a relationship; say ``we found no''. Contrast: AttackLogGen~\cite{kumar2026attackloggen} and ProvSyn~\cite{huang2025provsyn} report fidelity scores (AttackLogGen trains no detector; ProvSyn also reports detection gains from real + synthetic).\\[2pt]
+Two ways to improve the generator, same tests as RQ1--RQ4: a larger model of the same family, and graph-first generation with a checker. End with ``From RQ5 we found \ldots''.}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/realism_utility.pdf}
+\caption{\TODO{caption: realism score of each generator's twins vs AUPRC of detectors trained on them; (a) checker pass rate, (b) chain overlap; dark blue lines = trained on all real logs, light blue = on the same real windows as the twins}}
+\label{fig:realism}
+\end{figure}
+\subsubsection{Larger models.}\mbox{}\par
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/bigger_models.pdf}
+\caption{\TODO{caption: smaller vs larger model of each family (open = smaller, filled = larger). (a) twins passing the checker; (b) AUPRC, dark blue lines = trained on all real logs, light blue = on the same real windows as the twins; (c) false alarms on real normal windows; star = GPT-5-mini, a reasoning model}}
+\label{fig:bigger}
+\end{figure}
+\FACTS{Question: does a bigger model of the same family fix the problem? (Answers the old limitation.) Files: \texttt{final\_results/bigger\_models\_rq12.json}, \texttt{full\_metrics/summary.csv}, \texttt{paired\_tests.csv}; rows added to Table~\ref{tab:main}.\\[2pt]
+\textbf{Logs (RQ1/RQ2):} real-vs-twin classifier ROC-AUC still 0.995--1.000 on normal and attack windows for both (0.98--0.99 on attack-only windows). Jaccard with real normal: GPT-4.1 0.25 (mini 0.24), Qwen 72B 0.29 (7B 0.23), still below real-vs-real 0.35. Chain overlap: GPT-4.1 0.08 (mini 0.05), Qwen 72B 0.09 (7B 0.08); exact chains 3\% for both (mini 0\%, Qwen 7B 3\%). Passing the checker: GPT-4.1 64\% (mini 46\%), Qwen 72B 61\% (7B 26\%). Child-before-parent: GPT-4.1 155 twins (mini 282), Qwen 72B 166 (7B 40). Placeholders in normal twins: GPT-4.1 22\% (mini 52\%), Qwen 72B 9\% (7B 8\%). \texttt{muuid} in normal vs attack twins: GPT-4.1 2\% vs 11\% (mini 8\% vs 33\%; real 100\% vs 100\%), Qwen 72B 37\% vs 37\%.\\[2pt]
+\textbf{Detectors (RQ3):} word-based AUPRC: GPT-4.1 0.21 (mini 0.22), Qwen 72B 0.32 (7B 0.32) vs real 0.81; both lose all six rounds ($p$=0.031; paired difference $-0.60$ [$-0.70$, $-0.50$] and $-0.49$ [$-0.59$, $-0.39$]). Graph: GPT-4.1 0.41, Qwen 72B 0.41 vs real 0.86; lose all six rounds ($p$=0.031). Real + twins: word 0.78 (GPT-4.1) and 0.79 (Qwen 72B) vs 0.81 (Qwen 72B interval $-0.045$ to $-0.005$, below zero; GPT-4.1 $-0.071$ to $+0.005$); graph 0.91 and 0.91 vs 0.86, intervals include zero ($-0.010$ to $+0.103$; $-0.001$ to $+0.099$), 5 of 6 rounds.\\[2pt]
+\textbf{Bias (RQ4):} false alarms on real normal windows (word-based mean): GPT-4.1 \textbf{64\%} (mini 36\%): LR 6.3\%, RF 85\%, XGBoost 56\%; Qwen 72B 12\% (7B 8.9\%). On their own held-out normal twins: GPT-4.1 0.03\%, Qwen 72B 0.04\%. Graph detector trained on GPT-4.1 twins now also flags 12.6\% of real normal windows (mini 1.3\%); Qwen 72B 1.7\%.}
+
+\FACTS{\textbf{Reasoning model, GPT-5-mini} (OpenRouter, reasoning effort low; temperature not settable for reasoning models, so API default instead of 0.8; 582/582 twins; \$3.90). Logs: real-vs-twin ROC-AUC 1.000 (attack-only 0.998); Jaccard 0.21; chain overlap 0.06, exact 3\%; checker pass 27\% (mini 46\%); child-before-parent 323 twins (mini 282); placeholders in 86\% of normal twins (mini 52\%); \texttt{muuid} normal 1\% vs attack 22\%. Detectors: word-based AUPRC 0.13 (worst of all generators) vs 0.81, loses all six rounds ($p$=0.031, BH 0.031); graph 0.33 vs 0.86, loses all six. False alarms on real normal: word-based 67\% (LR 10\%, RF 84\%, XGBoost 61\%), graph 9.5\%; on its own held-out normal twins 0.36\%. Real + GPT-5-mini: word 0.77 (interval $-0.063$ to $-0.012$, BH $p$ 0.09), graph 0.92 (interval includes zero). Reading: reasoning does not help; it also has the most placeholders, but the ablation (Fig.~\ref{fig:ablation}) shows these do not cause its false alarms.}
+
+\FACTS{\textbf{Security-tuned model, Foundation-Sec 1.1 8B Instruct}~\cite{kassianik2025foundationsec} (4-bit Q4\_K\_M, Ollama on Explorer like the other 7B models, same prompts, examples and temperature; context 16,384 instead of 24,576 tokens, which fits every window; 582/582 twins). Logs: real-vs-twin ROC-AUC 1.000 (attack-only 0.97); Jaccard 0.15; chain overlap 0.06, exact 0\%; checker pass 35\%; child-before-parent only 32 twins; empty command lines in 43\% of normal twins; placeholders 14\%. Detectors: word-based AUPRC 0.26, graph 0.40, below the same-size real control (0.49, 0.65) in all six rounds ($p$=0.031, BH 0.031). False alarms on real normal: word-based 3.6\% (control 1.1\%), graph 1.8\%; own held-out normal twins 0.09\%. Added to all real logs: 0.78 word, 0.92 graph, not significantly different from adding copies (BH 1.0, 0.14). Reading: security training did not make better training data; its false alarms are low, like Mistral's. Only one security model was tested.}
+
+\FACTS{\textbf{Judge loop, GPT-4.1-mini} (a small version of the agentic generate--evaluate--improve loop in~\cite{microsoft2026synthetic}, not a copy: they use separate agents and report the best results with reasoning models; here the same non-reasoning model reviews each twin, lists up to 8 problems and rewrites it, two rounds; 582/582 twins; about \$13). Logs: checker pass 46\%$\rightarrow$67\%; child-before-parent 282$\rightarrow$146 twins; but placeholders in normal twins 52\%$\rightarrow$52\%, Jaccard 0.24$\rightarrow$0.21, chain overlap 0.05$\rightarrow$0.06, real-vs-twin ROC-AUC still 1.000. The judge does not settle: it lists 8.0 problems per twin on average in both rounds (8 is the cap) and accepts only 2 of 582. Detectors: word-based AUPRC 0.22$\rightarrow$0.25 (better in 3 of 6 rounds, $p$=0.44), graph 0.41$\rightarrow$0.44 ($p$=0.44); both still lose all six rounds to real logs (0.81, 0.86; $p$=0.031). False alarms on real normal: word-based mean 36\%$\rightarrow$13.6\% (lower in all six rounds, $p$=0.031, BH 0.063), but it depends on the detector: XGBoost 70\%$\rightarrow$4\%, LR 9\%$\rightarrow$8\%, RF 8\%$\rightarrow$24\%; graph 1.3\%$\rightarrow$2.6\% ($p$=0.22). Still about 12 times the rate of the same-size real control (1.1\%); on its own held-out normal twins 0.39\%. Real + judged twins: word 0.78, graph 0.91, same as without the judge. Say: the judge fixes what a reader can see in one twin, and does not make the twins better training data. Do not say it leaves false alarms unchanged. Not in the ablation (Fig.~\ref{fig:ablation}), so we do not know why XGBoost and RF move in opposite directions.\\[2pt]
+\textbf{Takeaway:} the bigger models write cleaner logs (more pass the checker, fewer placeholders), but detectors trained on them are no better, and the stronger GPT model makes the generator bias worse, not better.}
+
+\TODO{write}
+
+\subsubsection{Graph-first generation.}\mbox{}\par
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/structure_aware.pdf}
+\caption{\TODO{caption: free-text (open) vs graph-first (filled) GPT twins; blue ticks = detectors trained on real logs}}
+\label{fig:structure}
+\end{figure}
+\FACTS{Logs improve: chain overlap 0.05$\rightarrow$0.20; exact chains 0\%$\rightarrow$8\%; child-before-parent 282$\rightarrow$10 twins; placeholders and self-describing names gone; passing original checker 46\%$\rightarrow$74\%. Detectors do not: word-based 0.22$\rightarrow$0.16 (worse in 5 of 6 rounds, $p$=0.06); graph 0.34$\rightarrow$0.21 (worse in all six, $p$=0.031) in the same three-seed rerun (ten-seed free-text run gives 0.41); false alarms on real normal still 36\%, own held-out twins 0.03\%. Added to real data: same as old twins (word 0.78; graph 0.92 vs 0.91). Real-log scores in this rerun: word 0.81, graph 0.83 (3 seeds).}
+
+\TODO{write}
+
+%=====================================================================
+\section{Discussion}
+\FACTS{\textbf{Professor:} expand discussion and ethics.\\
+Points: (1) removing the visible habits does not remove the false alarms (Fig.~\ref{fig:ablation}), so cleaning up twins by hand is not enough; the exact mechanism stays open; (2) checking one twin at a time cannot catch a set-level pattern; (3) twins worth no more than copies of the real windows they came from; size and attack share explain part of the detection gap but not the false alarms, so papers that compare synthetic training sets with real ones need a same-size real control; (4) graph detector better on real logs (0.86 vs 0.77 LR, 5 of 6 rounds, $p$=0.06; attack days 0.93 vs 0.90), structure is what twins lose; (5) recommendation: train on synthetic, test on held-out real attacks, compare false alarms on real normal vs generator's own normal.\\
+Limitations: ATLASv2 small (2 machines, 10 attacks); one prompt design, one example per prompt; seven models, only one of them security-tuned (8B, 4-bit) and one reasoning model at low effort; the judge loop uses one small model as writer and judge; graph-first only with GPT; 6--18 attack windows per round, six rounds; one window length; one twin per seed; labels by matching rules, not by hand.\\
+Ethics: ATLASv2 public, lab machines, no real person; names masked before any API call; open models on university hardware; release code and results, not raw logs or twins (they can carry attacker addresses); dual use, but public, years-old exploits. ESORICS CFP has no ethics, artifact or LLM section; Springer policy applies.\\
+LLM-use disclosure: Springer Nature says LLMs are not authors, AI used in the research goes in the Methods, and AI used to prepare the manuscript (including copy editing) goes in an ``AI Use Declaration'' at the end. IEEE S\&P 2026 asks for an ``LLM usage considerations'' section; NDSS 2026 a note in the acknowledgements. Our Methods already describe the LLMs as research tools (generators). Add a declaration that matches what you actually did.}
+
+\TODO{write}
+
+\section{Conclusion}
+\TODO{write}
+
+\section*{AI Use Declaration}
+\TODO{write, following the Springer guidance in the Discussion notes}
+
+\section*{Open Science}
+\FACTS{Code, result tables and figure scripts: \url{https://github.com/Varsh1009/synthetic-logs-real-attacks}.}
+
+\bibliographystyle{splncs04}
+\bibliography{references}
+
+\appendix
+\section{Evaluation Rounds}
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.75\textwidth]{figures/loo_split.pdf}
+\caption{\TODO{caption: leave-one-exploit-out rounds}}
+\label{fig:splits}
+\end{figure}
+\FACTS{Pointer from Sec.~5.1 (Splits).}
+
+\section{Style of the Twins}
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{figures/gpt_style.pdf}
+\caption{\TODO{caption: (a) normal windows with empty command lines, \%; (b) normal windows with placeholders such as example.com, \%; (c) windows containing the monitoring command word muuid, light = normal, dark = attack}}
+\label{fig:gptstyle}
+\end{figure}
+\FACTS{Descriptive only, not the cause of the false alarms (see RQ4). Mistral and Qwen leave 83\% / 81\% of normal command lines empty, GPT 0.4\%; GPT puts placeholders in 52\% of normal twins; \texttt{muuid} is in every real window but in 8\% of GPT's normal and 33\% of its attack twins.}
+
+\section{Case Studies}
+\FACTS{Professor: the old Section 5 (where the twins go wrong) moves here. Case material: G1 Firefox/Flash (title example), G6 order errors, G3 Word Equation Editor (Fig.~\ref{fig:case}).}
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.75\textwidth]{figures/case_graph.pdf}
+\caption{\TODO{caption: G3 real window vs GPT twin as process graphs}}
+\label{fig:case}
+\end{figure}
+\TODO{write}
+
+\end{document}
