@@ -35,7 +35,7 @@ claims:
 	$(PY) $(PAPER)/scripts/check_claims.py
 
 wording:
-	$(PY) $(PAPER)/scripts/check_wording.py $(PAPER)/main.tex
+	@for f in $(PAPER)/main.tex $(PAPER)/sections/*.tex; do echo $$f; $(PY) $(PAPER)/scripts/check_wording.py $$f; done
 
 check: test claims wording
 

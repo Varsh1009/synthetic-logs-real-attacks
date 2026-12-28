@@ -1,0 +1,17 @@
+% ---- comments: \commenttrue shows them, \commentfalse hides them (use for the submission) ----
+\newif\ifcomment
+
+\commenttrue
+% \commentfalse
+
+\ifcomment
+\newcommand{\shri}[1]{{\bf \textcolor{blue}{Shri: #1}}}
+\newcommand{\shweta}[1]{{\bf \textcolor{violet}{Shweta: #1}}}
+\newcommand{\mohit}[1]{{\bf \textcolor{red}{Mohit: #1}}}
+\newcommand{\TODO}[1]{{\bf \textcolor{orange}{TODO: #1}}}
+\else
+\newcommand{\shri}[1]{}
+\newcommand{\shweta}[1]{}
+\newcommand{\mohit}[1]{}
+\newcommand{\TODO}[1]{}
+\fi
