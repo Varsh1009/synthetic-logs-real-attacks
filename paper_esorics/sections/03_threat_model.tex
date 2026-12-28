@@ -1,7 +1,7 @@
 \section{Threat Model}
 We take the side of a defender who monitors Windows hosts and has few or no attack logs. The defender asks an LLM to write logs and trains a detector on them. The detector then runs on real hosts.
 
-The attacker is a real intruder who exploits a program on one of these hosts, runs commands and may move to a second machine. The attacker does not know that the detector was trained on synthetic logs and does not try to exploit that. The exploit is new to the detector: neither the training logs nor the windows given to the LLM contain it.
+The attacker is a real intruder who exploits a program on one of these hosts, runs commands and may move to a second machine. The attacker does not know that the detector was trained on synthetic logs and does not try to take advantage of it. The exploit is new to the detector: neither the training logs nor the windows given to the LLM contain it.
 
 The LLM is honest. Nobody has tampered with it, its prompt or its output. It does have its own way of writing, and we ask whether that alone is enough to harm the detector. The failure we study is therefore a side effect of the training data and not an attack. An attacker who shapes activity to match the style of synthetic normal logs, a poisoned generator, and prompt injection are out of scope.
 
