@@ -28,36 +28,36 @@
 \begin{document}
 \normalsize
 \small
-\begin{tikzpicture}[font=\sffamily\scriptsize,
-  p/.style={draw, rounded corners=2pt, fill=white, inner sep=2pt, minimum height=4mm, line width=.5pt},
-  e/.style={-{Stealth[length=1.4mm]}, line width=.7pt},
+\begin{tikzpicture}[font=\rmfamily\small,
+  p/.style={draw, font=\ttfamily\scriptsize, inner sep=2pt, minimum height=4mm, line width=.5pt},
+  e/.style={-{Straight Barb[length=1.2mm]}, line width=.5pt},
   x=1mm, y=1mm]
-\node[font=\sffamily\footnotesize\bfseries, realc] at (16, 30) {Real attack window};
-\node[p] (w) at (4, 22) {winword};
-\node[p] (s0) at (28, 22) {svchost};
+\node[font=\rmfamily\small] at (16, 30) {Real attack window};
+\node[p] (w) at (-1, 22) {winword};
+\node[p] (s0) at (33, 22) {svchost};
 \node[p] (q) at (16, 12) {eqnedt32};
 \node[p] (r) at (16, 2) {regsvr32};
-\node[p] (wf) at (30, 12) {werfault};
-\node[font=\tiny, black!60] at (4, 16.5) {no child};
-\node[font=\tiny, black!55, draw=black!30, dashed, rounded corners=1pt, inner sep=1.5pt] (out) at (16, 22) {outside window};
+\node[p] (wf) at (33, 12) {werfault};
+\node[font=\rmfamily\scriptsize, black!60] at (-1, 17) {no child};
+\node[font=\rmfamily\scriptsize, black!55, draw=black!30, dashed, inner sep=1.5pt] (out) at (16, 22) {outside window};
 \draw[e, dashed, black!45] (out) -- (q);
 \draw[e] (q) -- (r);
 \draw[e] (s0) -- (wf);
-\node[font=\tiny, align=center, black!70] at (16, -5) {regsvr32 fetches a script\\from the attacker's server};
-\begin{scope}[xshift=44mm]
-\node[font=\sffamily\footnotesize\bfseries, gptc] at (16, 30) {GPT-4.1-mini twin};
+\node[font=\rmfamily\scriptsize, align=center, black!70] at (16, -5) {regsvr32 fetches a script\\from the attacker's server};
+\begin{scope}[xshift=50mm]
+\node[font=\rmfamily\small] at (16, 30) {GPT-4.1-mini twin};
 \node[p] (w2) at (6, 22) {winword};
 \node[p] (q2) at (6, 12) {eqnedt32};
 \node[p] (r2) at (6, 2) {regsvr32};
 \node[p] (d2) at (24, 2) {dllhost};
 \node[p] (s2) at (24, 12) {svchost};
 \node[p] (wf2) at (24, 22) {werfault};
-\draw[e, badc] (w2) -- (q2);
+\draw[e, line width=1pt] (w2) -- (q2);
 \draw[e] (q2) -- (r2);
-\draw[e, badc] (r2) -- (d2);
-\draw[e, badc] (d2) -- (s2);
+\draw[e, line width=1pt] (r2) -- (d2);
+\draw[e, line width=1pt] (d2) -- (s2);
 \draw[e] (s2) -- (wf2);
-\node[font=\tiny, align=center, black!70] at (15, -5) {whole chain in 1.1\,s;\\script named exploit.sct};
+\node[font=\rmfamily\scriptsize, align=center, black!70] at (15, -5) {whole chain in 1.1\,s;\\script named exploit.sct};
 \end{scope}
 \end{tikzpicture}
 \end{document}

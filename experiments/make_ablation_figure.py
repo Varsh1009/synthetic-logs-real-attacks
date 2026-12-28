@@ -31,7 +31,7 @@ F = np.array([[100 * m.loc[(g, v), 'FPR'] if (g, v) in m.index else np.nan for v
 plt.rcParams.update({'font.family': 'sans-serif', 'font.size': 7, 'xtick.labelsize': 6.2, 'ytick.labelsize': 6.8,
                      'pdf.fonttype': 42, 'savefig.bbox': 'tight', 'savefig.pad_inches': 0.02})
 fig, (ax, bx) = plt.subplots(1, 2, figsize=(4.8, 2.85), gridspec_kw={'width_ratios': [3.4, 1], 'wspace': 0.08})
-ax.imshow(np.nan_to_num(F), cmap='Purples', vmin=0, vmax=100, aspect='auto')
+ax.imshow(np.nan_to_num(F), cmap='Blues', vmin=0, vmax=100, aspect='auto')
 for i in range(F.shape[0]):
     for j in range(F.shape[1]):
         if np.isnan(F[i, j]):                 # twin-side fixes do not apply to real logs
@@ -41,7 +41,7 @@ for i in range(F.shape[0]):
 ax.set_xticks(range(len(VARS)), [l for _, l in VARS], rotation=40, ha='right', rotation_mode='anchor'); ax.set_yticks(range(len(GENS)), GLAB)
 ax.axhline(1.5, color='#888888', lw=0.6); ax.axvline(0.5, color='white', lw=2); ax.axvline(2.5, color='white', lw=2)
 ax.tick_params(length=0); [s.set_visible(False) for s in ax.spines.values()]
-ax.text(-0.02, 1.03, '(a)', transform=ax.transAxes, ha='right', va='bottom', fontsize=7, fontweight='bold')
+ax.text(-0.02, 1.03, '(a)', transform=ax.transAxes, ha='right', va='bottom', fontsize=7)
 ax.text(1.5, -0.8, 'twins fixed', ha='center', fontsize=6, color='#555555')
 ax.text(5.5, -0.8, 'detector restricted', ha='center', fontsize=6, color='#555555')
 
@@ -49,13 +49,13 @@ ax.text(5.5, -0.8, 'detector restricted', ha='center', fontsize=6, color='#55555
 y = np.arange(len(GENS))
 own = [100 * m.loc[(g, 'real_normal'), 'FAR_own_twins'] if g not in ('real', 'Real seeds') else np.nan for g in GENS]
 real = [100 * m.loc[(g, 'real_normal'), 'FPR'] if g not in ('real', 'Real seeds') else np.nan for g in GENS]
-bx.barh(y, own, height=0.6, color='#8a4fbf')
+bx.barh(y, own, height=0.6, color='#1f77b4')
 for yi, v, r in zip(y, own, real):
     if not np.isnan(v): bx.text(v + 2, yi, f'{v:.0f}', va='center', fontsize=6)
 bx.set_ylim(len(GENS) - 0.5, -0.5); bx.set_yticks([]); bx.set_xlim(0, 115); bx.set_xticks([0, 50, 100])
-bx.spines[['top', 'right']].set_visible(False); bx.spines['left'].set_linewidth(0.6); bx.spines['bottom'].set_linewidth(0.6)
+bx.spines[['top', 'right']].set_linewidth(0.6); bx.spines['left'].set_linewidth(0.6); bx.spines['bottom'].set_linewidth(0.6)
 bx.set_xlabel('Synthetic normal\nflagged (%)', fontsize=6.4)
-bx.text(-0.02, 1.03, '(b)', transform=bx.transAxes, ha='right', va='bottom', fontsize=7, fontweight='bold')
+bx.text(-0.02, 1.03, '(b)', transform=bx.transAxes, ha='right', va='bottom', fontsize=7)
 fig.savefig(os.path.join(ROOT, 'paper_esorics', 'figures', 'shortcut_ablation.pdf'))
 print(pd.DataFrame(F, index=GLAB, columns=[v for v, _ in VARS]).round(1).to_string())
 print('real_normal: real FPR', np.round(real, 2), 'own-twin flags', np.round(own, 1))

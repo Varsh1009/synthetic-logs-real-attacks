@@ -28,20 +28,20 @@
 \begin{document}
 \normalsize
 \small
-\begin{tikzpicture}[font=\sffamily\scriptsize, x=7.4mm, y=4.2mm]
-\foreach \g in {1,...,6} \node at (\g, 0.9) {G\g};
+\begin{tikzpicture}[font=\rmfamily\small, x=7.4mm, y=4.2mm]
+\foreach \g in {1,...,6} \node at (\g, 0.55) {G\g};
 \foreach \r in {1,...,6} {
-  \node[anchor=east] at (0.45, -\r+0.5) {Round \r};
+  \node[anchor=east] at (0.4, -\r+0.5) {Round \r};
   \foreach \g in {1,...,6} {
     \ifnum\g=\r
-      \fill[mistc!85, rounded corners=1pt] (\g-0.45, -\r+0.1) rectangle (\g+0.45, -\r+0.9);
+      \draw[fill=black!65, line width=.4pt] (\g-0.5, -\r) rectangle (\g+0.5, -\r+1);
     \else
-      \fill[realc!22, rounded corners=1pt] (\g-0.45, -\r+0.1) rectangle (\g+0.45, -\r+0.9);
+      \draw[fill=white, line width=.4pt] (\g-0.5, -\r) rectangle (\g+0.5, -\r+1);
     \fi
   }
 }
-\fill[realc!22] (7.0,-1.9) rectangle (7.5,-1.4); \node[anchor=west] at (7.55,-1.65) {train};
-\fill[mistc!85] (7.0,-3.1) rectangle (7.5,-2.6); \node[anchor=west] at (7.55,-2.85) {hidden test};
-\node[anchor=west, align=left, text width=22mm] at (7.0,-4.8) {Normal days: train Jul 15--17, test Jul 18--19};
+\draw[fill=white, line width=.4pt] (7.0,-1.9) rectangle (7.5,-1.4); \node[anchor=west] at (7.55,-1.65) {train};
+\draw[fill=black!65, line width=.4pt] (7.0,-3.1) rectangle (7.5,-2.6); \node[anchor=west] at (7.55,-2.85) {hidden test};
+\node[anchor=west, align=left, text width=30mm] at (7.0,-4.8) {Normal days: train Jul 15--17, test Jul 18--19};
 \end{tikzpicture}
 \end{document}

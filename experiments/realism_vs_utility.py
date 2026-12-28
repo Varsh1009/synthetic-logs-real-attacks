@@ -63,19 +63,19 @@ for k, v in out['spearman'].items():
 
 # ---------- figure: realism score (x) vs detector AUPRC on real attacks (y) ----------
 plt.rcParams.update({'font.family': 'sans-serif', 'font.size': 7.5, 'xtick.labelsize': 7, 'ytick.labelsize': 7,
-                     'axes.spines.top': False, 'axes.spines.right': False, 'axes.linewidth': 0.6,
-                     'axes.grid': True, 'grid.color': '#e6e6e6', 'grid.linewidth': 0.5, 'axes.axisbelow': True,
+                     'axes.spines.top': True, 'axes.spines.right': True, 'axes.linewidth': 0.6,
+                     'axes.grid': False, 'grid.color': '#e6e6e6', 'grid.linewidth': 0.5, 'axes.axisbelow': True,
                      'pdf.fonttype': 42, 'savefig.bbox': 'tight', 'savefig.pad_inches': 0.02})
-COL = {'Mistral 7B': '#e07b28', 'Qwen 2.5 7B': '#2a9d6a', 'Qwen 2.5 72B': '#2a9d6a', 'GPT-4.1-mini': '#8a4fbf',
-       'GPT-4.1': '#8a4fbf', 'GPT-5-mini': '#8a4fbf', gf: '#8a4fbf', 'Foundation-Sec 8B': '#c0392b', 'GPT-4.1-mini + judge': '#8a4fbf'}
+COL = {'Mistral 7B': '#ff7f0e', 'Qwen 2.5 7B': '#2ca02c', 'Qwen 2.5 72B': '#2ca02c', 'GPT-4.1-mini': '#d62728',
+       'GPT-4.1': '#d62728', 'GPT-5-mini': '#d62728', gf: '#d62728', 'Foundation-Sec 8B': '#9467bd', 'GPT-4.1-mini + judge': '#d62728'}
 SHORT = {'Mistral 7B': 'Mistral', 'Qwen 2.5 7B': 'Qwen 7B', 'Qwen 2.5 72B': 'Qwen 72B', 'GPT-4.1-mini': '4.1-mini',
          'GPT-4.1': 'GPT-4.1', 'GPT-5-mini': 'GPT-5-mini', gf: 'graph-first', 'Foundation-Sec 8B': 'Found.-Sec', 'GPT-4.1-mini + judge': '+ judge'}
-OFF = {'Qwen 2.5 72B': (4, 5, 'right'), 'GPT-4.1': (0, -9, 'center'), 'GPT-4.1-mini': (-3, 3, 'right'),
-       'Qwen 2.5 7B': (-3, 4, 'right'), 'GPT-5-mini': (3, -1, 'left'), 'Mistral 7B': (0, 5, 'center'), gf: (0, 5, 'center'), 'GPT-4.1-mini + judge': (4, -1, 'left'), 'Foundation-Sec 8B': (0, -9, 'center')}
+OFF = {'Qwen 2.5 72B': (0, 9, 'center'), 'GPT-4.1': (0, -9, 'center'), 'GPT-4.1-mini': (0, -9, 'center'),
+       'Qwen 2.5 7B': (-3, 1, 'right'), 'GPT-5-mini': (3, -1, 'left'), 'Mistral 7B': (0, -13, 'center'), gf: (0, 5, 'center'), 'GPT-4.1-mini + judge': (4, -1, 'left'), 'Foundation-Sec 8B': (5, 5, 'center')}
 REAL = {'words': sm.loc[('LR/RF/XGB', 'real'), 'AUPRC'], 'graph': sm.loc[('graph', 'real'), 'AUPRC']}
 # same real windows as the twins (size and attack share matched)
 CTRL = {'words': sm.loc[('LR/RF/XGB', 'Real seeds'), 'AUPRC'], 'graph': sm.loc[('graph', 'Real seeds'), 'AUPRC']}
-fig, axes = plt.subplots(1, 2, figsize=(4.8, 1.9), gridspec_kw={'wspace': 0.3})
+fig, axes = plt.subplots(1, 2, figsize=(4.8, 2.15), gridspec_kw={'wspace': 0.3})
 for ax, (xm, xl), tag in zip(axes, [('checker_pass', 'Twins passing the checker (%)'),
                                     ('chain', 'Attack-chain overlap with real')], ['(a', '(b']):
     for r in df.itertuples():
@@ -84,20 +84,20 @@ for ax, (xm, xl), tag in zip(axes, [('checker_pass', 'Twins passing the checker 
         ax.scatter([x], [r.words_AUPRC], s=16, color=COL[r.generator], zorder=3)
         ax.scatter([x], [r.graph_AUPRC], s=16, facecolor='white', edgecolor=COL[r.generator], lw=1, zorder=3)
         if xm == 'checker_pass' or r.generator == gf:
-            dx, dy, ha = OFF.get(r.generator, (3, 3, 'left')) if xm == 'checker_pass' else (0, 5, 'center')
+            dx, dy, ha = OFF.get(r.generator, (3, 3, 'left')) if xm == 'checker_pass' else (-3, 4, 'right')
             ax.annotate(SHORT[r.generator], (x, r.words_AUPRC if dy < -5 else r.graph_AUPRC), xytext=(dx, dy), textcoords='offset points',
                         fontsize=5.6, color='#444444', ha=ha)
-    ax.axhline(REAL['words'], color='#1f5fbf', lw=0.8); ax.axhline(REAL['graph'], color='#1f5fbf', lw=0.8, ls='--')
-    ax.axhline(CTRL['words'], color='#8fb1e3', lw=0.8); ax.axhline(CTRL['graph'], color='#8fb1e3', lw=0.8, ls='--')
+    ax.axhline(REAL['words'], color='#1f77b4', lw=0.8); ax.axhline(REAL['graph'], color='#1f77b4', lw=0.8, ls='--')
+    ax.axhline(CTRL['words'], color='#aec7e8', lw=0.8); ax.axhline(CTRL['graph'], color='#aec7e8', lw=0.8, ls='--')
     ax.set_ylim(0, 1); ax.set_xlabel(xl)
-    if xm == 'checker_pass': ax.set_xlim(10, 80)
-    ax.text(-0.02, 1.03, tag + ')', transform=ax.transAxes, ha='right', va='bottom', fontsize=7, fontweight='bold')
+    if xm == 'checker_pass': ax.set_xlim(4, 88)
+    ax.text(-0.02, 1.03, tag + ')', transform=ax.transAxes, ha='right', va='bottom', fontsize=7)
 axes[0].set_ylabel('AUPRC on real attacks')
-axes[0].text(12, REAL['graph'] + 0.03, 'all real logs', color='#1f5fbf', fontsize=6)
-axes[0].text(12, CTRL['graph'] + 0.02, 'same real windows', color='#6d94cf', fontsize=6)
+axes[0].text(6, REAL['graph'] + 0.03, 'all real logs', color='#1f77b4', fontsize=6)
+axes[0].text(6, CTRL['graph'] + 0.02, 'same real windows', color='#5b8db8', fontsize=6)
 from matplotlib.lines import Line2D
 fig.legend(handles=[Line2D([], [], marker='o', ls='', color='#555555', ms=4, label='word-based detector'),
                     Line2D([], [], marker='o', ls='', mfc='white', mec='#555555', ms=4, label='graph detector')],
-           ncol=2, frameon=False, loc='lower center', bbox_to_anchor=(0.5, 0.97), fontsize=6.3)
+           ncol=2, fancybox=False, edgecolor='0.6', framealpha=1, loc='lower center', bbox_to_anchor=(0.5, 0.97), fontsize=6.3)
 fig.savefig(os.path.join(ROOT, 'paper_esorics', 'figures', 'realism_utility.pdf'))
 print('wrote figure')

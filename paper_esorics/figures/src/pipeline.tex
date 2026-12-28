@@ -12,13 +12,6 @@
 \usetikzlibrary{positioning,arrows.meta,fit,backgrounds,calc}
 \usepackage{xcolor}
 
-\definecolor{realc}{HTML}{1F5FBF}
-\definecolor{mistc}{HTML}{E07B28}
-\definecolor{qwenc}{HTML}{2A9D6A}
-\definecolor{gptc}{HTML}{8A4FBF}
-\definecolor{badc}{HTML}{C0392B}
-\newcommand{\bad}[1]{\textcolor{badc}{#1}}
-\newcommand{\tw}[1]{\texttt{\small #1}}
 \makeatletter
 \renewcommand\normalsize{\fontsize{9}{11}\selectfont}
 \renewcommand\small{\fontsize{8}{10}\selectfont}
@@ -27,44 +20,65 @@
 \makeatother
 \begin{document}
 \normalsize
-\small
-\begin{tikzpicture}[
-  font=\sffamily\scriptsize,
-  box/.style={draw, rounded corners=3pt, align=center, minimum height=9mm, inner sep=3.5pt, line width=0.6pt},
-  arr/.style={-{Stealth[length=1.8mm]}, line width=0.7pt, draw=black!55},
-  head/.style={font=\sffamily\scriptsize\bfseries, text=black!70, anchor=south},
-  node distance=7mm and 6mm]
-% column 1: data sources
-\node[box, fill=realc!10, draw=realc, text width=29mm] (real) {\textbf{Real logs}\\ATLASv2 Windows logs\\(Sysmon + Security),\\10 attacks, process labels};
-\node[box, fill=gptc!8, draw=gptc, text width=29mm, below=9mm of real] (llm) {\textbf{LLM twins}\\GPT-4.1-mini, Mistral 7B,\\Qwen 2.5 7B\\582 twins each (1,746)};
-\node[box, fill=black!5, draw=black!45, text width=29mm, below=of llm] (old) {\textbf{Published datasets}\\EvidenceForge, Mordor,\\AIT-LDS, CAM-LDS};
-% twin arrow, routed outside on the left with its label outside the boxes
-\draw[arr, dashed] (real.west) -- ++(-3mm,0) |- node[pos=0.25, left, align=right, font=\sffamily\scriptsize, text=black!75]{one twin\\per seed\\window\\(516),\\per LLM} (llm.west);
-% column 2: one format
-\node[box, fill=yellow!12, draw=black!55, text width=30mm, right=12mm of llm] (fmt) {\textbf{One common format}\\one 2-minute window\\per host: process events,\\file and network counts;\\user and host names masked};
-% column 3: splits
-\node[box, text width=25mm, right=9mm of fmt, yshift=15mm] (c1) {\textbf{Normal days}\\5,832 windows};
-\node[box, text width=25mm, right=9mm of fmt] (c2) {\textbf{Attack day}\\68 attack + 200 normal};
-\node[box, text width=25mm, right=9mm of fmt, yshift=-15mm] (c3) {\textbf{Attack only}\\attacker events alone};
-% column 4: questions
-\node[box, fill=qwenc!8, draw=qwenc, text width=39mm, right=12mm of c1, yshift=6mm] (r1) {\textbf{RQ1: Do the twins look real?}\\real-vs-twin classifier, overlap};
-\node[box, fill=qwenc!8, draw=qwenc, text width=39mm, below=3mm of r1] (r2) {\textbf{RQ2: Do they keep the attack chain?}\\parent-to-child process links};
-\node[box, fill=mistc!8, draw=mistc, text width=39mm, below=3mm of r2] (r3) {\textbf{RQ3: Do detectors catch real attacks?}\\4 detectors, trained on real / twins / both};
-\node[box, fill=mistc!8, draw=mistc, text width=39mm, below=3mm of r3] (r4) {\textbf{RQ4: Do detectors learn the LLM?}\\false alarms on real vs.\ twin normals};
-% arrows
-\foreach \s in {real,llm,old} \draw[arr] (\s.east) -- (fmt.west);
-\foreach \c in {c1,c2,c3} \draw[arr] (fmt.east) -- ([xshift=-2.5mm]\c.west);
-\node[draw=black!35, dashed, rounded corners=4pt, inner sep=2.5mm, fit=(c1)(c2)(c3)] (grp) {};
-\coordinate (bus) at ($(grp.east)+(4mm,0)$);
-\draw[line width=0.7pt, draw=black!55] (grp.east) -- (bus);
-\draw[line width=0.7pt, draw=black!55] (bus |- r1.west) -- (bus |- r4.west);
-\foreach \r in {r1,r2,r3,r4} \draw[arr] (bus |- \r.west) -- (\r.west);
-% test protocol note under the splits
-\node[align=center, text width=40mm, font=\sffamily\scriptsize, text=black!75, below=1mm of grp] (note) {Leave-one-exploit-out: six rounds,\\each tested on real attacks from an\\exploit never seen in training};
-% column headings
-\path (real.north) ++(0,2mm) node[head] {1. Data};
-\path (fmt.north |- real.north) ++(0,2mm) node[head] {2. Same format};
-\path (c1.north |- real.north) ++(0,2mm) node[head] {3. Splits};
-\path (r1.north) ++(0,2mm) node[head] {4. Research questions};
+% Line drawings, no boxes. Edit the \pic positions and the labels; everything is plain TikZ.
+\begin{tikzpicture}[x=1cm, y=1cm, line width=0.7pt, font=\rmfamily\small,
+  arr/.style={->, >={Straight Barb[length=1.3mm]}, line width=0.5pt},
+  lab/.style={align=center, inner sep=1.5pt},
+  % a desktop computer
+  pc/.pic={
+    \draw[fill=white] (-0.45,-0.22) rectangle (0.45,0.40);
+    \draw (-0.38,-0.14) rectangle (0.38,0.33);
+    \draw (-0.09,-0.22) -- (-0.13,-0.38) (0.09,-0.22) -- (0.13,-0.38) (-0.27,-0.38) -- (0.27,-0.38);
+  },
+  % one log page with lines of text
+  page/.pic={
+    \draw[fill=white] (-0.31,-0.42) -- (-0.31,0.42) -- (0.15,0.42) -- (0.31,0.26) -- (0.31,-0.42) -- cycle;
+    \draw (0.15,0.42) -- (0.15,0.26) -- (0.31,0.26);
+    \foreach \y/\e in {0.12/0.2,0/0.1,-0.12/0.2,-0.24/0.02} \draw[line width=0.4pt] (-0.2,\y) -- (\e,\y);
+  },
+  pages/.pic={ \pic at (0.16,0.12) {page}; \pic at (0.08,0.06) {page}; \pic at (0,0) {page}; },
+  % a chip
+  chip/.pic={
+    \foreach \t in {-0.24,-0.08,0.08,0.24} {
+      \draw (\t,0.36) -- (\t,0.49) (\t,-0.36) -- (\t,-0.49) (0.36,\t) -- (0.49,\t) (-0.36,\t) -- (-0.49,\t); }
+    \draw[fill=white] (-0.36,-0.36) rectangle (0.36,0.36);
+    \node[font=\rmfamily\small] at (0,0) {LLM};
+  },
+  % a magnifying glass over log lines
+  lens/.pic={
+    \draw[line width=1.8pt] (0.21,-0.21) -- (0.46,-0.46);
+    \draw[fill=white] (0,0) circle (0.3);
+    \foreach \y/\w in {0.1/0.17,0/0.2,-0.1/0.17} \draw[line width=0.4pt] (-\w,\y) -- (\w,\y);
+  }]
+
+% top row
+\pic at (0.45,0.42) {pc};
+\pic at (1.02,0.0) {pc};
+\node[lab, anchor=north] at (0.75,-0.45) {two Windows hosts\\(ATLASv2)};
+\pic at (4.45,0.1) {pages};
+\node[lab, anchor=north west] at (4.95,-0.12) {real windows};
+\pic at (7.75,0.15) {chip};
+\node[lab, anchor=north] at (7.75,-0.42) {seven models (RQ5)};
+\pic at (11.1,0.1) {pages};
+\node[lab, anchor=north west] at (11.55,-0.12) {twins};
+
+\draw[arr] (1.55,0.15) -- node[lab, above] {Sysmon and\\Security logs} node[lab, below] {cut into 2 min} (3.95,0.15);
+\draw[arr] (5.05,0.15) -- node[lab, above] {582 seeds} (7.15,0.15);
+\draw[arr] (8.35,0.15) -- node[lab, above] {one twin\\per seed} (10.65,0.15);
+\draw[arr, <->] (4.55,0.75) -- (4.55,1.35) -- node[lab, above] {compare content and process chains (RQ1, RQ2)} (11.2,1.35) -- (11.2,0.75);
+
+% bottom row
+\pic at (4.45,-3.1) {page};
+\node[lab, anchor=north] at (4.45,-3.6) {held-out exploit group\\and later normal days};
+\pic at (7.75,-3.05) {lens};
+\node[lab, anchor=north] at (7.75,-3.6) {word-based and\\graph detectors};
+\draw[arr] (4.45,-0.45) -- node[lab, left] {hold out one\\exploit group\\(six rounds)} (4.45,-2.6);
+\draw[arr] (4.85,-0.6) -- (7.35,-2.7);
+\node[lab, anchor=west, align=left] at (6.45,-1.4) {train on all real windows,\\or only on the seeds};
+\draw[arr] (10.75,-0.6) -- (8.2,-2.75);
+\node[lab, anchor=west, align=left] at (9.75,-1.85) {train on twins};
+\draw[arr] (4.9,-3.1) -- node[lab, above] {test} (7.3,-3.1);
+\draw[arr] (8.3,-3.1) -- node[lab, above, pos=0.55] {alerts} (9.7,-3.1);
+\node[lab, anchor=west, align=left] at (9.75,-3.1) {attacks caught (RQ3)\\false alarms (RQ4)};
 \end{tikzpicture}
 \end{document}

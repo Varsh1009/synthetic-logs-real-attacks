@@ -46,11 +46,11 @@ s.to_csv(os.path.join(A, 'mixing_summary.csv'), index=False)
 pd.set_option('display.width', 220); print(s.round(3).to_string(index=False))
 
 plt.rcParams.update({'font.family': 'sans-serif', 'font.size': 7.5, 'xtick.labelsize': 7, 'ytick.labelsize': 7,
-                     'axes.spines.top': False, 'axes.spines.right': False, 'axes.linewidth': 0.6, 'axes.grid': True,
+                     'axes.spines.top': True, 'axes.spines.right': True, 'axes.linewidth': 0.6, 'axes.grid': False,
                      'grid.color': '#e6e6e6', 'grid.linewidth': 0.5, 'axes.axisbelow': True, 'axes.grid.axis': 'y',
                      'pdf.fonttype': 42, 'savefig.bbox': 'tight', 'savefig.pad_inches': 0.02})
-ST = {'Mistral 7B': ('#e07b28', 'D', '-'), 'Qwen 2.5 7B': ('#2a9d6a', 's', '-'), 'Qwen 2.5 72B': ('#2a9d6a', 's', '--'),
-      'GPT-4.1-mini': ('#8a4fbf', '^', '-'), 'GPT-4.1': ('#8a4fbf', '^', '--'), 'GPT-5-mini': ('#8a4fbf', '*', ':')}
+ST = {'Mistral 7B': ('#ff7f0e', 'D', '-'), 'Qwen 2.5 7B': ('#2ca02c', 's', '-'), 'Qwen 2.5 72B': ('#2ca02c', 's', '--'),
+      'GPT-4.1-mini': ('#d62728', '^', '-'), 'GPT-4.1': ('#d62728', '^', '--'), 'GPT-5-mini': ('#d62728', '*', ':')}
 fig, axes = plt.subplots(1, 2, figsize=(4.8, 1.75), gridspec_kw={'wspace': 0.38})
 for ax, col, k, lab, tag in [(axes[0], 'AUPRC', 1, 'AUPRC', '(a)'), (axes[1], 'FPR', 100, 'False alarms, real normal (%)', '(b)')]:
     for g, (c, mk, ls) in ST.items():
@@ -58,8 +58,8 @@ for ax, col, k, lab, tag in [(axes[0], 'AUPRC', 1, 'AUPRC', '(a)'), (axes[1], 'F
         ax.plot(100 * x.synthetic_share, k * x[col], color=c, marker=mk, ls=ls, ms=3, lw=1, label=g.replace(' 2.5', ''),
                 mfc=c if ls == '-' else 'white', mew=0.8)
     ax.set_xlabel('Twins in the training set (%)'); ax.set_ylabel(lab)
-    ax.text(-0.02, 1.03, tag, transform=ax.transAxes, ha='right', va='bottom', fontsize=7, fontweight='bold')
+    ax.text(-0.02, 1.03, tag, transform=ax.transAxes, ha='right', va='bottom', fontsize=7)
 axes[0].set_ylim(0, 1); axes[1].set_ylim(0, None)
 h, l = axes[0].get_legend_handles_labels()
-fig.legend(h, l, ncol=6, frameon=False, fontsize=6, loc='lower center', bbox_to_anchor=(0.5, 0.97), handlelength=1.8, columnspacing=0.9)
+fig.legend(h, l, ncol=6, fancybox=False, edgecolor='0.6', framealpha=1, fontsize=6, loc='lower center', bbox_to_anchor=(0.5, 0.97), handlelength=1.8, columnspacing=0.9)
 fig.savefig(os.path.join(ROOT, 'paper_esorics', 'figures', 'mixing_ratio.pdf'))

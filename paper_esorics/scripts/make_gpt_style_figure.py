@@ -20,10 +20,10 @@ if a.font_dir:
     for fp in Path(a.font_dir).glob('texgyreheros-*.otf'): font_manager.fontManager.addfont(str(fp))
     family = 'TeX Gyre Heros'
 plt.rcParams.update({'font.family': family, 'font.size': 7.5, 'axes.titlesize': 8, 'xtick.labelsize': 7, 'ytick.labelsize': 6.8,
-                     'axes.spines.top': False, 'axes.spines.right': False, 'axes.linewidth': 0.6, 'axes.grid': True,
+                     'axes.spines.top': True, 'axes.spines.right': True, 'axes.linewidth': 0.6, 'axes.grid': False,
                      'grid.color': '#e6e6e6', 'grid.linewidth': 0.5, 'axes.axisbelow': True, 'axes.grid.axis': 'y',
-                     'axes.titleweight': 'bold', 'pdf.fonttype': 42, 'savefig.bbox': 'tight', 'savefig.pad_inches': 0.02})
-C = {'Real': '#1f5fbf', 'Mistral': '#e07b28', 'Qwen': '#2a9d6a', 'GPT': '#8a4fbf'}
+                     'pdf.fonttype': 42, 'savefig.bbox': 'tight', 'savefig.pad_inches': 0.02})
+C = {'Real': '#1f77b4', 'Mistral': '#ff7f0e', 'Qwen': '#2ca02c', 'GPT': '#d62728'}
 NAMES = ['Real', 'Mistral', 'Qwen', 'GPT']
 
 txt = (RES / 'structure_aware' / 'why_gpt_output.txt').read_text().splitlines()[:9]
@@ -42,7 +42,7 @@ def bars(axis, vals, title):
     b = axis.bar(range(4), vals, color=[C[n] for n in NAMES], width=.66)
     for r, v in zip(b, vals):
         axis.text(r.get_x() + r.get_width() / 2, v + 2, f'{v:.0f}' if v >= 1 or v == 0 else f'{v:.1f}', ha='center', va='bottom', fontsize=6.3)
-    axis.set_xticks(range(4), ['Real', 'Mis.', 'Qwen', 'GPT']); axis.set_ylim(0, 112); axis.text(-0.02, 1.02, title[:3], transform=axis.transAxes, ha='right', va='bottom', fontsize=7, fontweight='bold')
+    axis.set_xticks(range(4), ['Real', 'Mis.', 'Qwen', 'GPT']); axis.set_ylim(0, 112); axis.text(-0.02, 1.02, title[:3], transform=axis.transAxes, ha='right', va='bottom', fontsize=7)
 bars(ax[0], empty, '(a) Empty command lines (normal)'); ax[0].set_ylabel('% of windows', fontsize=6.5)
 bars(ax[1], plc, '(b) Placeholders (normal)')
 x = range(4); wd = .38
@@ -52,6 +52,6 @@ for r, v in list(zip(b1, mu_n)) + list(zip(b2, mu_a)):
     ax[2].text(r.get_x() + r.get_width() / 2, v + 2, f'{v:.0f}', ha='center', va='bottom', fontsize=5)
 ax[2].set_xticks(list(x), ['Real', 'Mis.', 'Qwen', 'GPT']); ax[2].set_ylim(0, 112)
 ax[2].text(3.55, 104, 'light: normal\ndark: attack', fontsize=6.3, ha='right', va='top')
-ax[2].text(-0.02, 1.02, '(c)', transform=ax[2].transAxes, ha='right', va='bottom', fontsize=7, fontweight='bold')
+ax[2].text(-0.02, 1.02, '(c)', transform=ax[2].transAxes, ha='right', va='bottom', fontsize=7)
 fig.tight_layout(w_pad=1.2)
 fig.savefig(OUT / 'gpt_style.pdf'); print(dict(empty=empty, placeholders=plc, muuid_normal=mu_n, muuid_attack=mu_a))

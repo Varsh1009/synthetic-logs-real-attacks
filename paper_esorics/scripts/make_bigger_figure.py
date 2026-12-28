@@ -18,11 +18,11 @@ a = ap.parse_args(); RES = Path(a.results); OUT = Path(a.out)
 
 plt.rcParams.update({'font.family': 'sans-serif', 'font.size': 7.5, 'axes.labelsize': 7.5,
                      'xtick.labelsize': 7, 'ytick.labelsize': 7, 'legend.fontsize': 6.5,
-                     'axes.spines.top': False, 'axes.spines.right': False, 'axes.linewidth': 0.6,
-                     'axes.grid': True, 'grid.color': '#e6e6e6', 'grid.linewidth': 0.5,
-                     'axes.axisbelow': True, 'axes.grid.axis': 'y', 'pdf.fonttype': 42,
+                     'axes.spines.top': True, 'axes.spines.right': True, 'axes.linewidth': 0.6,
+                     'axes.grid': False, 'grid.color': '#e6e6e6', 'grid.linewidth': 0.5,
+                     'axes.axisbelow': True, 'axes.grid.axis': 'y', 'patch.linewidth': 0.5, 'pdf.fonttype': 42,
                      'savefig.bbox': 'tight', 'savefig.pad_inches': 0.02})
-C = {'real': '#1f5fbf', 'qwen': '#2a9d6a', 'gpt': '#8a4fbf'}
+C = {'real': '#1f77b4', 'qwen': '#2ca02c', 'gpt': '#d62728'}
 FAM = {'gpt': ('GPT-4.1-mini', 'GPT-4.1'), 'qwen': ('Qwen 2.5 7B', 'Qwen 2.5 72B')}
 NAME = {'gpt': 'GPT', 'qwen': 'Qwen'}
 R5 = 'GPT-5-mini'   # reasoning model, drawn as a star at x = 2
@@ -36,7 +36,7 @@ fig, axes = plt.subplots(1, 3, figsize=(4.8, 1.85), gridspec_kw={'wspace': 0.55}
 X = [0, 1]
 
 def tag(ax, s):
-    ax.text(-0.02, 1.04, s, transform=ax.transAxes, ha='right', va='bottom', fontsize=7, fontweight='bold')
+    ax.text(-0.02, 1.04, s, transform=ax.transAxes, ha='right', va='bottom', fontsize=7)
 
 def endlabel(ax, y, s, col, dy=0):
     ax.text(1.08, y + dy, s, color=col, fontsize=6.2, va='center', ha='left', clip_on=False)
@@ -57,7 +57,7 @@ ax = axes[1]
 for d in DET:
     r = sm.loc[(DET[d], 'real'), 'AUPRC']
     ax.axhline(r, color=C['real'], lw=0.8, ls=STYLE[d]['ls'], zorder=1)
-    ax.axhline(sm.loc[(DET[d], 'Real seeds'), 'AUPRC'], color='#8fb1e3', lw=0.8, ls=STYLE[d]['ls'], zorder=1)   # same real windows
+    ax.axhline(sm.loc[(DET[d], 'Real seeds'), 'AUPRC'], color='#aec7e8', lw=0.8, ls=STYLE[d]['ls'], zorder=1)   # same real windows
 ax.text(0.5, sm.loc[('graph', 'real'), 'AUPRC'] + 0.03, 'all real logs', color=C['real'],
         fontsize=6.2, ha='center', va='bottom')
 for f, (s, l) in FAM.items():
@@ -84,7 +84,7 @@ for f, (s, l) in FAM.items():
 for d in DET:
     v = 100 * sm.loc[(DET[d], R5), 'FPR']
     ax.plot([2], [v], '*', color=C['gpt'], ms=6)
-    ax.text(2.15, v, f"{v:.0f}% {'words' if d == 'words' else 'graph'}", color=C['gpt'], fontsize=5.8, va='center')
+    ax.text(2.3, v + 3.6, f"{v:.0f}% {'words' if d == 'words' else 'graph'}", color=C['gpt'], fontsize=5.6, va='center', ha='right')
 ax.set_ylim(0, 75); ax.set_ylabel('False alarms, real normal (%)')
 tag(ax, '(c)')
 
@@ -98,7 +98,7 @@ h = [Line2D([], [], color=C['gpt'], lw=1.1, label='GPT-4.1-mini \u2192 GPT-4.1')
      Line2D([], [], color='#555555', lw=1.1, marker='o', ms=3, label='word-based detector'),
      Line2D([], [], color='#555555', lw=1.1, ls='--', marker='s', ms=3, label='graph detector'),
      Line2D([], [], color=C['gpt'], ls='', marker='*', ms=6, label='GPT-5-mini (reasoning)')]
-fig.legend(handles=h, ncol=3, frameon=False, loc='lower center', bbox_to_anchor=(0.5, 0.98),
+fig.legend(handles=h, ncol=3, fancybox=False, edgecolor='0.6', framealpha=1, loc='lower center', bbox_to_anchor=(0.5, 0.98),
            handlelength=2.2, columnspacing=1.0, fontsize=6.2)
 OUT.mkdir(parents=True, exist_ok=True)
 fig.savefig(OUT / 'bigger_models.pdf')
