@@ -1,8 +1,8 @@
 \section{Data and Generation Pipeline}\label{sec:data}
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.92\textwidth]{figures/pipeline.pdf}
-\caption{Overview of one test round. Twins written from the held-out exploit group are left out of training in that round, and all detectors are tested on real windows only.}
+\includegraphics[width=\textwidth]{figures/pipeline.pdf}
+\caption{Workflow for log processing, twin generation, training and testing in one test round. Stacked boxes are sets of windows. Twins written from the held-out exploit group are not used in that round, and all detectors are tested on real windows only.}
 \label{fig:pipeline}
 \end{figure}
 
@@ -22,7 +22,6 @@
 
 \textbf{Model selection.} We selected commercial, open-weight and security-tuned models. GPT-4.1-mini~\cite{openai2025gpt41} is a low-cost commercial model. Mistral 7B~\cite{jiang2023mistral} and Qwen 2.5 7B~\cite{qwen2024qwen25} are open-weight models that we run on our university's GPUs through Ollama. GPT-4.1 and Qwen 2.5 72B are larger models from the same two families, which lets us change the size and little else. GPT-5-mini is a reasoning model. Foundation-Sec 8B~\cite{kassianik2025foundationsec} is trained for security work. The temperature is 0.8 for all models except GPT-5-mini, where it cannot be changed. Six of the models returned valid JSON for all 582 seeds, and Qwen 72B did so for 575. Its seven invalid outputs, all broken JSON for attack-day windows, are left out.
 
-\textbf{Generation example.} In one Flash exploit, Firefox starts its plugin process. Qwen 7B copies this closely, while GPT-4.1-mini invents a parent for Firefox, the program \texttt{malicious\_doc.exe}. Appendix~\ref{sec:details} shows another example.
 
 \subsection{Checker}\label{sec:checker}
 The checker is a Python program with rules we derived by reading real windows; it uses no LLM. It flags a child process that starts before its parent, a process that stops before it starts, times that are out of order or outside the 120 seconds, a user name that is odd or not masked, a malformed network address, an impossible program path or file extension, and a wrong number of process rows. A window passes if no rule fires. As a test of the checker, we ran it on the 582 real seed windows, and 93\% passed. Of the twins, 16--67\% pass, depending on the generator. A window that passes can still be wrong, and we do not remove twins that fail.

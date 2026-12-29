@@ -37,7 +37,7 @@ An attack leaves a chain in the log: a document opens a program, which starts a 
 
 \textbf{Twins did not replace missing attack examples.} When we started with only 1 to 5 real attack windows, adding their twins gave the GraphSAGE detector 0.30--0.31, against 0.34 for copies and 0.26 for nothing added.
 
-In summary, RQ3 shows that twins are worse training data than the real windows they were written from. On top of real logs, they are worth about as much as copies.
+\textbf{Summary of RQ3.} Twins are worse training data than the real windows they were written from, in every round and for every generator. On top of real logs, they are worth about as much as copies.
 
 \subsection{RQ4: Do Detectors Learn Patterns of the Generator?}\label{sec:rq4}
 \begin{figure}[t]
@@ -50,7 +50,7 @@ We compare each detector's false alarms on real normal windows with its false al
 
 \textbf{Detectors trained on GPT twins accept the generator's normal logs and flag real ones.} The false alarm columns of Table~\ref{tab:main} show the first half. TF-IDF detectors trained on GPT-4.1-mini twins flag 29\% of real normal windows. For GPT-4.1 this is 49\%, and for GPT-5-mini 52\%. On held-out normal twins from the same generator, the rate is at most 0.3\% for every generator we tested. For GPT-4.1-mini it is a single alarm in 3,300 checks. Training size does not explain this, since the same-size real baseline flags only 0.9\%.
 
-\textbf{The size of the problem depends on the LLM and the detector.} The two Qwen models cause 8\% and 10\% false alarms. Mistral (2.0\%) and Foundation-Sec (2.9\%) are only a little above the baseline. With GPT-4.1-mini twins, XGBoost flags 70\% of real normal windows, while LR and RF flag 9\% and 8\%. The GraphSAGE detector is affected less. It stays below 2\% for most generators, but reaches 13\% for GPT-4.1 and 9\% for GPT-5-mini. We did not run the check on held-out twins for the GraphSAGE detector.
+\textbf{The size of the problem depends on the LLM and the detector.} The two Qwen models cause 8\% and 10\% false alarms. Mistral (2.0\%) and Foundation-Sec (2.9\%) are only a little above the baseline. With GPT-4.1-mini twins, XGBoost flags 70\% of real normal windows, while LR and RF flag 9\% and 8\%. The GraphSAGE detector stays below 2\% for most generators, but reaches 13\% for GPT-4.1 and 9\% for GPT-5-mini.
 
 \textbf{The mismatch goes both ways and depends on the generator.} We also ran each TF-IDF detector on the held-out normal twins of the other generators, which were all written from the same 50 real windows. Detectors trained on GPT-4.1 twins flag at most 3\% of the normal twins written by the other GPT models and Qwen 72B, 12--29\% of those written by the other three models, and 47\% of the 50 real windows. Detectors trained on the real seed windows flag none of these 50 real windows, but 34--60\% of the GPT models' normal twins. A detector thus accepts normal logs that are written like its training data and is unreliable on others.
 
@@ -60,7 +60,7 @@ We compare each detector's false alarms on real normal windows with its false al
 
 \textbf{Synthetic normal windows cause the false alarms, synthetic attacks the missed attacks.} We swapped one half of each twin set at a time for the real windows of the same seeds, so that size and attack share stay the same (with the grouped split of Appendix~\ref{sec:details}). With twin normal and real attack windows, false alarms rise to 26--94\% (81--94\% for the GPT models), while 95--98\% of the attacks are found. With real normal and twin attack windows, false alarms stay below 1\%, but only 3--23\% of the attacks are found and AUPRC falls to 0.08--0.17. Adding all real normal windows to the twin attacks gives a similar picture: false alarms of 0.05\% or less and an AUPRC of 0.19--0.30. Figure~\ref{fig:ablation}b shows that these detectors flag 89--92\% of the GPT models' harmless twins. Every synthetic window in their training data is an attack, so ``synthetic'' becomes a sign of ``attack''.
 
-In summary, RQ4 shows that detectors treat real normal logs and the generator's normal logs very differently. The results are consistent with detectors learning regularities of the generator that do not hold for real activity, although we cannot name one feature that causes them. The effect is strong for the GPT models and weak for Mistral and Foundation-Sec. A test on the generator's own logs would miss it.
+\textbf{Summary of RQ4.} Detectors treat real normal logs and the generator's normal logs very differently. The results are consistent with detectors learning regularities of the generator that do not hold for real activity, although we cannot name one feature that causes them. The effect is strong for the GPT models and weak for Mistral and Foundation-Sec. A test on the generator's own logs would miss it.
 
 \subsection{RQ5: Do Improved Generators Train Better Detectors?}\label{sec:rq5}
 \begin{figure}[t]
@@ -81,4 +81,4 @@ In summary, RQ4 shows that detectors treat real normal logs and the generator's 
 
 \textbf{Similarity to real logs did not predict detection performance.} For all ten sets of twins, we compared four realism scores (checker, content overlap, chain overlap and the real-or-twin classifier) with AUPRC and false alarms. The rank correlations lie between $-0.38$ and $0.47$, and none is significant ($p\geq0.21$). Ten sets are few, so a weak link could still exist.
 
-In summary, RQ5 shows that none of the improvements closes the gap to real logs, although they fix problems that can be seen in a single twin.
+\textbf{Summary of RQ5.} Larger models, a judge, a loop of agents and graph-first writing all fix problems that can be seen in a single twin, but none of them closes the gap to real logs.

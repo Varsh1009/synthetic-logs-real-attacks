@@ -61,6 +61,7 @@ figures:
 	$(PY) $(PAPER)/scripts/make_figures.py --results $(RES) --twins $(TWINS) --windows $(WINDOWS) --out $(PAPER)/figures
 	$(PY) $(PAPER)/scripts/make_gpt_style_figure.py --results $(RES) --out $(PAPER)/figures
 	$(PY) $(PAPER)/scripts/make_bigger_figure.py --results $(RES) --out $(PAPER)/figures
+	$(PY) $(PAPER)/scripts/make_pipeline_figure.py --out $(PAPER)/figures
 
 # extra experiments: ablation, mixing (both resume), then their summaries and figures
 experiments:
