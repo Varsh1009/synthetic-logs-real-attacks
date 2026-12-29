@@ -61,7 +61,7 @@ _pub = json.load(open(RES / 'published_datasets' / 'published_results.json'))
 NOTEBOOK['jaccard'] = {'Real vs real': _jb['real vs real'], 'GPT-4.1-mini': _jb['GPT-4.1-mini'], 'Qwen 2.5 7B': _jb['Qwen 2.5 7B'],
                        'Mistral 7B': _jb['Mistral 7B']} | {k: _pub['datasets'][k]['jaccard']['benign']['J_mean'] for k in ('EvidenceForge', 'Mordor', 'AIT-LDS')}
 _x2 = pd.read_csv(RES / 'published_datasets' / 'x2_g1_fair_metrics_grouped_explorer.csv')
-_x2 = _x2.groupby(['train_on', 'fold']).AUPRC.mean().groupby('train_on').mean()
+_x2 = _x2.groupby(['train_on', 'detector', 'fold']).AUPRC.mean().groupby(['train_on', 'detector']).mean().groupby('train_on').mean()
 NOTEBOOK['existing'] = {'Evidence-\nForge': _x2['evidenceforge'], 'Mordor': _x2['mordor'],
                         'CAM-LDS\n+real\nnormal': _x2['camlds + real benign'], 'AIT-LDS\n+real\nattacks': _x2['ait + real attacks']}
 

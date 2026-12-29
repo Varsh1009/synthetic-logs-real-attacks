@@ -32,11 +32,12 @@ METRICS = ALL + ['ad_' + m for m in ALL]
 
 
 def per_round(df):
-    """(detector, train_on, fold) -> metric, seeds averaged."""
+    """(detector, train_on, fold) -> metric, seeds averaged. LR/RF/XGB is the mean of the three classifiers with EQUAL weight
+    (seeds first, then classifiers), so that RF and XGBoost do not count five times as much as LR, which runs once."""
     cols = [c for c in df.columns if c in METRICS or c.startswith('FAR_own_twins_')]
     out = df.groupby(['detector', 'train_on', 'fold'])[cols].mean()
     if df.detector.isin(['logreg', 'random_forest', 'xgboost']).any():
-        words = df[df.detector.isin(['logreg', 'random_forest', 'xgboost'])].groupby(['train_on', 'fold'])[cols].mean()
+        words = out[out.index.get_level_values('detector').isin(['logreg', 'random_forest', 'xgboost'])].groupby(level=['train_on', 'fold']).mean()
         words['detector'] = 'LR/RF/XGB'
         out = pd.concat([out, words.reset_index().set_index(['detector', 'train_on', 'fold'])])
     return out

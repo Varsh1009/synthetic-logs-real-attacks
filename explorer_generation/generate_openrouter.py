@@ -33,6 +33,12 @@ ap.add_argument('--max-cost', type=float, default=None, help='stop this process 
 ap.add_argument('--judge-rounds', type=int, default=0,
                 help='LLM-as-judge loop (as in Microsoft 2026): after each twin a judge lists realism problems and the '
                      'model rewrites the twin, up to this many rounds; output goes to <model>_judge/')
+ap.add_argument('--agent-rounds', type=int, default=0,
+                help='three-agent loop with the roles named by Microsoft (2026): generator, evaluator, improver, each its own '
+                     'conversation and system prompt, up to this many rounds; output goes to <model>_agents/')
+ap.add_argument('--drafts', default=None, help='with --agent-rounds: a twins.jsonl whose outputs are the starting drafts (skips the '
+                'generator call). Pass the previous round\'s file to add more rounds; twins the evaluator accepted are left alone')
+ap.add_argument('--out-suffix', default='', help='added to the output folder name, e.g. _r1')
 ap.add_argument('--shard', default='0/1', help='i/n: this process does every n-th window starting at i (run n processes in parallel, then merge)')
 args = ap.parse_args()
 
@@ -463,12 +469,76 @@ def run_one(model, seed, cond):
         rec['synth_rows'] = f"{len(obj['proc'])}/{len(obj['files'])}/{len(obj['net'])}"
     rec['output'], rec['judge_problems'], rec['judge_rounds'] = raw, log, len(log)
     return rec
+
+# ---------------- optional three-agent loop (--agent-rounds) ----------------
+# Microsoft names the roles (generator, evaluator, improver) but not the prompts, round count or stopping rule.
+# Those are our choices: stop when the evaluator has no problems left, or after --agent-rounds rounds.
+# No agent sees the real seed window; they see only what the generator was given.
+EVALUATOR_SYSTEM = ("You are the evaluator in a team that writes synthetic Windows 7 host logs for security research. Think like "
+                    "an experienced threat researcher who reads Sysmon and Windows Security logs every day. You get the "
+                    "generator's task (including one real example window) and the current draft. Judge whether the processes, "
+                    "parents, command lines, files, network rows, timing and labels are what a real machine would record, and "
+                    "whether attack rows follow the described exploit. For each problem name the row, what is wrong and why. "
+                    "User and host names are masked as <user> and <host> on purpose; do not flag that. Installed programs may have the "
+                    "same path as in the example; do not flag that either. At most 8 problems, "
+                    "most serious first. Return an empty list if you would accept the draft as a real log.")
+EVALUATOR_SCHEMA = {"type": "object", "required": ["problems"], "properties": {"problems": {"type": "array", "items": {
+    "type": "object", "required": ["row", "problem", "reason"], "properties": {
+        "row": {"type": "string"}, "problem": {"type": "string"}, "reason": {"type": "string"}}}}}}
+IMPROVER_SYSTEM = ("You are the improver in a team that writes synthetic Windows 7 host logs for security research. You get the "
+                   "generator's task, the current draft and the evaluator's feedback. Fix every listed problem with targeted "
+                   "changes, keep the rows that were fine, and keep the condition, programs and row counts of the task. "
+                   "Output only JSON that follows the schema.")
+FATAL = ('no attack rows', 'attack rows in a benign window', 'bad time values')
+
+def run_agents(model, seed, cond):
+    if DRAFTS is None:
+        rec = _base_run_one(model, seed, cond)              # agent 1: generator, same prompt as every other model
+    else:
+        rec = dict(DRAFTS[(seed.window_id, cond)])
+    if not rec['valid_json'] or rec.get('agent_stop') == 'accepted by evaluator':
+        return rec
+    t0 = time.time()
+    user, real, has_attack, max_out, schema, _ = build_prompt(seed, cond)
+    raw, log, stop = rec['output'], list(rec.get('agent_log') or []), 'round limit'
+    rec.setdefault('first_draft', raw); rec.setdefault('first_issues', rec['issues'])
+    for _rnd in range(args.agent_rounds):
+        verdict, n1 = generate(model, f"TASK GIVEN TO THE GENERATOR:\n{user}\n\nCURRENT DRAFT:\n{raw}\n\n"
+                               f"Automatic consistency checks flagged: {rec['issues'] or 'none'}", 2000, EVALUATOR_SCHEMA, EVALUATOR_SYSTEM)
+        rec['tokens_out'] += n1
+        try:
+            problems = json.loads(verdict)['problems'][:8]
+        except (json.JSONDecodeError, KeyError, TypeError):
+            log.append({'error': 'evaluator reply not valid'}); continue
+        if not problems:
+            log.append({'problems': []}); stop = 'accepted by evaluator'; break
+        new, n2 = generate(model, f"TASK GIVEN TO THE GENERATOR:\n{user}\n\nCURRENT DRAFT:\n{raw}\n\n"
+                           f"EVALUATOR FEEDBACK:\n{json.dumps(problems)}\n\nWrite the improved window.", max_out, schema, IMPROVER_SYSTEM)
+        rec['tokens_out'] += n2
+        try:
+            obj = json.loads(new); issues = check(obj, cond, has_attack, real); used = not any(i in FATAL for i in issues)
+        except (json.JSONDecodeError, KeyError, TypeError):
+            used = False
+        log.append({'problems': problems, 'revision_used': used})
+        if used:
+            raw, rec['issues'] = new, '; '.join(issues)
+            rec['synth_rows'] = f"{len(obj['proc'])}/{len(obj['files'])}/{len(obj['net'])}"
+    rec.update(output=raw, agent_log=log, agent_rounds=len(log), agent_stop=stop, seconds=round(rec['seconds'] + time.time() - t0, 1))
+    return rec
+
+DRAFTS = None
+if args.drafts:
+    with open(os.path.expanduser(args.drafts)) as f:
+        DRAFTS = {(j['seed_id'], j['condition']): j for j in map(json.loads, f)}
+if args.agent_rounds:
+    if args.judge_rounds: sys.exit('use --judge-rounds or --agent-rounds, not both')
+    run_one = run_agents
 def warm_up(model): return None
 
 # ======================= loop (same logic as generate.py, sequential) =======================
 t_start, unfinished = time.time(), False
 for model in args.models:
-    out_dir = f'{D}/synthetic/{model.replace(":", "_").replace("/", "_")}' + ('_judge' if args.judge_rounds else '')
+    out_dir = f'{D}/synthetic/{model.replace(":", "_").replace("/", "_")}' + ('_judge' if args.judge_rounds else '_agents' if args.agent_rounds else '') + args.out_suffix
     os.makedirs(out_dir, exist_ok=True)
     si, sn = map(int, args.shard.split('/'))
     tag = f'.shard{si}of{sn}' if sn > 1 else ''

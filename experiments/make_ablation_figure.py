@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Summarise experiments/shortcut_ablation.py and draw its figure.
 
-Averaging as everywhere else: runs inside a round first (LR once, RF and XGBoost five seeds each), then the six rounds.
+Averaging as everywhere else: seeds first, then the three classifiers with equal weight, then the six rounds.
 Writes final_results/ablation/shortcut_summary.json and paper_esorics/figures/shortcut_ablation.pdf
 
     python experiments/make_ablation_figure.py
@@ -15,7 +15,8 @@ import matplotlib.pyplot as plt
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 A = os.path.join(ROOT, 'final_results', 'ablation')
 d = pd.concat([pd.read_csv(f) for f in glob.glob(os.path.join(A, 'shortcut_rows*.csv'))], ignore_index=True)
-m = d.groupby(['generator', 'variant', 'fold'])[['AUPRC', 'FPR', 'recall_at_1pct_FPR', 'FAR_own_twins']].mean() \
+m = d.groupby(['generator', 'variant', 'detector', 'fold'])[['AUPRC', 'FPR', 'recall_at_1pct_FPR', 'FAR_own_twins']].mean() \
+     .groupby(['generator', 'variant', 'fold']).mean() \
      .groupby(['generator', 'variant']).mean()
 runs = d.groupby(['generator', 'variant']).size()
 json.dump({'per_generator_variant': {f'{g} | {v}': {**m.loc[(g, v)].to_dict(), 'runs': int(runs[(g, v)])} for g, v in m.index}},

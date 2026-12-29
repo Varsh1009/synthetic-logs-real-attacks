@@ -26,7 +26,8 @@ assert not d.duplicated(key).any(), 'duplicate rows'
 n = d.groupby(['generator', 'factor']).size()
 assert (n == 30).all(), f'incomplete sweep:\n{n[n != 30]}'          # 6 rounds x 5 runs
 
-r = d.groupby(['generator', 'factor', 'fold'])[['AUPRC', 'FPR', 'recall_at_1pct_FPR', 'MCC', 'synthetic_share']].mean()
+r = d.groupby(['generator', 'factor', 'fold', 'detector'])[['AUPRC', 'FPR', 'recall_at_1pct_FPR', 'MCC', 'synthetic_share']].mean() \
+     .groupby(['generator', 'factor', 'fold']).mean()        # seeds first, then the three classifiers with equal weight
 rows = []
 for g in r.index.get_level_values(0).unique():
     base = r.loc[(g, 0.0)]

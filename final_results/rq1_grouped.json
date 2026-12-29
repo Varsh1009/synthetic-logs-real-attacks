@@ -1,0 +1,520 @@
+{
+ "Mistral 7B": {
+  "normal": {
+   "auc_grouped": 1.0,
+   "auc_original": 1.0,
+   "twin_words": [
+    "p:svchost.exe",
+    "e:process_create:svchost.exe",
+    "p:repmgr.exe",
+    "p:wmiprvse.exe",
+    "p:vmtoolsd.exe",
+    "p:sysmon.exe",
+    "e:process_create:repmgr.exe",
+    "p:spoolsv.exe"
+   ],
+   "real_words": [
+    "c:muuid",
+    "c:repwmiutils.exe",
+    "pc:repmgr.exe>repwmiutils.exe",
+    "e:process_terminate:repwmiutils.exe",
+    "p:repwmiutils.exe",
+    "e:process_create:repwmiutils.exe",
+    "fd:c:\\windows\\system32\\spool\\drivers",
+    "fd:c:\\program_files\\confer"
+   ]
+  },
+  "attack": {
+   "auc_grouped": 1.0,
+   "auc_original": 0.9989010989010989,
+   "twin_words": [
+    "nd:-",
+    "e:process_create:firefox.exe",
+    "e:process_create:svchost.exe",
+    "n:-:-",
+    "p:spoolsv.exe",
+    "p:repmgr.exe",
+    "e:process_create:cmd.exe",
+    "p:wmiprvse.exe"
+   ],
+   "real_words": [
+    "c:muuid",
+    "pc:repmgr.exe>repwmiutils.exe",
+    "c:repwmiutils.exe",
+    "e:process_terminate:repwmiutils.exe",
+    "p:repwmiutils.exe",
+    "e:process_create:repwmiutils.exe",
+    "c:search",
+    "n:firefox.exe:443"
+   ]
+  },
+  "attack only": {
+   "auc_grouped": 0.996938775510204,
+   "auc_original": 0.9803888419273037,
+   "twin_words": [
+    "e:process_create:firefox.exe",
+    "fd:c:\\windows\\system32",
+    "c:temp",
+    "c:firefox.exe",
+    "fd:c:\\temp",
+    "f:searchprotocolhost.exe:-",
+    "e:process_create:dllhost.exe",
+    "c:x86"
+   ],
+   "real_words": [
+    "e:process_terminate:firefox.exe",
+    "fd:c:\\users\\<user>\\appdata\\local",
+    "fd:c:\\users\\<user>",
+    "e:process_terminate:excel.exe",
+    "e:process_terminate:conhost.exe",
+    "pc:payload.exe>payload.exe",
+    "fd:c:\\users\\<user>\\appdata\\roaming",
+    "c:system32"
+   ]
+  }
+ },
+ "Foundation-Sec 8B": {
+  "normal": {
+   "auc_grouped": 1.0,
+   "auc_original": 1.0,
+   "twin_words": [
+    "p:repmgr.exe",
+    "p:svchost.exe",
+    "p:tpautoconnect.exe",
+    "p:wmiprvse.exe",
+    "e:process_create:svchost.exe",
+    "p:vmtoolsd.exe",
+    "e:process_create:repmgr.exe",
+    "p:sysmon.exe"
+   ],
+   "real_words": [
+    "c:muuid",
+    "c:repwmiutils.exe",
+    "p:repwmiutils.exe",
+    "e:process_terminate:repwmiutils.exe",
+    "e:process_create:repwmiutils.exe",
+    "pc:repmgr.exe>repwmiutils.exe",
+    "f:repwmiutils.exe:dll",
+    "fd:c:\\windows\\system32\\spool\\drivers"
+   ]
+  },
+  "attack": {
+   "auc_grouped": 1.0,
+   "auc_original": 1.0,
+   "twin_words": [
+    "c:office16",
+    "e:process_create:firefox.exe",
+    "p:repmgr.exe",
+    "c:program",
+    "c:files",
+    "c:root",
+    "c:firefox.exe",
+    "e:process_create:repmgr.exe"
+   ],
+   "real_words": [
+    "p:repwmiutils.exe",
+    "e:process_terminate:repwmiutils.exe",
+    "pc:repmgr.exe>repwmiutils.exe",
+    "c:repwmiutils.exe",
+    "e:process_create:repwmiutils.exe",
+    "c:muuid",
+    "fd:c:\\users\\<user>\\appdata\\local",
+    "fd:c:\\users\\<user>\\appdata\\roaming"
+   ]
+  },
+  "attack only": {
+   "auc_grouped": 0.9976331360946744,
+   "auc_original": 0.9726965342349958,
+   "twin_words": [
+    "e:process_create:firefox.exe",
+    "c:firefox.exe",
+    "c:http",
+    "c:office16",
+    "c:program",
+    "c:appdata",
+    "c:files",
+    "c:mozilla"
+   ],
+   "real_words": [
+    "e:process_terminate:firefox.exe",
+    "fd:c:\\users\\<user>\\appdata\\local",
+    "fd:c:\\users\\<user>",
+    "e:process_terminate:conhost.exe",
+    "e:process_terminate:excel.exe",
+    "pc:payload.exe>payload.exe",
+    "e:process_terminate:winword.exe",
+    "fd:c:\\users\\<user>\\appdata\\roaming"
+   ]
+  }
+ },
+ "Qwen 2.5 7B": {
+  "normal": {
+   "auc_grouped": 1.0,
+   "auc_original": 1.0,
+   "twin_words": [
+    "p:svchost.exe",
+    "p:repmgr.exe",
+    "e:process_create:svchost.exe",
+    "p:sysmon.exe",
+    "f:sysmon.exe:-",
+    "p:vmtoolsd.exe",
+    "e:process_terminate:svchost.exe",
+    "f:repwmiutils.exe:-"
+   ],
+   "real_words": [
+    "c:muuid",
+    "c:repwmiutils.exe",
+    "p:repwmiutils.exe",
+    "pc:repmgr.exe>repwmiutils.exe",
+    "e:process_create:repwmiutils.exe",
+    "e:process_terminate:repwmiutils.exe",
+    "f:discord.exe:dll",
+    "fd:c:\\windows\\system32\\spool\\drivers"
+   ]
+  },
+  "attack": {
+   "auc_grouped": 1.0,
+   "auc_original": 0.9989010989010989,
+   "twin_words": [
+    "fd:-",
+    "p:explorer.exe",
+    "f:repwmiutils.exe:-",
+    "e:process_create:explorer.exe",
+    "e:process_create:firefox.exe",
+    "f:searchprotocolhost.exe:-",
+    "p:firefox.exe",
+    "f:dllhost.exe:-"
+   ],
+   "real_words": [
+    "c:muuid",
+    "c:repwmiutils.exe",
+    "pc:repmgr.exe>repwmiutils.exe",
+    "p:repwmiutils.exe",
+    "e:process_create:repwmiutils.exe",
+    "c:search",
+    "c:windows",
+    "e:process_terminate:repwmiutils.exe"
+   ]
+  },
+  "attack only": {
+   "auc_grouped": 0.969167371090448,
+   "auc_original": 0.9300084530853763,
+   "twin_words": [
+    "e:process_create:firefox.exe",
+    "fd:-",
+    "fd:c:\\windows\\system32",
+    "e:process_create:excel.exe",
+    "f:searchprotocolhost.exe:-",
+    "c:firefox.exe",
+    "e:process_create:cmd.exe",
+    "p:explorer.exe"
+   ],
+   "real_words": [
+    "fd:c:\\users\\<user>\\appdata\\local",
+    "fd:c:\\users\\<user>",
+    "e:process_terminate:firefox.exe",
+    "fd:c:\\users\\<user>\\appdata\\roaming",
+    "pc:payload.exe>payload.exe",
+    "c:system32",
+    "e:process_terminate:conhost.exe",
+    "c:windows"
+   ]
+  }
+ },
+ "Qwen 2.5 72B": {
+  "normal": {
+   "auc_grouped": 1.0,
+   "auc_original": 1.0,
+   "twin_words": [
+    "p:repmgr.exe",
+    "p:wmiprvse.exe",
+    "p:svchost.exe",
+    "p:vmtoolsd.exe",
+    "p:tpautoconnect.exe",
+    "nd:192.168.1.1:53",
+    "e:process_create:repmgr.exe",
+    "e:process_create:svchost.exe"
+   ],
+   "real_words": [
+    "c:muuid",
+    "fd:c:\\windows\\system32\\spool\\drivers",
+    "fd:c:",
+    "p:repwmiutils.exe",
+    "e:process_terminate:repwmiutils.exe",
+    "c:repwmiutils.exe",
+    "e:process_create:repwmiutils.exe",
+    "fd:c:\\users\\<user>\\appdata\\roaming"
+   ]
+  },
+  "attack": {
+   "auc_grouped": 0.9944444444444445,
+   "auc_original": 0.9948717948717949,
+   "twin_words": [
+    "pc:cmd.exe>conhost.exe",
+    "p:repmgr.exe",
+    "p:wmiprvse.exe",
+    "e:process_create:repmgr.exe",
+    "e:process_create:svchost.exe",
+    "e:process_create:wmiprvse.exe",
+    "p:spoolsv.exe",
+    "e:process_create:firefox.exe"
+   ],
+   "real_words": [
+    "fd:c:\\windows\\system32\\spool\\drivers",
+    "fd:c:\\users\\<user>",
+    "c:muuid",
+    "fd:c:\\users\\<user>\\appdata\\local",
+    "c:search",
+    "c:repwmiutils.exe",
+    "fd:c:\\users\\<user>\\appdata\\roaming",
+    "e:process_terminate:repwmiutils.exe"
+   ]
+  },
+  "attack only": {
+   "auc_grouped": 0.9862456225093588,
+   "auc_original": 0.9885883347421809,
+   "twin_words": [
+    "fd:c:\\windows\\system32",
+    "fd:c:\\users\\<user>\\appdata\\local\\temp",
+    "e:process_create:firefox.exe",
+    "c:firefox.exe",
+    "c:http",
+    "c:malicious-site.com",
+    "c:documents",
+    "pc:winword.exe>dllhost.exe"
+   ],
+   "real_words": [
+    "e:process_terminate:firefox.exe",
+    "fd:c:\\users\\<user>\\appdata\\local",
+    "fd:c:\\users\\<user>",
+    "e:process_terminate:excel.exe",
+    "e:process_terminate:conhost.exe",
+    "pc:payload.exe>payload.exe",
+    "fd:c:\\users\\<user>\\appdata\\roaming",
+    "f:dllhost.exe:dat"
+   ]
+  }
+ },
+ "GPT-4.1-mini": {
+  "normal": {
+   "auc_grouped": 1.0,
+   "auc_original": 1.0,
+   "twin_words": [
+    "p:repmgr.exe",
+    "c:repmgr.exe",
+    "e:process_create:repmgr.exe",
+    "p:tpautoconnect.exe",
+    "p:vmtoolsd.exe",
+    "p:wmiprvse.exe",
+    "p:discord.exe",
+    "p:sysmon.exe"
+   ],
+   "real_words": [
+    "c:muuid",
+    "fd:c:\\windows\\system32\\spool\\drivers",
+    "f:repmgr.exe:-",
+    "e:process_terminate:repwmiutils.exe",
+    "p:repwmiutils.exe",
+    "e:process_create:repwmiutils.exe",
+    "c:repwmiutils.exe",
+    "fd:c:"
+   ]
+  },
+  "attack": {
+   "auc_grouped": 1.0,
+   "auc_original": 1.0,
+   "twin_words": [
+    "p:repmgr.exe",
+    "e:process_create:repmgr.exe",
+    "c:repmgr.exe",
+    "e:process_create:firefox.exe",
+    "c:firefox.exe",
+    "p:tpautoconnect.exe",
+    "pc:cmd.exe>conhost.exe",
+    "p:wmiprvse.exe"
+   ],
+   "real_words": [
+    "e:process_terminate:repwmiutils.exe",
+    "fd:c:\\windows\\system32\\spool\\drivers",
+    "c:muuid",
+    "p:repwmiutils.exe",
+    "c:windows",
+    "fd:c:\\users\\<user>\\appdata\\local",
+    "c:system32",
+    "pc:repmgr.exe>repwmiutils.exe"
+   ]
+  },
+  "attack only": {
+   "auc_grouped": 0.9938775510204081,
+   "auc_original": 0.9900253592561284,
+   "twin_words": [
+    "e:process_create:firefox.exe",
+    "c:firefox.exe",
+    "c:http",
+    "fd:c:\\windows\\system32",
+    "c:malicious.example.com",
+    "fd:c:\\users\\<user>\\documents",
+    "fd:c:\\users\\<user>\\appdata\\local\\temp",
+    "c:documents"
+   ],
+   "real_words": [
+    "e:process_terminate:firefox.exe",
+    "fd:c:\\users\\<user>\\appdata\\local",
+    "fd:c:\\users\\<user>",
+    "e:process_terminate:excel.exe",
+    "fd:c:\\users\\<user>\\appdata\\roaming",
+    "e:process_terminate:winword.exe",
+    "pc:payload.exe>payload.exe",
+    "f:dllhost.exe:dat"
+   ]
+  }
+ },
+ "GPT-4.1": {
+  "normal": {
+   "auc_grouped": 1.0,
+   "auc_original": 1.0,
+   "twin_words": [
+    "p:wmiprvse.exe",
+    "pc:svchost.exe>wmiprvse.exe",
+    "p:tpautoconnect.exe",
+    "p:repmgr.exe",
+    "p:sysmon.exe",
+    "p:svchost.exe",
+    "p:vmtoolsd.exe",
+    "c:svchost.exe"
+   ],
+   "real_words": [
+    "c:muuid",
+    "fd:c:\\windows\\system32\\spool\\drivers",
+    "f:repmgr.exe:-",
+    "f:repwmiutils.exe:dll",
+    "p:repwmiutils.exe",
+    "e:process_terminate:repwmiutils.exe",
+    "e:process_create:repwmiutils.exe",
+    "c:repwmiutils.exe"
+   ]
+  },
+  "attack": {
+   "auc_grouped": 1.0,
+   "auc_original": 1.0,
+   "twin_words": [
+    "fd:c:\\users\\<user>\\appdata\\local\\temp",
+    "p:repmgr.exe",
+    "p:tpautoconnect.exe",
+    "pc:cmd.exe>conhost.exe",
+    "pc:explorer.exe>firefox.exe",
+    "p:wmiprvse.exe",
+    "pc:svchost.exe>wmiprvse.exe",
+    "c:netsvcs"
+   ],
+   "real_words": [
+    "c:muuid",
+    "fd:c:\\windows\\system32\\spool\\drivers",
+    "fd:c:\\users\\<user>\\appdata\\local",
+    "c:windows",
+    "f:payload.exe:-",
+    "e:process_terminate:repwmiutils.exe",
+    "p:repwmiutils.exe",
+    "c:system32"
+   ]
+  },
+  "attack only": {
+   "auc_grouped": 0.9911635068228474,
+   "auc_original": 0.9839391377852916,
+   "twin_words": [
+    "c:firefox.exe",
+    "fd:c:\\users\\<user>\\appdata\\local\\temp",
+    "e:process_create:firefox.exe",
+    "fd:c:\\users\\<user>\\documents",
+    "c:documents",
+    "c:http",
+    "c:program",
+    "c:firefox"
+   ],
+   "real_words": [
+    "fd:c:\\users\\<user>\\appdata\\local",
+    "e:process_terminate:firefox.exe",
+    "fd:c:\\users\\<user>",
+    "pc:payload.exe>payload.exe",
+    "fd:c:\\users\\<user>\\appdata\\roaming",
+    "e:process_terminate:excel.exe",
+    "c:browser",
+    "e:process_terminate:conhost.exe"
+   ]
+  }
+ },
+ "GPT-5-mini": {
+  "normal": {
+   "auc_grouped": 1.0,
+   "auc_original": 1.0,
+   "twin_words": [
+    "p:repmgr.exe",
+    "p:vmtoolsd.exe",
+    "c:repmgr.exe",
+    "e:process_create:repmgr.exe",
+    "e:process_create:vmtoolsd.exe",
+    "c:vmtoolsd.exe",
+    "p:tpautoconnect.exe",
+    "p:sysmon.exe"
+   ],
+   "real_words": [
+    "c:muuid",
+    "fd:c:\\windows\\system32\\spool\\drivers",
+    "fd:c:\\windows\\system32",
+    "e:process_terminate:repwmiutils.exe",
+    "f:repmgr.exe:-",
+    "p:repwmiutils.exe",
+    "fd:c:\\program_files\\confer",
+    "c:repwmiutils.exe"
+   ]
+  },
+  "attack": {
+   "auc_grouped": 1.0,
+   "auc_original": 1.0,
+   "twin_words": [
+    "p:repmgr.exe",
+    "c:repmgr.exe",
+    "e:process_create:repmgr.exe",
+    "c:firefox.exe",
+    "e:process_create:firefox.exe",
+    "pc:explorer.exe>firefox.exe",
+    "p:firefox.exe",
+    "pc:svchost.exe>repmgr.exe"
+   ],
+   "real_words": [
+    "c:muuid",
+    "e:process_terminate:repwmiutils.exe",
+    "fd:c:\\windows\\system32\\spool\\drivers",
+    "p:repwmiutils.exe",
+    "f:payload.exe:-",
+    "fd:c:\\users\\<user>\\appdata\\local",
+    "pc:repmgr.exe>repwmiutils.exe",
+    "c:search"
+   ]
+  },
+  "attack only": {
+   "auc_grouped": 0.9906533027412149,
+   "auc_original": 0.9976331360946744,
+   "twin_words": [
+    "fd:c:\\users\\<user>\\appdata\\local\\temp",
+    "c:firefox.exe",
+    "c:http",
+    "e:process_create:firefox.exe",
+    "c:malicious.example",
+    "c:temp",
+    "c:appdata",
+    "c:firefox"
+   ],
+   "real_words": [
+    "e:process_terminate:firefox.exe",
+    "fd:c:\\users\\<user>\\appdata\\local",
+    "fd:c:\\users\\<user>",
+    "fd:c:\\users\\<user>\\appdata\\roaming",
+    "e:process_terminate:excel.exe",
+    "pc:payload.exe>payload.exe",
+    "c:omni.ja",
+    "c:browser"
+   ]
+  }
+ }
+}
