@@ -46,6 +46,10 @@ W, G = 'LR/RF/XGB', 'graph'
 cg = pd.read_csv(RES / 'cross_generator' / 'summary.csv').set_index(['threshold', 'train_on'])
 g1 = json.load(open(RES / 'rq1_grouped.json'))
 OTHERS = tuple(g for g in TWINS if g not in GPTS)
+sw = pd.read_csv(RES / 'swap' / 'summary.csv').set_index(['generator', 'mix'])
+def swv(mix, col, gens=TWINS): return [100 * sw.loc[(g, mix), col] for g in gens]
+A1, A2 = 'GPT-5-mini + agents', 'GPT-5-mini + agents 2'
+def vs_one(a, metric, col): return lambda: pt[(pt.detector == W) & (pt.a == a) & (pt.b == 'GPT-5-mini') & (pt.metric == metric)][col].iloc[0]
 def cgv(thr, src, col): return 100 * cg.loc[(thr, src), col]
 CLAIMS = [
     # data and labels (Sec. 4)
@@ -155,12 +159,41 @@ CLAIMS = [
     ('threshold on real normal, other recall lowest (%)', 41, lambda: min(cgv('real_normal', g, 'recall') for g in OTHERS), 0),
     ('threshold on real normal, other recall highest (%)', 52, lambda: max(cgv('real_normal', g, 'recall') for g in OTHERS), 0),
     ('threshold on real normal, real seeds recall (%)', 63, lambda: cgv('real_normal', RS, 'recall'), 0),
+    # RQ1 ranges
+    ('grouped folds, attack, first three models (min)', 1.000, lambda: min(g1[m]['attack']['auc_grouped'] for m in ('Mistral 7B', 'Qwen 2.5 7B', 'GPT-4.1-mini')), 3),
+    ('grouped folds, attack-only, lowest', 0.97, lambda: min(v['attack only']['auc_grouped'] for v in g1.values()), 2),
+    ('grouped folds, normal, lowest', 1.000, lambda: min(v['normal']['auc_grouped'] for v in g1.values()), 3),
+    # agent loop (RQ5)
+    ('agents: checker pass after one round (%)', 48, lambda: 100 * rq[A1]['checker_clean'], 0),
+    ('agents: checker pass after two rounds (%)', 61, lambda: 100 * rq[A2]['checker_clean'], 0),
+    ('agents: child before parent', 21, lambda: rq[A2]['child_before_parent'], 0),
+    ('GPT-5-mini: child before parent', 323, lambda: rq['GPT-5-mini']['child_before_parent'], 0),
+    ('agents: placeholders in normal twins (%)', 82, lambda: 100 * rq[A2]['placeholders_normal'], 0),
+    ('agents: word AUPRC', 0.17, s(W, A2, 'AUPRC'), 2),
+    ('agents vs one prompt, word AUPRC, p', 0.56, vs_one(A2, 'AUPRC', 'p_wilcoxon'), 2),
+    ('agents: graph AUPRC', 0.33, s(G, A2, 'AUPRC'), 2),
+    ('agents: false alarms on real normal (%)', 57, pct(s(W, A2, 'FPR')), 0),
+    ('agents: loses rounds to real seeds (word)', 6, lambda: 6 - vs_control(W, A2).rounds_a_better, 0),
+    # swap test (RQ4)
+    ('twin normal + real attacks, false alarms lowest (%)', 26, lambda: min(swv('TR', 'FPR')), 0),
+    ('twin normal + real attacks, false alarms highest (%)', 94, lambda: max(swv('TR', 'FPR')), 0),
+    ('... GPT lowest (%)', 81, lambda: min(swv('TR', 'FPR', GPTS)), 0),
+    ('... recall lowest (%)', 95, lambda: min(swv('TR', 'recall')), 0),
+    ('... recall highest (%)', 98, lambda: max(swv('TR', 'recall')), 0),
+    ('real normal + twin attacks, false alarms highest (%)', 0.6, lambda: max(swv('RT', 'FPR')), 1),
+    ('real normal + twin attacks, recall lowest (%)', 3, lambda: min(swv('RT', 'recall')), 0),
+    ('real normal + twin attacks, recall highest (%)', 23, lambda: max(swv('RT', 'recall')), 0),
+    ('real normal + twin attacks, AUPRC lowest', 0.08, lambda: min(swv('RT', 'AUPRC')) / 100, 2),
+    ('real normal + twin attacks, AUPRC highest', 0.17, lambda: max(swv('RT', 'AUPRC')) / 100, 2),
+    ('grouped split, GPT false alarms lowest (%)', 37, lambda: min(swv('TT', 'FPR', GPTS)), 0),
+    ('grouped split, GPT false alarms highest (%)', 46, lambda: max(swv('TT', 'FPR', GPTS)), 0),
+    ('grouped split, largest AUPRC change', 0.01, lambda: max(abs(sw.loc[(g, 'RR' if g == RS else 'TT'), 'AUPRC'] - sm.loc[(W, g), 'AUPRC']) for g in TWINS + (RS,)), 2),
     # mixing and realism
     ('mixing levels below real-only', 30, lambda: (mix.diff_vs_real < 0).sum(), 0),
     ('mixing, smallest BH p', 0.104, lambda: mix.p_bh.min(), 3),
-    ('realism, lowest correlation', -0.47, lambda: min(v['rho'] for v in ru), 2),
-    ('realism, highest correlation', 0.52, lambda: max(v['rho'] for v in ru), 2),
-    ('realism, smallest exact p', 0.16, lambda: min(v['p_exact'] for v in ru), 2),
+    ('realism, lowest correlation', -0.38, lambda: min(v['rho'] for v in ru), 2),
+    ('realism, highest correlation', 0.47, lambda: max(v['rho'] for v in ru), 2),
+    ('realism, smallest exact p', 0.21, lambda: min(v['p_exact'] for v in ru), 2),
     ('GPT-4.1 loses rounds (word)', 6, rounds_lost(W, 'GPT-4.1'), 0),
     ('Qwen 72B loses rounds (graph)', 6, rounds_lost(G, 'Qwen 2.5 72B'), 0),
 ]

@@ -47,7 +47,8 @@ NOTEBOOK = dict(
 
 # Numbers that have a saved result file are read from it instead of the notebook copy.
 SA = json.load(open(RES / 'structure_aware' / 'structured_results.json'))
-NOTEBOOK['auc_attack'] = {m: SA['c2st'][m]['attack'] for m in ['GPT-4.1-mini', 'Mistral 7B', 'Qwen 2.5 7B']}
+_g1 = json.load(open(RES / 'rq1_grouped.json'))          # a twin and its real window stay in the same fold
+NOTEBOOK['auc_attack'] = {m: _g1[m]['attack']['auc_grouped'] for m in ['GPT-4.1-mini', 'Mistral 7B', 'Qwen 2.5 7B']}
 _pr = pd.read_csv(RES / 'full_metrics' / 'per_round.csv')
 _pr = _pr[_pr.detector == 'LR/RF/XGB'].set_index(['train_on', 'fold']).AUPRC.unstack()
 NOTEBOOK['rounds'] = {'Real': list(_pr.loc['real']), 'Mistral': list(_pr.loc['Mistral 7B']),

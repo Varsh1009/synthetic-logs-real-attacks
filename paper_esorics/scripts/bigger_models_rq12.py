@@ -19,7 +19,9 @@ from common import (load_real, twins_to_windows, malicious_view, chain_report, c
 TW, OUT = sys.argv[1], sys.argv[2]
 GEN = {'Mistral 7B': 'mistral_7b', 'Qwen 2.5 7B': 'qwen2.5_7b', 'Qwen 2.5 72B': 'qwen2.5_72b',
        'GPT-4.1-mini': 'gpt-4.1-mini', 'GPT-4.1': 'gpt-4.1', 'GPT-5-mini': 'gpt-5-mini',
-       'GPT-4.1-mini + judge': 'gpt-4.1-mini_judge', 'Foundation-Sec 8B': 'foundation-sec-8b'}
+       'GPT-4.1-mini + judge': 'gpt-4.1-mini_judge', 'Foundation-Sec 8B': 'foundation-sec-8b',
+       'GPT-5-mini + agents': 'gpt-5-mini_agents',
+       'GPT-5-mini + agents 2': 'gpt-5-mini_agents_r2'}
 w = load_real()
 seeds = w.set_index('window_id')
 raw, T = {}, {}

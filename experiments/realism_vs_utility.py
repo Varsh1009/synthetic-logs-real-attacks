@@ -24,7 +24,7 @@ rq = json.load(open(os.path.join(RES, 'bigger_models_rq12.json')))
 sa = json.load(open(os.path.join(RES, 'structure_aware', 'structured_results.json')))
 sm = pd.read_csv(os.path.join(RES, 'full_metrics', 'summary.csv')).set_index(['detector', 'train_on'])
 
-GENS = ['Mistral 7B', 'Qwen 2.5 7B', 'Qwen 2.5 72B', 'GPT-4.1-mini', 'GPT-4.1', 'GPT-5-mini', 'GPT-4.1-mini + judge', 'Foundation-Sec 8B']
+GENS = ['Mistral 7B', 'Qwen 2.5 7B', 'Qwen 2.5 72B', 'GPT-4.1-mini', 'GPT-4.1', 'GPT-5-mini', 'GPT-4.1-mini + judge', 'GPT-5-mini + agents 2', 'Foundation-Sec 8B']
 rows = []
 for g in GENS:
     r = rq[g]
@@ -67,9 +67,9 @@ plt.rcParams.update({'font.family': 'sans-serif', 'font.size': 7.5, 'xtick.label
                      'axes.grid': False, 'grid.color': '#e6e6e6', 'grid.linewidth': 0.5, 'axes.axisbelow': True,
                      'pdf.fonttype': 42, 'savefig.bbox': 'tight', 'savefig.pad_inches': 0.02})
 COL = {'Mistral 7B': '#ff7f0e', 'Qwen 2.5 7B': '#2ca02c', 'Qwen 2.5 72B': '#2ca02c', 'GPT-4.1-mini': '#d62728',
-       'GPT-4.1': '#d62728', 'GPT-5-mini': '#d62728', gf: '#d62728', 'Foundation-Sec 8B': '#9467bd', 'GPT-4.1-mini + judge': '#d62728'}
+       'GPT-4.1': '#d62728', 'GPT-5-mini': '#d62728', gf: '#d62728', 'Foundation-Sec 8B': '#9467bd', 'GPT-4.1-mini + judge': '#d62728', 'GPT-5-mini + agents 2': '#d62728'}
 SHORT = {'Mistral 7B': 'Mistral', 'Qwen 2.5 7B': 'Qwen 7B', 'Qwen 2.5 72B': 'Qwen 72B', 'GPT-4.1-mini': '4.1-mini',
-         'GPT-4.1': 'GPT-4.1', 'GPT-5-mini': 'GPT-5-mini', gf: 'graph-first', 'Foundation-Sec 8B': 'Found.-Sec', 'GPT-4.1-mini + judge': '+ judge'}
+         'GPT-4.1': 'GPT-4.1', 'GPT-5-mini': 'GPT-5-mini', gf: 'graph-first', 'Foundation-Sec 8B': 'Found.-Sec', 'GPT-4.1-mini + judge': '+ judge', 'GPT-5-mini + agents 2': '+ agents'}
 OFF = {'Qwen 2.5 72B': (0, 9, 'center'), 'GPT-4.1': (0, -9, 'center'), 'GPT-4.1-mini': (0, -9, 'center'),
        'Qwen 2.5 7B': (-3, 1, 'right'), 'GPT-5-mini': (3, -1, 'left'), 'Mistral 7B': (0, -13, 'center'), gf: (0, 5, 'center'), 'GPT-4.1-mini + judge': (4, -1, 'left'), 'Foundation-Sec 8B': (5, 5, 'center')}
 REAL = {'words': sm.loc[('LR/RF/XGB', 'real'), 'AUPRC'], 'graph': sm.loc[('graph', 'real'), 'AUPRC']}

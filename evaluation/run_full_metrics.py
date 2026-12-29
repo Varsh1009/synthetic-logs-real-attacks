@@ -42,6 +42,7 @@ FILES = {'Mistral 7B': 'mistral_7b', 'Qwen 2.5 7B': 'qwen2.5_7b',
          'GPT-4.1-mini': 'gpt-4.1-mini', 'GPT-4.1-mini graph-first': 'gpt-4.1-mini_graph',
          'GPT-4.1': 'gpt-4.1', 'Qwen 2.5 72B': 'qwen2.5_72b', 'GPT-5-mini': 'gpt-5-mini',
          'GPT-4.1-mini + judge': 'gpt-4.1-mini_judge', 'Foundation-Sec 8B': 'foundation-sec-8b',
+         'GPT-5-mini + agents': 'gpt-5-mini_agents', 'GPT-5-mini + agents 2': 'gpt-5-mini_agents_r2',
          'Real seeds': 'real_seeds'}   # control, experiments/real_seed_control.py; larger generators via OpenRouter (ESORICS revision)
 
 

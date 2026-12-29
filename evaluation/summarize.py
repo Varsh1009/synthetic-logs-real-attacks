@@ -64,6 +64,7 @@ def family(a, b):
     if b == 'real': return 'real + twins vs real' if a.startswith('real +') else 'twins vs real'
     if b == 'Real seeds': return 'twins vs real seeds'
     if b == 'real + Real seeds': return 'real + twins vs real + real seeds'
+    if '+ agents' in a and 'GPT-5-mini' in b: return 'agent loop vs one prompt'
     if '+ judge' in a and 'GPT-4.1-mini' in b: return 'judge loop vs no judge'
     return 'graph-first vs free-text'
 
@@ -115,6 +116,10 @@ def main():
         if {'GPT-4.1-mini + judge', 'GPT-4.1-mini'} <= have:
             tests += paired(rounds, det, 'GPT-4.1-mini + judge', 'GPT-4.1-mini')
             tests += paired(rounds, det, 'real + GPT-4.1-mini + judge', 'real + GPT-4.1-mini')
+        for ag in ('GPT-5-mini + agents', 'GPT-5-mini + agents 2'):           # one and two rounds of the agent loop
+            if {ag, 'GPT-5-mini'} <= have:
+                tests += paired(rounds, det, ag, 'GPT-5-mini')
+                tests += paired(rounds, det, f'real + {ag}', 'real + GPT-5-mini')
     tests = pd.DataFrame(tests)
     tests['family'] = [family(a, b) for a, b in zip(tests.a, tests.b)]
     tests['p_bh'] = tests.groupby(['detector', 'metric', 'family']).p_wilcoxon.transform(lambda p: bh_adjust(p.values))

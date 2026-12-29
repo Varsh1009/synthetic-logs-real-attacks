@@ -174,5 +174,49 @@
   "muuid_attack": 0.09848484848484848,
   "gen_seconds": 90385.3,
   "tokens_out": 1690889
+ },
+ "GPT-5-mini + agents": {
+  "n_twins": 582,
+  "valid_json": 1.0,
+  "checker_clean": 0.4845360824742268,
+  "child_before_parent": 21,
+  "c2st_auc": {
+   "normal": 1.0,
+   "attack": 1.0,
+   "attack-day normal": 1.0,
+   "attack only": 0.9802197802197803
+  },
+  "jaccard_normal": 0.1725450259492307,
+  "chain_overlap": 0.07120819663264484,
+  "chain_exact": 0.03225806451612903,
+  "placeholders_normal": 0.8555555555555555,
+  "self_describing_all": 0.15807560137457044,
+  "empty_cmd_normal": 0.015555555555555555,
+  "muuid_normal": 0.008888888888888889,
+  "muuid_attack": 0.1893939393939394,
+  "gen_seconds": 117990.8,
+  "tokens_out": 8050139
+ },
+ "GPT-5-mini + agents 2": {
+  "n_twins": 582,
+  "valid_json": 1.0,
+  "checker_clean": 0.6065292096219931,
+  "child_before_parent": 21,
+  "c2st_auc": {
+   "normal": 1.0,
+   "attack": 1.0,
+   "attack-day normal": 1.0,
+   "attack only": 0.9802197802197803
+  },
+  "jaccard_normal": 0.16208703231008245,
+  "chain_overlap": 0.07114564423032164,
+  "chain_exact": 0.03225806451612903,
+  "placeholders_normal": 0.8155555555555556,
+  "self_describing_all": 0.14776632302405499,
+  "empty_cmd_normal": 0.015555555555555555,
+  "muuid_normal": 0.013333333333333334,
+  "muuid_attack": 0.19696969696969696,
+  "gen_seconds": 203475.0,
+  "tokens_out": 14211115
  }
 }

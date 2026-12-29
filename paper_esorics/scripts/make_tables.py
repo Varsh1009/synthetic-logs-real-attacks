@@ -24,10 +24,10 @@ ci = pd.read_csv(fm / 'summary_ci.csv').set_index(['detector', 'train_on'])
 ROWS = [('real', 'Real logs, all'), ('Real seeds', 'Real logs, twins\' windows'),
         ('Mistral 7B', 'Mistral 7B twins'), ('Foundation-Sec 8B', 'Foundation-Sec 8B twins'), ('Qwen 2.5 7B', 'Qwen 7B twins'), ('Qwen 2.5 72B', 'Qwen 72B twins'),
         ('GPT-4.1-mini', 'GPT-4.1-mini twins'), ('GPT-4.1', 'GPT-4.1 twins'), ('GPT-5-mini', 'GPT-5-mini twins'),
-        ('GPT-4.1-mini + judge', 'GPT-4.1-mini + judge twins'),
+        ('GPT-4.1-mini + judge', 'GPT-4.1-mini + judge twins'), ('GPT-5-mini + agents 2', 'GPT-5-mini + agents twins'),
         ('real + Real seeds', 'Real + copies of twins\' windows'), ('real + Mistral 7B', 'Real + Mistral 7B'), ('real + Foundation-Sec 8B', 'Real + Foundation-Sec 8B'), ('real + Qwen 2.5 7B', 'Real + Qwen 7B'), ('real + Qwen 2.5 72B', 'Real + Qwen 72B'),
         ('real + GPT-4.1-mini', 'Real + GPT-4.1-mini'), ('real + GPT-4.1', 'Real + GPT-4.1'), ('real + GPT-5-mini', 'Real + GPT-5-mini'),
-        ('real + GPT-4.1-mini + judge', 'Real + GPT-4.1-mini + judge')]
+        ('real + GPT-4.1-mini + judge', 'Real + GPT-4.1-mini + judge'), ('real + GPT-5-mini + agents 2', 'Real + GPT-5-mini + agents')]
 # keep only training sets that have results for both detectors (GPT-5-mini appears once its runs are in)
 ROWS = [r for r in ROWS if all((d, r[0]) in mean.index for d in ('LR/RF/XGB', 'graph'))]
 METRICS = [('AUPRC', 'AUPRC'), ('AUROC', 'ROC-AUC'), ('recall_at_1pct_FPR', 'R@1\\%'), ('F1', 'F1'),
@@ -82,4 +82,23 @@ for src, name in ROWS:
     if src == 'Real seeds': lines.append('\\midrule')
 lines += ['\\bottomrule', '\\end{tabular}', '\\end{table}']
 (out / 'results_table.tex').write_text('\n'.join(lines) + '\n')
+# Appendix table: every round on its own, with the share of attacks in its test set (= AUPRC of a random detector)
+pr = pd.read_csv(fm / 'per_round.csv').set_index(['detector', 'train_on', 'fold']).AUPRC
+wm = pd.read_csv(fm / 'words_all_metrics.csv')
+LLM = ['Mistral 7B', 'Foundation-Sec 8B', 'Qwen 2.5 7B', 'Qwen 2.5 72B', 'GPT-4.1-mini', 'GPT-4.1', 'GPT-5-mini']
+TESTS = {'G1': (13, 2368), 'G2': (12, 2345), 'G3': (12, 2340), 'G4': (18, 2343), 'G5': (6, 2328), 'G6': (7, 2332)}   # common.real_fold
+lines = ['\\begin{table}[h]', '\\centering',
+         '\\caption{AUPRC in each test round. ``Twins\'\' gives the lowest and highest value of the seven LLMs. A random detector would score the share of attacks.}',
+         '\\label{tab:rounds}', '\\scriptsize', '\\setlength{\\tabcolsep}{2.4pt}', '\\begin{tabular}{lccccccccc}', '\\toprule',
+         ' & & Test & Share of & \\multicolumn{3}{c}{TF-IDF detectors} & \\multicolumn{3}{c}{GraphSAGE detector} \\\\',
+         '\\cmidrule(lr){5-7}\\cmidrule(lr){8-10}',
+         'Round & Attacks & windows & attacks & All real & Real seeds & Twins & All real & Real seeds & Twins \\\\', '\\midrule']
+for f, (n, m) in TESTS.items():
+    c = [f, str(n), f'{m:,}', f'{100 * n / m:.2f}\\%']
+    for d in ('LR/RF/XGB', 'graph'):
+        v = [pr[(d, g, f)] for g in LLM]
+        c += [f"{pr[(d, 'real', f)]:.2f}", f"{pr[(d, 'Real seeds', f)]:.2f}", f'{min(v):.2f}--{max(v):.2f}']
+    lines.append(' & '.join(c) + ' \\\\')
+lines += ['\\bottomrule', '\\end{tabular}', '\\end{table}']
+(out / 'rounds_table.tex').write_text('\n'.join(lines) + '\n')
 print('wrote', sorted(p.name for p in out.glob('*.tex')))
