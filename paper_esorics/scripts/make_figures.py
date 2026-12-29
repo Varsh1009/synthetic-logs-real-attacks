@@ -74,7 +74,7 @@ def barlabels(ax, bars, fmt='{:.2f}', dy=0.01):
                 ha='center', va='bottom', fontsize=6.3)
 
 # ---------- Fig: RQ1 fidelity (two panels) ----------
-fig, (l, r) = plt.subplots(1, 2, figsize=(4.8, 1.7), gridspec_kw={'width_ratios': [1, 2.2]})
+fig, (l, r) = plt.subplots(1, 2, figsize=(4.8, 1.55), gridspec_kw={'width_ratios': [1.35, 2]})
 k = list(NOTEBOOK['auc_attack']); v = [NOTEBOOK['auc_attack'][x] for x in k]
 bs = l.bar(range(3), v, color=[C['gpt'], C['mistral'], C['qwen']], width=.62)
 l.axhline(.5, ls='--', lw=.7, color='k'); l.text(2.6, .5, "coin flip\n(0.5)", fontsize=6, ha='left', va='center', clip_on=False)
@@ -82,9 +82,10 @@ barlabels(l, bs, '{:.3f}'); l.set_ylim(0, 1.22); l.set_xticks(range(3), ['GPT', 
 l.set_ylabel('ROC-AUC'); l.text(-0.02, 1.02, '(a)', transform=l.transAxes, ha='right', va='bottom', fontsize=7)
 k = list(NOTEBOOK['jaccard']); v = [NOTEBOOK['jaccard'][x] for x in k]
 col = [C['real'], C['gpt'], C['qwen'], C['mistral'], C['old'], C['old'], C['old']]
-bs = r.bar(range(len(k)), v, color=col, width=.65); barlabels(r, bs, dy=.005)
-r.set_xticks(range(len(k)), ['Real vs real', 'GPT', 'Qwen', 'Mistral', 'EvidenceForge', 'Mordor', 'AIT-LDS'], rotation=25, ha='right')
-r.set_ylabel('Jaccard overlap'); r.set_ylim(0, .42); r.text(-0.02, 1.02, '(b)', transform=r.transAxes, ha='right', va='bottom', fontsize=7)
+r.barh(range(len(k)), v, color=col, height=.65)
+for i, x in enumerate(v): r.text(x + .006, i, f'{x:.2f}', va='center', fontsize=6.3)
+r.set_yticks(range(len(k)), ['Real vs real', 'GPT', 'Qwen', 'Mistral', 'EvidenceForge', 'Mordor', 'AIT-LDS']); r.invert_yaxis()
+r.set_xlabel('Jaccard overlap'); r.set_xlim(0, .42); r.text(-0.02, 1.02, '(b)', transform=r.transAxes, ha='right', va='bottom', fontsize=7)
 fig.tight_layout(w_pad=1.0); save(fig, 'rq1_fidelity')
 
 # ---------- Fig: RQ2 structure + error profile ----------
@@ -124,15 +125,15 @@ fig.tight_layout(w_pad=.8); save(fig, 'rq2_structure')
 # ---------- Fig: RQ3 transfer by round (full width) ----------
 fig, (l, r) = plt.subplots(1, 2, figsize=(4.8, 2.0), gridspec_kw={'width_ratios': [2.6, 1.3]})
 R = NOTEBOOK['rounds']; w = .165
-R = {'All real logs': R['Real'], 'Same real windows': list(_pr.loc['Real seeds']), **{f'{k} twins': v for k, v in R.items() if k != 'Real'}}
+R = {'All real windows': R['Real'], 'Real seed windows': list(_pr.loc['Real seeds']), **{f'{k} twins': v for k, v in R.items() if k != 'Real'}}
 for i, (name, cc) in enumerate(zip(R, [C['real'], '#aec7e8', C['mistral'], C['qwen'], C['gpt']])):
     l.bar([x + (i - 2) * w for x in range(6)], R[name], width=w, color=cc, label=name)
 l.set_xticks(range(6), [f'G{i}' for i in range(1, 7)]); l.set_ylim(0, 1)
-l.set_ylabel('AUPRC'); l.set_xlabel('Held-out CVE group'); l.legend(ncol=3, fancybox=False, edgecolor='0.6', framealpha=1, loc='lower left', bbox_to_anchor=(0, 1.1), fontsize=6, handlelength=1, columnspacing=.8)
+l.set_ylabel('AUPRC'); l.set_xlabel('Held-out exploit group'); l.legend(ncol=3, fancybox=False, edgecolor='0.6', framealpha=1, loc='lower left', bbox_to_anchor=(0, 1.1), fontsize=6.6, handlelength=1, columnspacing=.8)
 l.text(-0.02, 1.07, '(a)', transform=l.transAxes, ha='right', va='bottom', fontsize=7)
 k = list(NOTEBOOK['existing']); v = [NOTEBOOK['existing'][x] for x in k]
 bs = r.bar(range(4), v, color=C['old'], width=.6); barlabels(r, bs, '{:.2f}', .005)
-for src, cc, lab in [('real', C['real'], 'all real logs'), ('Real seeds', '#5b8db8', 'same real windows')]:
+for src, cc, lab in [('real', C['real'], 'all real windows'), ('Real seeds', '#5b8db8', 'real seed windows')]:
     v_ = _pr.loc[src].mean(); r.axhline(v_, color=cc, lw=.8, ls='--'); r.text(3.4, v_ + .02, f'{lab} {v_:.2f}', ha='right', fontsize=6, color=cc)
 r.set_xticks(range(4), ['EF', 'Mordor', 'CAM\n+real', 'AIT\n+real'], fontsize=5.8); r.set_ylim(0, 1); l.set_yticks([0, .2, .4, .6, .8, 1]); r.text(-0.02, 1.07, '(b)', transform=r.transAxes, ha='right', va='bottom', fontsize=7)
 fig.tight_layout(w_pad=1.2); save(fig, 'rq3_rounds')
@@ -145,7 +146,7 @@ fig, ax = plt.subplots(figsize=(W1, 1.55))
 for key, lab, cc, mk in [('real', 'Real', C['real'], 'o'), ('Qwen 2.5 7B', 'Qwen twins', C['qwen'], 's'),
                          ('GPT-4.1-mini', 'GPT twins', C['gpt'], '^'), ('Mistral 7B', 'Mistral twins', C['mistral'], 'D')]:
     ax.plot(range(6), g.loc[key].values, marker=mk, ms=3.2, lw=1, color=cc, label=lab)
-ax.set_xticks(range(6), list(g.columns)); ax.set_ylim(.5, 1.02); ax.set_xlabel('Held-out CVE group')
+ax.set_xticks(range(6), list(g.columns)); ax.set_ylim(.5, 1.02); ax.set_xlabel('Held-out exploit group')
 ax.set_ylabel('AUPRC, attack days only'); ax.legend(ncol=4, fancybox=False, edgecolor='0.6', framealpha=1, fontsize=6.2, loc='lower center', bbox_to_anchor=(0.5, 1.0), handlelength=1.5, columnspacing=1.0)
 save(fig, 'attackday')
 
@@ -167,7 +168,7 @@ fig, (l, r) = plt.subplots(1, 2, figsize=(4.8, 1.7), gridspec_kw={'wspace': 0.32
 for key, lab, cc, mk in [('real', 'Real logs', C['real'], 'o'), ('Mistral 7B', 'Mistral twins', C['mistral'], 'D'),
                          ('Qwen 2.5 7B', 'Qwen twins', C['qwen'], 's'), ('GPT-4.1-mini', 'GPT twins', C['gpt'], '^')]:
     l.plot(range(6), g.loc[key].values, marker=mk, ms=3, lw=1, color=cc, label=lab)
-l.set_xticks(range(6), list(g.columns)); l.set_ylim(.3, 1.02); l.set_xlabel('Held-out CVE group')
+l.set_xticks(range(6), list(g.columns)); l.set_ylim(.3, 1.02); l.set_xlabel('Held-out exploit group')
 l.set_ylabel('AUPRC, attack days only')
 l.legend(ncol=2, fancybox=False, edgecolor='0.6', framealpha=1, fontsize=6, loc='lower center', handlelength=1.4, columnspacing=.8)
 l.text(-0.02, 1.03, '(a)', transform=l.transAxes, ha='right', va='bottom', fontsize=7)
@@ -200,7 +201,7 @@ for i, f in enumerate(p.columns):
 ax.scatter(range(6), p.loc['tfidf_logreg'], color=C['old'], s=14, label='Logistic regression (word-based)', zorder=2)
 ax.scatter(range(6), p.loc['gnn'], color=C['real'], s=14, label='Graph detector', zorder=3)
 ax.set_xticks(range(6), list(p.columns)); ax.set_ylim(.5, 1.02); ax.set_ylabel('AUPRC (trained on real)')
-ax.set_xlabel('Held-out CVE group'); ax.legend(fancybox=False, edgecolor='0.6', framealpha=1, fontsize=6.2, loc='lower right')
+ax.set_xlabel('Held-out exploit group'); ax.legend(fancybox=False, edgecolor='0.6', framealpha=1, fontsize=6.2, loc='lower right')
 save(fig, 'gnn_vs_tfidf')
 
 # ---------- Fig: placeholder fingerprints in benign windows ----------

@@ -43,7 +43,7 @@ def cell(det, src, m):
 
 def table(det, label, caption):
     lines = ['\\begin{table}[t]', '\\centering', f'\\caption{{{caption}}}', f'\\label{{{label}}}',
-             '\\scriptsize', '\\setlength{\\tabcolsep}{3pt}',
+             '\\scriptsize', '\\setlength{\\tabcolsep}{2.4pt}',
              '\\begin{tabular}{l' + 'c' * len(METRICS) + '}', '\\toprule',
              'Trained on & ' + ' & '.join(n for _, n in METRICS) + ' \\\\', '\\midrule']
     for i, (src, name) in enumerate(ROWS):
@@ -68,15 +68,16 @@ def main_cells(det, src):
 
 
 lines = ['\\begin{table}[t]', '\\centering',
-         '\\caption{Results on real attacks, mean over six test rounds; $\\pm$ is the 95\\% confidence interval. False alarms are the share of real normal windows that are flagged. ``Added\'\' is the AUPRC when the logs in that row are added to all real logs. The second row uses only the real windows the twins were written from.}',
-         '\\label{tab:main}', '\\footnotesize', '\\setlength{\\tabcolsep}{2.2pt}',
-         '\\begin{tabular}{lccc@{\\hspace{9pt}}ccc}', '\\toprule',
-         ' & \\multicolumn{3}{c}{Word-based detectors} & \\multicolumn{3}{c}{Graph detector} \\\\',
+         '\\caption{Results on real attacks, mean over six test rounds; $\\pm$ is the 95\\% confidence interval. ``Alone\'\': the detector is trained only on the set in that row. ``+ all real\'\': it is trained on all real windows plus that set, so the row of the real seed windows shows the effect of adding copies. False alarms (FA) are the share of real normal windows that are flagged.}',
+         '\\label{tab:main}', '\\footnotesize', '\\setlength{\\tabcolsep}{2.4pt}',
+         '\\begin{tabular}{lccc@{\\hspace{10pt}}ccc}', '\\toprule',
+         ' & \\multicolumn{3}{c}{TF-IDF detectors} & \\multicolumn{3}{c}{GraphSAGE detector} \\\\',
          '\\cmidrule(lr){2-4}\\cmidrule(lr){5-7}',
-         'Trained on & ' + ' & '.join(['AUPRC & False alarms & Added'] * 2) + ' \\\\', '\\midrule']
+         ' & \\multicolumn{2}{c}{Alone} & + all real & \\multicolumn{2}{c}{Alone} & + all real \\\\',
+         'Training set & ' + ' & '.join(['AUPRC & FA & AUPRC'] * 2) + ' \\\\', '\\midrule']
 for src, name in ROWS:
     if src.startswith('real +'): continue
-    name = {'real': 'All real logs', 'Real seeds': 'Same real windows'}.get(src, name.replace(' twins', ''))
+    name = {'real': 'All real windows', 'Real seeds': 'Real seed windows'}.get(src, name)
     lines.append(name + ' & ' + main_cells('LR/RF/XGB', src) + ' & ' + main_cells('graph', src) + ' \\\\')
     if src == 'Real seeds': lines.append('\\midrule')
 lines += ['\\bottomrule', '\\end{tabular}', '\\end{table}']

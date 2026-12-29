@@ -95,8 +95,8 @@ for ax in axes:
 from matplotlib.lines import Line2D
 h = [Line2D([], [], color=C['gpt'], lw=1.1, label='GPT-4.1-mini \u2192 GPT-4.1'),
      Line2D([], [], color=C['qwen'], lw=1.1, label='Qwen 2.5 7B \u2192 72B'),
-     Line2D([], [], color='#555555', lw=1.1, marker='o', ms=3, label='word-based detector'),
-     Line2D([], [], color='#555555', lw=1.1, ls='--', marker='s', ms=3, label='graph detector'),
+     Line2D([], [], color='#555555', lw=1.1, marker='o', ms=3, label='TF-IDF detectors'),
+     Line2D([], [], color='#555555', lw=1.1, ls='--', marker='s', ms=3, label='GraphSAGE'),
      Line2D([], [], color=C['gpt'], ls='', marker='*', ms=6, label='GPT-5-mini (reasoning)')]
 fig.legend(handles=h, ncol=3, fancybox=False, edgecolor='0.6', framealpha=1, loc='lower center', bbox_to_anchor=(0.5, 0.98),
            handlelength=2.2, columnspacing=1.0, fontsize=6.2)

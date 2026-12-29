@@ -20,65 +20,20 @@
 \makeatother
 \begin{document}
 \normalsize
-% Line drawings, no boxes. Edit the \pic positions and the labels; everything is plain TikZ.
-\begin{tikzpicture}[x=1cm, y=1cm, line width=0.7pt, font=\rmfamily\small,
-  arr/.style={->, >={Straight Barb[length=1.3mm]}, line width=0.5pt},
-  lab/.style={align=center, inner sep=1.5pt},
-  % a desktop computer
-  pc/.pic={
-    \draw[fill=white] (-0.45,-0.22) rectangle (0.45,0.40);
-    \draw (-0.38,-0.14) rectangle (0.38,0.33);
-    \draw (-0.09,-0.22) -- (-0.13,-0.38) (0.09,-0.22) -- (0.13,-0.38) (-0.27,-0.38) -- (0.27,-0.38);
-  },
-  % one log page with lines of text
-  page/.pic={
-    \draw[fill=white] (-0.31,-0.42) -- (-0.31,0.42) -- (0.15,0.42) -- (0.31,0.26) -- (0.31,-0.42) -- cycle;
-    \draw (0.15,0.42) -- (0.15,0.26) -- (0.31,0.26);
-    \foreach \y/\e in {0.12/0.2,0/0.1,-0.12/0.2,-0.24/0.02} \draw[line width=0.4pt] (-0.2,\y) -- (\e,\y);
-  },
-  pages/.pic={ \pic at (0.16,0.12) {page}; \pic at (0.08,0.06) {page}; \pic at (0,0) {page}; },
-  % a chip
-  chip/.pic={
-    \foreach \t in {-0.24,-0.08,0.08,0.24} {
-      \draw (\t,0.36) -- (\t,0.49) (\t,-0.36) -- (\t,-0.49) (0.36,\t) -- (0.49,\t) (-0.36,\t) -- (-0.49,\t); }
-    \draw[fill=white] (-0.36,-0.36) rectangle (0.36,0.36);
-    \node[font=\rmfamily\small] at (0,0) {LLM};
-  },
-  % a magnifying glass over log lines
-  lens/.pic={
-    \draw[line width=1.8pt] (0.21,-0.21) -- (0.46,-0.46);
-    \draw[fill=white] (0,0) circle (0.3);
-    \foreach \y/\w in {0.1/0.17,0/0.2,-0.1/0.17} \draw[line width=0.4pt] (-\w,\y) -- (\w,\y);
-  }]
-
-% top row
-\pic at (0.45,0.42) {pc};
-\pic at (1.02,0.0) {pc};
-\node[lab, anchor=north] at (0.75,-0.45) {two Windows hosts\\(ATLASv2)};
-\pic at (4.45,0.1) {pages};
-\node[lab, anchor=north west] at (4.95,-0.12) {real windows};
-\pic at (7.75,0.15) {chip};
-\node[lab, anchor=north] at (7.75,-0.42) {seven models (RQ5)};
-\pic at (11.1,0.1) {pages};
-\node[lab, anchor=north west] at (11.55,-0.12) {twins};
-
-\draw[arr] (1.55,0.15) -- node[lab, above] {Sysmon and\\Security logs} node[lab, below] {cut into 2 min} (3.95,0.15);
-\draw[arr] (5.05,0.15) -- node[lab, above] {582 seeds} (7.15,0.15);
-\draw[arr] (8.35,0.15) -- node[lab, above] {one twin\\per seed} (10.65,0.15);
-\draw[arr, <->] (4.55,0.75) -- (4.55,1.35) -- node[lab, above] {compare content and process chains (RQ1, RQ2)} (11.2,1.35) -- (11.2,0.75);
-
-% bottom row
-\pic at (4.45,-3.1) {page};
-\node[lab, anchor=north] at (4.45,-3.6) {held-out exploit group\\and later normal days};
-\pic at (7.75,-3.05) {lens};
-\node[lab, anchor=north] at (7.75,-3.6) {word-based and\\graph detectors};
-\draw[arr] (4.45,-0.45) -- node[lab, left] {hold out one\\exploit group\\(six rounds)} (4.45,-2.6);
-\draw[arr] (4.85,-0.6) -- (7.35,-2.7);
-\node[lab, anchor=west, align=left] at (6.45,-1.4) {train on all real windows,\\or only on the seeds};
-\draw[arr] (10.75,-0.6) -- (8.2,-2.75);
-\node[lab, anchor=west, align=left] at (9.75,-1.85) {train on twins};
-\draw[arr] (4.9,-3.1) -- node[lab, above] {test} (7.3,-3.1);
-\draw[arr] (8.3,-3.1) -- node[lab, above, pos=0.55] {alerts} (9.7,-3.1);
-\node[lab, anchor=west, align=left] at (9.75,-3.1) {attacks caught (RQ3)\\false alarms (RQ4)};
+\begin{tikzpicture}[x=1cm, y=1cm, font=\rmfamily\small, line width=0.5pt,
+  b/.style={draw, align=center, inner sep=3pt, minimum height=9mm},
+  a/.style={->, >={Straight Barb[length=1.3mm]}}]
+\node[b, text width=25mm] (log) at (0,0) {ATLASv2 logs,\\two Windows hosts};
+\node[b, text width=25mm] (win) at (0,-1.65) {6,139 windows\\of two minutes};
+\node[b, text width=24mm] (tr) at (3.9,0) {Training pool:\\five exploit groups,\\Jul 15--17};
+\node[b, text width=24mm, fill=black!12] (te) at (3.9,-1.65) {Test set (real only):\\held-out group,\\Jul 18--19};
+\node[b, text width=21mm] (llm) at (7.35,0) {Seven LLMs\\write one twin\\per seed};
+\node[b, text width=24mm] (fit) at (10.75,0) {Train detectors on\\five training sets\\(Sect.~5)};
+\node[b, text width=24mm] (ev) at (10.75,-1.65) {Test detectors:\\attacks, false alarms\\(RQ3--RQ5)};
+\node[b, text width=31mm] (chk) at (7.35,1.3) {Checker, comparison\\with seeds (RQ1, RQ2)};
+\draw[a] (log) -- (win); \draw[a] (win.east) -- ++(0.45,0) |- (tr.west); \draw[a] (win) -- (te);
+\draw[a] (tr) -- node[above, font=\rmfamily\scriptsize] {seeds} (llm); \draw[a] (llm) -- node[above, font=\rmfamily\scriptsize] {twins} (fit);
+\draw[a] (llm) -- (chk); \draw[a] (tr.north) -- ++(0,1.4) -| node[pos=0.25, above, font=\rmfamily\scriptsize] {real windows} (fit.north);
+\draw[a] (fit) -- (ev); \draw[a] (te) -- node[above, font=\rmfamily\scriptsize] {never used for training in this round} (ev);
 \end{tikzpicture}
 \end{document}
