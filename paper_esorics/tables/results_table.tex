@@ -1,28 +1,27 @@
 \begin{table}[t]
 \centering
-\caption{Detection results on real attacks (mean and 95\% CI over six rounds).}
+\caption{Detection of real attacks, averaged over the six test rounds.}
 \label{tab:main}
 \footnotesize
-\setlength{\tabcolsep}{2.4pt}
-\begin{tabular}{lccc@{\hspace{10pt}}ccc}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{lcccc}
 \toprule
- & \multicolumn{3}{c}{TF-IDF detectors} & \multicolumn{3}{c}{GraphSAGE detector} \\
-\cmidrule(lr){2-4}\cmidrule(lr){5-7}
- & \multicolumn{2}{c}{Alone} & + all real & \multicolumn{2}{c}{Alone} & + all real \\
-Training set & AUPRC & FA & AUPRC & AUPRC & FA & AUPRC \\
+ & \multicolumn{2}{c}{Finds attacks (AUPRC, $\uparrow$)} & \multicolumn{2}{c}{False alarms ($\downarrow$)} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Detector trained on & TF-IDF & GraphSAGE & TF-IDF & GraphSAGE \\
 \midrule
-All real windows & 0.80{\tiny$\pm$0.09} & 0.04\% & -- & 0.86{\tiny$\pm$0.08} & 0.13\% & -- \\
-Real seed windows & 0.55{\tiny$\pm$0.12} & 0.93\% & 0.77 & 0.65{\tiny$\pm$0.07} & 0.45\% & 0.89 \\
+All real windows & 0.80 & 0.86 & 0.04\% & 0.13\% \\
+Real seed windows & 0.55 & 0.65 & 0.93\% & 0.45\% \\
 \midrule
-Mistral 7B twins & 0.33{\tiny$\pm$0.09} & 2.0\% & 0.77 & 0.35{\tiny$\pm$0.07} & 0.35\% & 0.90 \\
-Foundation-Sec 8B twins & 0.27{\tiny$\pm$0.09} & 2.9\% & 0.77 & 0.40{\tiny$\pm$0.06} & 1.8\% & 0.92 \\
-Qwen 7B twins & 0.35{\tiny$\pm$0.09} & 7.6\% & 0.77 & 0.44{\tiny$\pm$0.06} & 1.1\% & 0.90 \\
-Qwen 72B twins & 0.35{\tiny$\pm$0.09} & 9.7\% & 0.78 & 0.41{\tiny$\pm$0.10} & 1.7\% & 0.91 \\
-GPT-4.1-mini twins & 0.25{\tiny$\pm$0.06} & 29.0\% & 0.77 & 0.41{\tiny$\pm$0.09} & 1.3\% & 0.90 \\
-GPT-4.1 twins & 0.24{\tiny$\pm$0.07} & 48.9\% & 0.77 & 0.41{\tiny$\pm$0.05} & 12.6\% & 0.91 \\
-GPT-5-mini twins & 0.18{\tiny$\pm$0.05} & 51.9\% & 0.76 & 0.33{\tiny$\pm$0.09} & 9.5\% & 0.92 \\
-GPT-4.1-mini + judge twins & 0.28{\tiny$\pm$0.08} & 12.0\% & 0.77 & 0.44{\tiny$\pm$0.04} & 2.6\% & 0.91 \\
-GPT-5-mini + agents twins & 0.17{\tiny$\pm$0.07} & 57.0\% & 0.78 & 0.33{\tiny$\pm$0.06} & 8.7\% & 0.91 \\
+Mistral 7B twins & 0.33 & 0.35 & 2.0\% & 0.35\% \\
+Foundation-Sec 8B twins & 0.27 & 0.40 & 2.9\% & 1.8\% \\
+Qwen 7B twins & 0.35 & 0.44 & 7.6\% & 1.1\% \\
+Qwen 72B twins & 0.35 & 0.41 & 9.7\% & 1.7\% \\
+GPT-4.1-mini twins & 0.25 & 0.41 & 29.0\% & 1.3\% \\
+GPT-4.1 twins & 0.24 & 0.41 & 48.9\% & 12.6\% \\
+GPT-5-mini twins & 0.18 & 0.33 & 51.9\% & 9.5\% \\
+GPT-4.1-mini + judge twins & 0.28 & 0.44 & 12.0\% & 2.6\% \\
+GPT-5-mini + agents twins & 0.17 & 0.33 & 57.0\% & 8.7\% \\
 \bottomrule
 \end{tabular}
 \end{table}

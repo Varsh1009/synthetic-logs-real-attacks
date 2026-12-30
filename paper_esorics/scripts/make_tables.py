@@ -68,17 +68,17 @@ def main_cells(det, src):
 
 
 lines = ['\\begin{table}[t]', '\\centering',
-         '\\caption{Detection results on real attacks (mean and 95\\% CI over six rounds).}',
-         '\\label{tab:main}', '\\footnotesize', '\\setlength{\\tabcolsep}{2.4pt}',
-         '\\begin{tabular}{lccc@{\\hspace{10pt}}ccc}', '\\toprule',
-         ' & \\multicolumn{3}{c}{TF-IDF detectors} & \\multicolumn{3}{c}{GraphSAGE detector} \\\\',
-         '\\cmidrule(lr){2-4}\\cmidrule(lr){5-7}',
-         ' & \\multicolumn{2}{c}{Alone} & + all real & \\multicolumn{2}{c}{Alone} & + all real \\\\',
-         'Training set & ' + ' & '.join(['AUPRC & FA & AUPRC'] * 2) + ' \\\\', '\\midrule']
+         '\\caption{Detection of real attacks, averaged over the six test rounds.}',
+         '\\label{tab:main}', '\\footnotesize', '\\setlength{\\tabcolsep}{4.5pt}',
+         '\\begin{tabular}{lcccc}', '\\toprule',
+         ' & \\multicolumn{2}{c}{Finds attacks (AUPRC, $\\uparrow$)} & \\multicolumn{2}{c}{False alarms ($\\downarrow$)} \\\\',
+         '\\cmidrule(lr){2-3}\\cmidrule(lr){4-5}',
+         'Detector trained on & TF-IDF & GraphSAGE & TF-IDF & GraphSAGE \\\\', '\\midrule']
 for src, name in ROWS:
     if src.startswith('real +'): continue
     name = {'real': 'All real windows', 'Real seeds': 'Real seed windows'}.get(src, name)
-    lines.append(name + ' & ' + main_cells('LR/RF/XGB', src) + ' & ' + main_cells('graph', src) + ' \\\\')
+    c = [f"{mean.loc[(d, src), 'AUPRC']:.2f}" for d in ('LR/RF/XGB', 'graph')] + [share(mean.loc[(d, src), 'FPR']) for d in ('LR/RF/XGB', 'graph')]
+    lines.append(name + ' & ' + ' & '.join(c) + ' \\\\')
     if src == 'Real seeds': lines.append('\\midrule')
 lines += ['\\bottomrule', '\\end{tabular}', '\\end{table}']
 (out / 'results_table.tex').write_text('\n'.join(lines) + '\n')
