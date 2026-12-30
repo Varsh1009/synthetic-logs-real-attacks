@@ -74,20 +74,15 @@ def barlabels(ax, bars, fmt='{:.2f}', dy=0.01):
         ax.text(b.get_x() + b.get_width() / 2, b.get_height() + dy, fmt.format(b.get_height()),
                 ha='center', va='bottom', fontsize=6.3)
 
-# ---------- Fig: RQ1 fidelity (two panels) ----------
-fig, (l, r) = plt.subplots(1, 2, figsize=(4.8, 1.55), gridspec_kw={'width_ratios': [1.35, 2]})
-k = list(NOTEBOOK['auc_attack']); v = [NOTEBOOK['auc_attack'][x] for x in k]
-bs = l.bar(range(3), v, color=[C['gpt'], C['mistral'], C['qwen']], width=.62)
-l.axhline(.5, ls='--', lw=.7, color='k'); l.text(2.6, .5, "coin flip\n(0.5)", fontsize=6, ha='left', va='center', clip_on=False)
-barlabels(l, bs, '{:.3f}'); l.set_ylim(0, 1.22); l.set_xticks(range(3), ['GPT', 'Mistral', 'Qwen'])
-l.set_ylabel('ROC-AUC'); l.text(-0.02, 1.02, '(a)', transform=l.transAxes, ha='right', va='bottom', fontsize=7)
+# ---------- Fig: RQ1 overlap with real logs (one panel; the real-or-twin ROC-AUC is 1.00 and is given in the text) ----------
+fig, r = plt.subplots(figsize=(W1, 1.45))
 k = list(NOTEBOOK['jaccard']); v = [NOTEBOOK['jaccard'][x] for x in k]
 col = [C['real'], C['gpt'], C['qwen'], C['mistral'], C['old'], C['old'], C['old']]
 r.barh(range(len(k)), v, color=col, height=.65)
 for i, x in enumerate(v): r.text(x + .006, i, f'{x:.2f}', va='center', fontsize=6.3)
-r.set_yticks(range(len(k)), ['Real vs real', 'GPT', 'Qwen', 'Mistral', 'EvidenceForge', 'Mordor', 'AIT-LDS']); r.invert_yaxis()
-r.set_xlabel('Jaccard overlap'); r.set_xlim(0, .42); r.text(-0.02, 1.02, '(b)', transform=r.transAxes, ha='right', va='bottom', fontsize=7)
-fig.tight_layout(w_pad=1.0); save(fig, 'rq1_fidelity')
+r.set_yticks(range(len(k)), ['Real vs real', 'GPT-4.1-mini', 'Qwen 2.5 7B', 'Mistral 7B', 'EvidenceForge', 'Mordor', 'AIT-LDS']); r.invert_yaxis()
+r.set_xlabel('Jaccard overlap with real normal windows'); r.set_xlim(0, .42)
+fig.tight_layout(); save(fig, 'rq1_fidelity')
 
 # ---------- Fig: RQ2 structure + error profile ----------
 twin_files = {'mistral': 'mistral_7b/twins.jsonl', 'qwen': 'qwen2.5_7b/twins.jsonl', 'gpt': 'gpt-4.1-mini/twins.jsonl'}

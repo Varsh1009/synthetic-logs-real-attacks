@@ -3,15 +3,15 @@ We answer the five research questions in turn, from how twins look (RQ1, RQ2) to
 \subsection{RQ1: Can Twins Be Distinguished from Real Logs?}
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.68\textwidth]{figures/rq1_fidelity.pdf}
-\caption{Fidelity of twins: (a) real-or-twin classifier, (b) overlap with real logs.}
+\includegraphics[width=0.6\textwidth]{figures/rq1_fidelity.pdf}
+\caption{Overlap of twins and published datasets with real logs.}
 \label{fig:rq1}
 \end{figure}
 To test whether twins can be told apart from real windows, we train a logistic regression on the word lists to separate twins from real windows. We use five-fold cross-validation, and a twin and its real window always stay in the same fold. We also measure how much content the twins share with real normal windows, as the mean Jaccard overlap of program names, parent--child pairs, sequences of three events and command-line words.
 
-The classifier separates twins from real windows almost perfectly. For GPT-4.1-mini, Mistral 7B and Qwen 7B, its ROC-AUC on attack windows is 1.000 (Fig.~\ref{fig:rq1}a), where 0.5, the dashed line, would mean that it is guessing. The other four models are no harder to spot, with values of 0.994 or higher, and on normal windows every model gives 1.000. Even with only the attacker's events left in a window, the values are 0.97--1.00.
+The classifier separates twins from real windows almost perfectly. For GPT-4.1-mini, Mistral 7B and Qwen 7B, its ROC-AUC on attack windows is 1.000, where 0.5 would mean that it is guessing. The other four models are no harder to spot, with values of 0.994 or higher, and on normal windows every model gives 1.000. Even with only the attacker's events left in a window, the values are 0.97--1.00.
 
-The twins still share more content with real logs than the published datasets do (Fig.~\ref{fig:rq1}b). Real logs from different days share 0.35, the most we can expect. GPT-4.1-mini reaches 0.24, Qwen 7B 0.23 and Mistral 0.12, while EvidenceForge reaches only 0.05. The best model overall is Qwen 72B with 0.29. Mordor scores zero because none of its six normal windows records a process start, and AIT-LDS because it comes from Linux. Overall, twins are closer to real logs than other synthetic sources, but they remain easy to tell apart from them.
+The twins still share more content with real logs than the published datasets do (Fig.~\ref{fig:rq1}). Real logs from different days share 0.35, the most we can expect. GPT-4.1-mini reaches 0.24, Qwen 7B 0.23 and Mistral 0.12, while EvidenceForge reaches only 0.05. The best model overall is Qwen 72B with 0.29. Mordor scores zero because none of its six normal windows records a process start, and AIT-LDS because it comes from Linux. Overall, twins are closer to real logs than other synthetic sources, but they remain easy to tell apart from them.
 
 \subsection{RQ2: Do Twins Preserve the Attack Process Links?}
 \begin{figure}[t]
