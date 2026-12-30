@@ -119,20 +119,15 @@ r.legend(fancybox=False, edgecolor='0.6', framealpha=1, fontsize=6.3, loc='cente
 fig.tight_layout(w_pad=.8); save(fig, 'rq2_structure')
 
 # ---------- Fig: RQ3 transfer by round (full width) ----------
-fig, (l, r) = plt.subplots(1, 2, figsize=(4.8, 2.0), gridspec_kw={'width_ratios': [2.6, 1.3]})
+fig, l = plt.subplots(figsize=(2.9, 2.2))
 R = NOTEBOOK['rounds']; w = .165
-R = {'All real windows': R['Real'], 'Real seed windows': list(_pr.loc['Real seeds']), **{f'{k} twins': v for k, v in R.items() if k != 'Real'}}
+R = {'All real windows': R['Real'], 'Real seed windows': list(_pr.loc['Real seeds']), **{f'{ {"Mistral": "Mistral 7B", "Qwen": "Qwen 2.5 7B", "GPT": "GPT-4.1-mini"}[k]} twins': v for k, v in R.items() if k != 'Real'}}
 for i, (name, cc) in enumerate(zip(R, [C['real'], '#aec7e8', C['mistral'], C['qwen'], C['gpt']])):
     l.bar([x + (i - 2) * w for x in range(6)], R[name], width=w, color=cc, label=name)
-l.set_xticks(range(6), [f'G{i}' for i in range(1, 7)]); l.set_ylim(0, 1)
-l.set_ylabel('AUPRC'); l.set_xlabel('Held-out exploit group'); l.legend(ncol=3, fancybox=False, edgecolor='0.6', framealpha=1, loc='lower left', bbox_to_anchor=(0, 1.1), fontsize=6.6, handlelength=1, columnspacing=.8)
-l.text(-0.02, 1.07, '(a)', transform=l.transAxes, ha='right', va='bottom', fontsize=7)
-k = list(NOTEBOOK['existing']); v = [NOTEBOOK['existing'][x] for x in k]
-bs = r.bar(range(4), v, color=C['old'], width=.6); barlabels(r, bs, '{:.2f}', .005)
-for src, cc, lab in [('real', C['real'], 'all real windows'), ('Real seeds', '#5b8db8', 'real seed windows')]:
-    v_ = _pr.loc[src].mean(); r.axhline(v_, color=cc, lw=.8, ls='--'); r.text(3.4, v_ + .02, f'{lab} {v_:.2f}', ha='right', fontsize=6, color=cc)
-r.set_xticks(range(4), ['EF', 'Mordor', 'CAM\n+real', 'AIT\n+real'], fontsize=5.8); r.set_ylim(0, 1); l.set_yticks([0, .2, .4, .6, .8, 1]); r.text(-0.02, 1.07, '(b)', transform=r.transAxes, ha='right', va='bottom', fontsize=7)
-fig.tight_layout(w_pad=1.2); save(fig, 'rq3_rounds')
+l.set_xticks(range(6), [f'G{i}' for i in range(1, 7)]); l.set_ylim(0, 1); l.set_yticks([0, .2, .4, .6, .8, 1])
+l.set_ylabel('AUPRC (TF-IDF)'); l.set_xlabel('Test round')
+l.legend(ncol=2, fancybox=False, edgecolor='0.6', framealpha=1, loc='lower left', bbox_to_anchor=(-0.02, 1.02), fontsize=5.6, handlelength=1, columnspacing=.6, borderaxespad=0)
+fig.tight_layout(); save(fig, 'rq3_rounds')
 
 # ---------- Fig: attack-day GNN per round ----------
 # graph-detector numbers come from the 10-seed full-metrics rerun (evaluation/run_full_metrics.py)
@@ -149,14 +144,15 @@ save(fig, 'attackday')
 # ---------- Fig: scarcity (GNN) ----------
 s = pd.read_csv(Path(a.results) / 'gnn_scarcity_final.csv'); s = s[(s.detector == 'gnn') & (~s.masked)]
 m = s.groupby(['train_on', 'k']).AUPRC.mean().unstack()
+m = m[[k_ for k_ in m.columns if k_ <= 5]]   # the paper covers 1 to 5 real attacks
 own = m.loc[[i for i in m.index if 'own twins' in i and 'prompt' not in i]]
-fig, ax = plt.subplots(figsize=(W1, 1.6)); ks = list(m.columns)
-ax.plot(range(4), m.loc['real k'], color=C['old'], marker='o', ms=3, lw=1.1, label='k real attacks only')
-ax.plot(range(4), m.loc['real k + copies (oversample)'], color=C['copy'], marker='s', ms=3, lw=1.1, label='+ copies of them')
-ax.plot(range(4), own.mean(), color=C['mistral'], marker='^', ms=3, lw=1.1, label='+ their own twins (mean of 3 LLMs)')
-ax.fill_between(range(4), own.min(), own.max(), color=C['mistral'], alpha=.15, lw=0)
-ax.set_xticks(range(4), [f'k={x}' for x in ks]); ax.set_ylabel('Graph detector AUPRC'); ax.set_ylim(0, .8)
-ax.set_xlabel('Real attack windows available for training'); ax.legend(fancybox=False, edgecolor='0.6', framealpha=1, fontsize=6.2, loc='upper left')
+fig, ax = plt.subplots(figsize=(2.0, 1.7)); ks = list(m.columns)
+ax.plot(range(len(ks)), m.loc['real k'], color=C['old'], marker='o', ms=3, lw=1.1, label='real attacks only')
+ax.plot(range(len(ks)), m.loc['real k + copies (oversample)'], color=C['copy'], marker='s', ms=3, lw=1.1, label='+ copies of them')
+ax.plot(range(len(ks)), own.mean(), color=C['mistral'], marker='^', ms=3, lw=1.1, label='+ their twins')
+ax.fill_between(range(len(ks)), own.min(), own.max(), color=C['mistral'], alpha=.15, lw=0)
+ax.set_xticks(range(len(ks)), [str(x) for x in ks]); ax.set_ylabel('GraphSAGE AUPRC'); ax.set_ylim(0, .85)
+ax.set_xlabel('Real attack windows'); ax.legend(fancybox=False, edgecolor='0.6', framealpha=1, fontsize=5.6, loc='upper left', handlelength=1.4)
 save(fig, 'scarcity')
 
 # ---------- Fig: RQ3 robustness, both checks in one figure (attack days only | few real attacks) ----------
@@ -168,11 +164,11 @@ l.set_xticks(range(6), list(g.columns)); l.set_ylim(.3, 1.02); l.set_xlabel('Hel
 l.set_ylabel('AUPRC, attack days only')
 l.legend(ncol=2, fancybox=False, edgecolor='0.6', framealpha=1, fontsize=6, loc='lower center', handlelength=1.4, columnspacing=.8)
 l.text(-0.02, 1.03, '(a)', transform=l.transAxes, ha='right', va='bottom', fontsize=7)
-r.plot(range(4), m.loc['real k'], color=C['old'], marker='o', ms=3, lw=1.1, label='$k$ real only')
-r.plot(range(4), m.loc['real k + copies (oversample)'], color=C['copy'], marker='s', ms=3, lw=1.1, label='+ copies')
-r.plot(range(4), own.mean(), color='#333333', marker='^', ms=3, lw=1.1, label='+ their twins (3 LLMs)')
-r.fill_between(range(4), own.min(), own.max(), color='#333333', alpha=.12, lw=0)
-r.set_xticks(range(4), [str(x) for x in ks]); r.set_ylim(0, .8)
+r.plot(range(len(ks)), m.loc['real k'], color=C['old'], marker='o', ms=3, lw=1.1, label='$k$ real only')
+r.plot(range(len(ks)), m.loc['real k + copies (oversample)'], color=C['copy'], marker='s', ms=3, lw=1.1, label='+ copies')
+r.plot(range(len(ks)), own.mean(), color='#333333', marker='^', ms=3, lw=1.1, label='+ their twins (3 LLMs)')
+r.fill_between(range(len(ks)), own.min(), own.max(), color='#333333', alpha=.12, lw=0)
+r.set_xticks(range(len(ks)), [str(x) for x in ks]); r.set_ylim(0, .8)
 r.set_xlabel('Real attack windows, $k$'); r.set_ylabel('AUPRC')
 r.legend(fancybox=False, edgecolor='0.6', framealpha=1, fontsize=6, loc='upper left', handlelength=1.4)
 r.text(-0.02, 1.03, '(b)', transform=r.transAxes, ha='right', va='bottom', fontsize=7)
