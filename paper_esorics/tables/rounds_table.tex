@@ -2,20 +2,20 @@
 \centering
 \caption{AUPRC in each test round.}
 \label{tab:rounds}
-\scriptsize
-\setlength{\tabcolsep}{2.4pt}
-\begin{tabular}{lccccccccc}
+\footnotesize
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{lcccc@{\hspace{8pt}}ccc}
 \toprule
- & & Test & Share of & \multicolumn{3}{c}{TF-IDF detectors} & \multicolumn{3}{c}{GraphSAGE detector} \\
-\cmidrule(lr){5-7}\cmidrule(lr){8-10}
-Round & Attacks & windows & attacks & All real & Real seeds & Twins & All real & Real seeds & Twins \\
+ & & \multicolumn{3}{c}{TF-IDF detectors} & \multicolumn{3}{c}{GraphSAGE detector} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Round & Attacks & All real & Real seeds & Best twins & All real & Real seeds & Best twins \\
 \midrule
-G1 & 13 & 2,368 & 0.55\% & 0.66 & 0.36 & 0.12--0.26 & 0.78 & 0.53 & 0.23--0.40 \\
-G2 & 12 & 2,345 & 0.51\% & 0.79 & 0.54 & 0.19--0.44 & 0.90 & 0.66 & 0.26--0.43 \\
-G3 & 12 & 2,340 & 0.51\% & 0.73 & 0.51 & 0.20--0.38 & 0.75 & 0.60 & 0.33--0.41 \\
-G4 & 18 & 2,343 & 0.77\% & 0.86 & 0.68 & 0.25--0.48 & 0.87 & 0.69 & 0.43--0.55 \\
-G5 & 6 & 2,328 & 0.26\% & 0.91 & 0.59 & 0.20--0.34 & 0.92 & 0.69 & 0.29--0.42 \\
-G6 & 7 & 2,332 & 0.30\% & 0.85 & 0.60 & 0.14--0.29 & 0.93 & 0.69 & 0.38--0.51 \\
+G1 & 13 & 0.66 & 0.36 & 0.26 & 0.78 & 0.53 & 0.40 \\
+G2 & 12 & 0.79 & 0.54 & 0.44 & 0.90 & 0.66 & 0.43 \\
+G3 & 12 & 0.73 & 0.51 & 0.38 & 0.75 & 0.60 & 0.41 \\
+G4 & 18 & 0.86 & 0.68 & 0.48 & 0.87 & 0.69 & 0.55 \\
+G5 & 6 & 0.91 & 0.59 & 0.34 & 0.92 & 0.69 & 0.42 \\
+G6 & 7 & 0.85 & 0.60 & 0.29 & 0.93 & 0.69 & 0.51 \\
 \bottomrule
 \end{tabular}
 \end{table}

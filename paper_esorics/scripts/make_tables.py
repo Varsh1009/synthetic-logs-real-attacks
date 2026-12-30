@@ -89,15 +89,15 @@ LLM = ['Mistral 7B', 'Foundation-Sec 8B', 'Qwen 2.5 7B', 'Qwen 2.5 72B', 'GPT-4.
 TESTS = {'G1': (13, 2368), 'G2': (12, 2345), 'G3': (12, 2340), 'G4': (18, 2343), 'G5': (6, 2328), 'G6': (7, 2332)}   # common.real_fold
 lines = ['\\begin{table}[h]', '\\centering',
          '\\caption{AUPRC in each test round.}',
-         '\\label{tab:rounds}', '\\scriptsize', '\\setlength{\\tabcolsep}{2.4pt}', '\\begin{tabular}{lccccccccc}', '\\toprule',
-         ' & & Test & Share of & \\multicolumn{3}{c}{TF-IDF detectors} & \\multicolumn{3}{c}{GraphSAGE detector} \\\\',
-         '\\cmidrule(lr){5-7}\\cmidrule(lr){8-10}',
-         'Round & Attacks & windows & attacks & All real & Real seeds & Twins & All real & Real seeds & Twins \\\\', '\\midrule']
+         '\\label{tab:rounds}', '\\footnotesize', '\\setlength{\\tabcolsep}{3.6pt}', '\\begin{tabular}{lcccc@{\\hspace{8pt}}ccc}', '\\toprule',
+         ' & & \\multicolumn{3}{c}{TF-IDF detectors} & \\multicolumn{3}{c}{GraphSAGE detector} \\\\',
+         '\\cmidrule(lr){3-5}\\cmidrule(lr){6-8}',
+         'Round & Attacks & All real & Real seeds & Best twins & All real & Real seeds & Best twins \\\\', '\\midrule']
 for f, (n, m) in TESTS.items():
-    c = [f, str(n), f'{m:,}', f'{100 * n / m:.2f}\\%']
+    c = [f, str(n)]
     for d in ('LR/RF/XGB', 'graph'):
         v = [pr[(d, g, f)] for g in LLM]
-        c += [f"{pr[(d, 'real', f)]:.2f}", f"{pr[(d, 'Real seeds', f)]:.2f}", f'{min(v):.2f}--{max(v):.2f}']
+        c += [f"{pr[(d, 'real', f)]:.2f}", f"{pr[(d, 'Real seeds', f)]:.2f}", f'{max(v):.2f}']
     lines.append(' & '.join(c) + ' \\\\')
 lines += ['\\bottomrule', '\\end{tabular}', '\\end{table}']
 (out / 'rounds_table.tex').write_text('\n'.join(lines) + '\n')
