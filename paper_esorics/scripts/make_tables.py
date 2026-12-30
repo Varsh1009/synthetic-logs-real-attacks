@@ -68,7 +68,7 @@ def main_cells(det, src):
 
 
 lines = ['\\begin{table}[t]', '\\centering',
-         '\\caption{Results on real attacks, mean over six test rounds with 95\\% confidence intervals. Alone: trained only on the set in that row. + all real: trained on all real windows plus that set. FA: false alarms on real normal windows.}',
+         '\\caption{Detection results on real attacks (mean and 95\\% CI over six rounds).}',
          '\\label{tab:main}', '\\footnotesize', '\\setlength{\\tabcolsep}{2.4pt}',
          '\\begin{tabular}{lccc@{\\hspace{10pt}}ccc}', '\\toprule',
          ' & \\multicolumn{3}{c}{TF-IDF detectors} & \\multicolumn{3}{c}{GraphSAGE detector} \\\\',
@@ -88,7 +88,7 @@ wm = pd.read_csv(fm / 'words_all_metrics.csv')
 LLM = ['Mistral 7B', 'Foundation-Sec 8B', 'Qwen 2.5 7B', 'Qwen 2.5 72B', 'GPT-4.1-mini', 'GPT-4.1', 'GPT-5-mini']
 TESTS = {'G1': (13, 2368), 'G2': (12, 2345), 'G3': (12, 2340), 'G4': (18, 2343), 'G5': (6, 2328), 'G6': (7, 2332)}   # common.real_fold
 lines = ['\\begin{table}[h]', '\\centering',
-         '\\caption{AUPRC in each test round. Twins: lowest and highest of the seven LLMs.}',
+         '\\caption{AUPRC in each test round.}',
          '\\label{tab:rounds}', '\\scriptsize', '\\setlength{\\tabcolsep}{2.4pt}', '\\begin{tabular}{lccccccccc}', '\\toprule',
          ' & & Test & Share of & \\multicolumn{3}{c}{TF-IDF detectors} & \\multicolumn{3}{c}{GraphSAGE detector} \\\\',
          '\\cmidrule(lr){5-7}\\cmidrule(lr){8-10}',
