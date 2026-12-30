@@ -69,11 +69,11 @@ def main_cells(det, src):
 
 lines = ['\\begin{table}[t]', '\\centering',
          '\\caption{Detection of real attacks, averaged over the six test rounds.}',
-         '\\label{tab:main}', '\\footnotesize', '\\setlength{\\tabcolsep}{4.5pt}',
+         '\\label{tab:main}', '\\footnotesize', '\\setlength{\\tabcolsep}{1.8pt}',
          '\\begin{tabular}{lcccc}', '\\toprule',
          ' & \\multicolumn{2}{c}{Finds attacks (AUPRC, $\\uparrow$)} & \\multicolumn{2}{c}{False alarms ($\\downarrow$)} \\\\',
          '\\cmidrule(lr){2-3}\\cmidrule(lr){4-5}',
-         'Detector trained on & TF-IDF & GraphSAGE & TF-IDF & GraphSAGE \\\\', '\\midrule']
+         'Detector trained on & \\shortstack{TF-IDF\\\\{\\scriptsize (LR, RF, XGB)}} & GraphSAGE & \\shortstack{TF-IDF\\\\{\\scriptsize (LR, RF, XGB)}} & GraphSAGE \\\\', '\\midrule']
 for src, name in ROWS:
     if src.startswith('real +'): continue
     name = {'real': 'All real windows', 'Real seeds': 'Real seed windows'}.get(src, name)

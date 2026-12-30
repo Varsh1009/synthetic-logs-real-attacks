@@ -3,12 +3,12 @@
 \caption{Detection of real attacks, averaged over the six test rounds.}
 \label{tab:main}
 \footnotesize
-\setlength{\tabcolsep}{4.5pt}
+\setlength{\tabcolsep}{1.8pt}
 \begin{tabular}{lcccc}
 \toprule
  & \multicolumn{2}{c}{Finds attacks (AUPRC, $\uparrow$)} & \multicolumn{2}{c}{False alarms ($\downarrow$)} \\
 \cmidrule(lr){2-3}\cmidrule(lr){4-5}
-Detector trained on & TF-IDF & GraphSAGE & TF-IDF & GraphSAGE \\
+Detector trained on & \shortstack{TF-IDF\\{\scriptsize (LR, RF, XGB)}} & GraphSAGE & \shortstack{TF-IDF\\{\scriptsize (LR, RF, XGB)}} & GraphSAGE \\
 \midrule
 All real windows & 0.80 & 0.86 & 0.04\% & 0.13\% \\
 Real seed windows & 0.55 & 0.65 & 0.93\% & 0.45\% \\
