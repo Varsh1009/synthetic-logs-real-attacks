@@ -95,16 +95,16 @@ def issue_counts(rows):
             if i: c[i] = c.get(i, 0) + 1
     return c
 groups = {'child before parent': ['child starts before its parent', 'process stops before it starts'],
-          'odd/unmasked user': ['unmasked or odd user'],
-          'bad network dest.': ['bad network destination'],
-          'time errors': ['time outside 0-120', 'times out of order', 'bad time values'],
-          'other format': None}
-fig, (l, r) = plt.subplots(1, 2, figsize=(4.8, 1.6), gridspec_kw={'width_ratios': [1.35, 2.2]})
-k = list(NOTEBOOK['chain']); v = [NOTEBOOK['chain'][x] for x in k]
-bs = l.bar(range(3), v, color=[C['mistral'], C['qwen'], C['gpt']], width=.62); barlabels(l, bs, dy=.003)
-l.set_xticks(range(3), ['Mis.', 'Qwen', 'GPT']); l.set_ylim(0, .135)
-l.set_ylabel('Chain overlap'); l.text(-0.02, 1.02, '(a)', transform=l.transAxes, ha='right', va='bottom', fontsize=7)
-l.text(1, .12, 'exact: 6% / 3% / 0%', ha='center', fontsize=5.6)
+          'odd or unmasked user': ['unmasked or odd user'],
+          'bad network address': ['bad network destination'],
+          'wrong times': ['time outside 0-120', 'times out of order', 'bad time values'],
+          'other': None}
+fig, (l, r) = plt.subplots(1, 2, figsize=(4.8, 1.25), sharey=True, gridspec_kw={'width_ratios': [1.3, 2.2]})
+order = ['GPT-4.1-mini', 'Qwen 2.5 7B', 'Mistral 7B']; v = [NOTEBOOK['chain'][x] for x in order]
+l.barh(range(3), v, color=[C['gpt'], C['qwen'], C['mistral']], height=.6)
+for i, x in enumerate(v): l.text(x + .002, i, f'{x:.2f}', va='center', fontsize=6.3)
+l.set_yticks(range(3), order); l.set_xlim(0, .12); l.set_xlabel('Links shared with seed')
+l.text(-0.02, 1.04, '(a)', transform=l.transAxes, ha='right', va='bottom', fontsize=7)
 pal = ['#1f77b4', '#ff7f0e', '#2ca02c', '#d62728', '#9467bd']
 models = ['gpt', 'qwen', 'mistral']; left = [0] * 3
 for gi, (g, keys) in enumerate(groups.items()):
@@ -114,8 +114,8 @@ for gi, (g, keys) in enumerate(groups.items()):
         vals.append(sum(c.get(x, 0) for x in keys) if keys else sum(c.values()) - named)
     r.barh(range(3), vals, left=left, color=pal[gi], label=g, height=.6)
     left = [p + q for p, q in zip(left, vals)]
-r.set_yticks(range(3), ['GPT', 'Qwen', 'Mistral']); r.set_xlabel('Issues flagged (582 twins each)')
-r.legend(fancybox=False, edgecolor='0.6', framealpha=1, fontsize=6.3, loc='center left', bbox_to_anchor=(1.0, .5), handlelength=1); r.text(-0.02, 1.02, '(b)', transform=r.transAxes, ha='right', va='bottom', fontsize=7)
+r.set_xlabel('Problems found in 582 twins')
+r.legend(fancybox=False, edgecolor='0.6', framealpha=1, fontsize=6.3, loc='center left', bbox_to_anchor=(1.0, .5), handlelength=1); r.text(-0.02, 1.04, '(b)', transform=r.transAxes, ha='right', va='bottom', fontsize=7)
 fig.tight_layout(w_pad=.8); save(fig, 'rq2_structure')
 
 # ---------- Fig: RQ3 transfer by round (full width) ----------
