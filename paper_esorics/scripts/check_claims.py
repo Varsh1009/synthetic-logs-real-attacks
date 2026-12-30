@@ -51,6 +51,10 @@ def swv(mix, col, gens=TWINS): return [100 * sw.loc[(g, mix), col] for g in gens
 A1, A2 = 'GPT-5-mini + agents', 'GPT-5-mini + agents 2'
 def vs_one(a, metric, col): return lambda: pt[(pt.detector == W) & (pt.a == a) & (pt.b == 'GPT-5-mini') & (pt.metric == metric)][col].iloc[0]
 def cgv(thr, src, col): return 100 * cg.loc[(thr, src), col]
+def _scar():
+    d = pd.read_csv(RES / 'gnn_scarcity_final.csv')
+    d = d[(d.detector == 'gnn') & (~d.masked) & (d.k <= 5) & d.train_on.str.startswith('real k + all twins')]
+    return d.groupby(['train_on', 'k']).AUPRC.mean().groupby('train_on').mean()
 CLAIMS = [
     # data and labels (Sec. 4)
     ('attack windows', 68, lambda: la['attack_windows'], 0),
@@ -108,7 +112,10 @@ CLAIMS = [
     ('judge: graph false alarms (%)', 2.6, pct(s(G, J, 'FPR')), 1),
     ('judge: false alarms on own twins (%)', 0.29, pct(s(W, J, 'FAR_own_twins_' + J)), 2),
     ('judge vs none, false alarms, BH p', 0.0625, vs_none('FPR', 'p_bh'), 4),
-    ('judge vs none, word AUPRC, p', 0.22, vs_none('AUPRC', 'p_wilcoxon'), 2),
+    ('judge vs none, word AUPRC, BH p', 0.44, vs_none('AUPRC', 'p_bh'), 2),
+    ('scarcity: all-twins arm, lowest mean GraphSAGE AUPRC (k<=5)', 0.52, lambda: _scar().min(), 2),
+    ('scarcity: all-twins arm, highest mean GraphSAGE AUPRC (k<=5)', 0.68, lambda: _scar().max(), 2),
+    ('graph-first vs none, word AUPRC, BH p', 0.31, lambda: pt[(pt.detector == W) & (pt.a == 'GPT-4.1-mini graph-first') & (pt.b == 'GPT-4.1-mini') & (pt.metric == 'AUPRC')]['p_bh'].iloc[0], 2),
     # larger generators
     ('GPT-4.1 word AUPRC', 0.24, s(W, 'GPT-4.1', 'AUPRC'), 2),
     ('Qwen 72B word AUPRC', 0.35, s(W, 'Qwen 2.5 72B', 'AUPRC'), 2),
@@ -170,7 +177,7 @@ CLAIMS = [
     ('GPT-5-mini: child before parent', 323, lambda: rq['GPT-5-mini']['child_before_parent'], 0),
     ('agents: placeholders in normal twins (%)', 82, lambda: 100 * rq[A2]['placeholders_normal'], 0),
     ('agents: word AUPRC', 0.17, s(W, A2, 'AUPRC'), 2),
-    ('agents vs one prompt, word AUPRC, p', 0.56, vs_one(A2, 'AUPRC', 'p_wilcoxon'), 2),
+    ('agents vs one prompt, word AUPRC, BH p', 0.56, vs_one(A2, 'AUPRC', 'p_bh'), 2),
     ('agents: graph AUPRC', 0.33, s(G, A2, 'AUPRC'), 2),
     ('agents: false alarms on real normal (%)', 57, pct(s(W, A2, 'FPR')), 0),
     ('agents: loses rounds to real seeds (word)', 6, lambda: 6 - vs_control(W, A2).rounds_a_better, 0),
