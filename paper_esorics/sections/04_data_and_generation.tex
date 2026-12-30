@@ -2,7 +2,7 @@
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.92\textwidth]{figures/pipeline.pdf}
-\caption{Overview of our pipeline.}
+\caption{Overview of our pipeline: real windows (1) are rewritten into twins (2), detectors are trained on them and tested on real attacks only (3), and the results answer five research questions (4).}
 \label{fig:pipeline}
 \end{figure}
 Figure~\ref{fig:pipeline} gives an overview of our methodology. It has four stages: (1) we cut real logs into labeled windows, (2) LLMs rewrite selected windows into twins, (3) we train detectors on twins, real windows or both, and (4) we test every detector on real windows of an exploit it has not seen. This section describes the first two stages and the checker that we use to inspect twins. Section~\ref{sec:setup} describes the last two.
