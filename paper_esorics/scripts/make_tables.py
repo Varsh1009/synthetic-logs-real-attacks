@@ -88,17 +88,15 @@ wm = pd.read_csv(fm / 'words_all_metrics.csv')
 LLM = ['Mistral 7B', 'Foundation-Sec 8B', 'Qwen 2.5 7B', 'Qwen 2.5 72B', 'GPT-4.1-mini', 'GPT-4.1', 'GPT-5-mini']
 TESTS = {'G1': (13, 2368), 'G2': (12, 2345), 'G3': (12, 2340), 'G4': (18, 2343), 'G5': (6, 2328), 'G6': (7, 2332)}   # common.real_fold
 lines = ['\\begin{table}[h]', '\\centering',
-         '\\caption{AUPRC in each test round.}',
-         '\\label{tab:rounds}', '\\footnotesize', '\\setlength{\\tabcolsep}{3.6pt}', '\\begin{tabular}{lcccc@{\\hspace{8pt}}ccc}', '\\toprule',
-         ' & & \\multicolumn{3}{c}{TF-IDF detectors} & \\multicolumn{3}{c}{GraphSAGE detector} \\\\',
-         '\\cmidrule(lr){3-5}\\cmidrule(lr){6-8}',
-         'Round & Attacks & All real & Real seeds & Best twins & All real & Real seeds & Best twins \\\\', '\\midrule']
-for f, (n, m) in TESTS.items():
-    c = [f, str(n)]
-    for d in ('LR/RF/XGB', 'graph'):
-        v = [pr[(d, g, f)] for g in LLM]
-        c += [f"{pr[(d, 'real', f)]:.2f}", f"{pr[(d, 'Real seeds', f)]:.2f}", f'{max(v):.2f}']
-    lines.append(' & '.join(c) + ' \\\\')
+         '\\caption{AUPRC of the TF-IDF detectors in each test round.}',
+         '\\label{tab:rounds}', '\\footnotesize', '\\setlength{\\tabcolsep}{8pt}', '\\begin{tabular}{lccc}', '\\toprule',
+         'Round & All real & Real seeds & Best twins \\\\', '\\midrule']
+for f in TESTS:
+    v = [pr[('LR/RF/XGB', g, f)] for g in LLM]
+    assert max(v) < pr[('LR/RF/XGB', 'Real seeds', f)]
+    vg = [pr[('graph', g, f)] for g in LLM]
+    assert pr[('graph', 'real', f)] > pr[('graph', 'Real seeds', f)] > max(vg)
+    lines.append(' & '.join([f, f"{pr[('LR/RF/XGB', 'real', f)]:.2f}", f"{pr[('LR/RF/XGB', 'Real seeds', f)]:.2f}", f'{max(v):.2f}']) + ' \\\\')
 lines += ['\\bottomrule', '\\end{tabular}', '\\end{table}']
 (out / 'rounds_table.tex').write_text('\n'.join(lines) + '\n')
 print('wrote', sorted(p.name for p in out.glob('*.tex')))
