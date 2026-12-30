@@ -1,29 +1,7 @@
 \section{Related Work}\label{sec:related}
-\begin{table}[t]
-\centering
-\caption{Comparison with the closest studies.}
-\label{tab:related}
-\scriptsize
-\setlength{\tabcolsep}{2.2pt}
-\begin{tabular}{llcccccc}
-\toprule
- & & Trains & Synthetic & Real & Real & & Normal \\
-Study & Data & detectors & only & baseline & seeds & Copies & logs \\
-\midrule
-Chal\'e and Bastian~\cite{chale2022generating} & Network & yes & yes & yes & no & no & no \\
-Microsoft~\cite{microsoft2026synthetic} & Windows logs & no & no & no & no & no & no \\
-AttackLogGen~\cite{kumar2026attackloggen} & Linux logs & no & no & no & no & no & no \\
-Kampourakis et al.~\cite{kampourakis2026knowledge} & Wi-Fi & yes & yes & no & no & no & no \\
-Lee and Kim~\cite{lee2026scale} & Web requests & yes & yes & yes & no & no & no \\
-Li and Liu~\cite{li2026priorshift} & Network flows & yes & no & yes & no & yes & no \\
-ProvSyn~\cite{huang2025provsyn} & Process graphs & yes & no & yes & no & no & no \\
-This paper & Windows logs & yes & yes & yes & yes & yes & yes \\
-\bottomrule
-\end{tabular}
-\end{table}
 Synthetic data has long been used to train intrusion detectors. Chal\'e and Bastian~\cite{chale2022generating} fit generative adversarial networks (GANs) and variational autoencoders to network data and find that classifiers trained only on synthetic data do worse than classifiers trained on real data, while a mix of both does about as well as real data alone. GANSec~\cite{xu2025gansec} reports the opposite for a jamming detector trained on GAN-written 5G measurements. For host logs, EvidenceForge~\cite{talos2026evidenceforge} writes Windows events from one event model, and Mordor~\cite{otrf2020mordor}, the AIT log datasets~\cite{landauer2022maintainable} and CAM-LDS~\cite{landauer2026camlds} provide lab recordings.
 
-LLMs are the newest source of such data, and Table~\ref{tab:related} compares the closest studies, as far as we could find. Its last four columns ask whether a study compares with real training data, with real data of the same size, and with copies of real examples, and whether it compares false alarms on real and generated normal logs. The Microsoft Defender study~\cite{microsoft2026synthetic} generates Windows attack logs, using ATLASv2 among other sources, and scores them by how many expected log entries they contain, but it does not train a detector on them. AttackLogGen~\cite{kumar2026attackloggen} compares generated and real Linux logs by text similarity, distributions and a real-or-generated classifier, also without training a detector. Kampourakis et al.~\cite{kampourakis2026knowledge} train on LLM-written Wi-Fi records and reach an F1 score of up to 0.956 on real ones, and Lee and Kim~\cite{lee2026scale} find that the value of LLM-written web requests depends on the LLM. In these studies each record stands alone, whereas in host logs the order of events and the parent of each process matter. Li and Liu~\cite{li2026priorshift} add LLM-written network flows to real ones and find no gain over class weighting or oversampling, and ProvSyn~\cite{huang2025provsyn} adds synthetic provenance graphs to real data and reports better detection in most cases.
+LLMs are the newest source of such data. The Microsoft Defender study~\cite{microsoft2026synthetic} generates Windows attack logs, using ATLASv2 among other sources, and scores them by how many expected log entries they contain, but it does not train a detector on them. AttackLogGen~\cite{kumar2026attackloggen} compares generated and real Linux logs by text similarity, distributions and a real-or-generated classifier, also without training a detector. Kampourakis et al.~\cite{kampourakis2026knowledge} train on LLM-written Wi-Fi records and reach an F1 score of up to 0.956 on real ones, and Lee and Kim~\cite{lee2026scale} find that the value of LLM-written web requests depends on the LLM. In these studies each record stands alone, whereas in host logs the order of events and the parent of each process matter. Li and Liu~\cite{li2026priorshift} add LLM-written network flows to real ones and find no gain over class weighting or oversampling, and ProvSyn~\cite{huang2025provsyn} adds synthetic provenance graphs to real data and reports better detection in most cases.
 
 To judge synthetic training data, a standard test trains on synthetic data and tests on real data~\cite{esteban2017rcgan}, and the classifier two-sample test asks whether a classifier can tell two samples apart~\cite{lopezpaz2017c2st}. Sun et al.~\cite{sun2025idiosyncrasies} show that a classifier can name the LLM that wrote a text. If such habits reach a detector's training data, the detector may learn them in place of the attack, a case of shortcut learning~\cite{geirhos2020shortcut}. Side effects of dataset construction have misled intrusion detection research before~\cite{mchugh2000testing,engelen2021troubleshooting,arp2022dos}, and recent work adds harder test cases~\cite{anser2025tata}. We therefore test on real attacks with exploits that no training window comes from.
 
