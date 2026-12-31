@@ -72,6 +72,8 @@ wsp = pd.read_parquet(Path.home() / 'Desktop' / 'gpt_twins_run' / 'windows_split
 cgr = pd.concat([pd.read_csv(f) for f in sorted((RES / 'cross_generator').glob('rows_*.csv'))])
 sa = json.load(open(RES / 'structure_aware' / 'summary.json'))
 r1a = json.load(open(RES / 'rq1_artifacts.json'))
+smk = json.load(open(RES / 'startmark' / 'summary.json'))
+def _sm(g, m): return smk['mean'][f'{g} | start-mark, 3'][m]
 pau = _wm.groupby(['train_on', 'detector', 'fold']).AUPRC.mean().groupby(['train_on', 'detector']).mean()
 def _cvc(det):
     from scipy import stats
@@ -310,6 +312,18 @@ CLAIMS = [
     ('twins - copies CI, GraphSAGE, lowest bound', -0.03, lambda: min(_cvc('graph')), 2),
     ('twins - copies CI, GraphSAGE, highest bound', 0.06, lambda: max(_cvc('graph')), 2),
     ('judge false alarms, raw p', 0.031, vs_none('FPR', 'p_wilcoxon'), 3),
+    # start-mark prompt (final_results/startmark)
+    ('start-mark: background starts, max over GPT (%)', 0.4, lambda: max(max(v.values()) for k, v in smk['background_starts'].items() if 'start-mark, 3' in k), 1),
+    ('start-mark: false alarms lowest (%)', 0.2, lambda: min(_sm(g, 'FPR') for g in GPTS) * 100, 1),
+    ('start-mark: false alarms highest (%)', 0.3, lambda: max(_sm(g, 'FPR') for g in GPTS) * 100, 1),
+    ('start-mark: AUPRC lowest', 0.12, lambda: min(_sm(g, 'AUPRC') for g in GPTS), 2),
+    ('start-mark: AUPRC highest', 0.17, lambda: max(_sm(g, 'AUPRC') for g in GPTS), 2),
+    ('start-mark: AUPRC lower than original in all rounds (GPT models)', 3, lambda: sum(smk['tests'][f'{g} | start-mark, 3 vs one example | AUPRC']['rounds_better'] == 0 for g in GPTS), 0),
+    ('start-mark: recall lowest (%)', 7, lambda: min(_sm(g, 'recall') for g in GPTS) * 100, 0),
+    ('start-mark: recall highest (%)', 10, lambda: max(_sm(g, 'recall') for g in GPTS) * 100, 0),
+    ('start-mark: recall at real threshold lowest (%)', 29, lambda: min(_sm(g, 'recall_real_thr') for g in GPTS) * 100, 0),
+    ('start-mark: recall at real threshold highest (%)', 33, lambda: max(_sm(g, 'recall_real_thr') for g in GPTS) * 100, 0),
+    ('start-mark: real seeds recall at real threshold (%)', 63, lambda: smk['mean']['Real seeds | real']['recall_real_thr'] * 100, 0),
 ]
 
 bad = 0

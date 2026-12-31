@@ -1,0 +1,227 @@
+{
+ "n_calibration_windows": 3284,
+ "background_starts": {
+  "GPT-4.1-mini | one example": {
+   "vmtoolsd.exe": 99.6,
+   "repmgr.exe": 99.6,
+   "tpautoconnect.exe": 97.2,
+   "sysmon.exe": 85.6
+  },
+  "GPT-4.1-mini | three examples": {
+   "vmtoolsd.exe": 99.6,
+   "repmgr.exe": 99.6,
+   "tpautoconnect.exe": 99.2,
+   "sysmon.exe": 88.8
+  },
+  "GPT-4.1-mini | start-mark, 1": {
+   "vmtoolsd.exe": 0.0,
+   "repmgr.exe": 0.0,
+   "tpautoconnect.exe": 0.0,
+   "sysmon.exe": 0.0
+  },
+  "GPT-4.1-mini | start-mark, 3": {
+   "vmtoolsd.exe": 0.0,
+   "repmgr.exe": 0.0,
+   "tpautoconnect.exe": 0.0,
+   "sysmon.exe": 0.0
+  },
+  "GPT-4.1 | one example": {
+   "vmtoolsd.exe": 99.2,
+   "repmgr.exe": 99.6,
+   "tpautoconnect.exe": 99.6,
+   "sysmon.exe": 96.0
+  },
+  "GPT-4.1 | start-mark, 3": {
+   "vmtoolsd.exe": 0.0,
+   "repmgr.exe": 0.0,
+   "tpautoconnect.exe": 0.0,
+   "sysmon.exe": 0.0
+  },
+  "GPT-5-mini | one example": {
+   "vmtoolsd.exe": 99.2,
+   "repmgr.exe": 99.6,
+   "tpautoconnect.exe": 95.19999999999999,
+   "sysmon.exe": 94.0
+  },
+  "GPT-5-mini | start-mark, 3": {
+   "vmtoolsd.exe": 0.0,
+   "repmgr.exe": 0.4,
+   "tpautoconnect.exe": 0.0,
+   "sysmon.exe": 0.0
+  },
+  "Real seeds | real": {
+   "vmtoolsd.exe": 0.0,
+   "repmgr.exe": 0.0,
+   "tpautoconnect.exe": 0.0,
+   "sysmon.exe": 0.0
+  }
+ },
+ "mean": {
+  "GPT-4.1 | one example": {
+   "AUPRC": 0.2436,
+   "FPR": 0.4889,
+   "recall": 0.9242,
+   "FAR_own_twins": 0.0002,
+   "recall_real_thr": 0.366,
+   "FPR_real_thr": 0.005
+  },
+  "GPT-4.1 | start-mark, 3": {
+   "AUPRC": 0.1349,
+   "FPR": 0.0028,
+   "recall": 0.0742,
+   "FAR_own_twins": 0.0,
+   "recall_real_thr": 0.3092,
+   "FPR_real_thr": 0.0074
+  },
+  "GPT-4.1-mini | one example": {
+   "AUPRC": 0.2529,
+   "FPR": 0.2895,
+   "recall": 0.8545,
+   "FAR_own_twins": 0.0002,
+   "recall_real_thr": 0.3516,
+   "FPR_real_thr": 0.0046
+  },
+  "GPT-4.1-mini | start-mark, 1": {
+   "AUPRC": 0.1528,
+   "FPR": 0.0044,
+   "recall": 0.185,
+   "FAR_own_twins": 0.0,
+   "recall_real_thr": 0.2886,
+   "FPR_real_thr": 0.0063
+  },
+  "GPT-4.1-mini | start-mark, 3": {
+   "AUPRC": 0.1656,
+   "FPR": 0.0017,
+   "recall": 0.0801,
+   "FAR_own_twins": 0.0,
+   "recall_real_thr": 0.3293,
+   "FPR_real_thr": 0.0061
+  },
+  "GPT-4.1-mini | three examples": {
+   "AUPRC": 0.281,
+   "FPR": 0.0409,
+   "recall": 0.5919,
+   "FAR_own_twins": 0.0024,
+   "recall_real_thr": 0.4145,
+   "FPR_real_thr": 0.0043
+  },
+  "GPT-5-mini | one example": {
+   "AUPRC": 0.1832,
+   "FPR": 0.5186,
+   "recall": 0.8596,
+   "FAR_own_twins": 0.0027,
+   "recall_real_thr": 0.266,
+   "FPR_real_thr": 0.0069
+  },
+  "GPT-5-mini | start-mark, 3": {
+   "AUPRC": 0.1203,
+   "FPR": 0.0032,
+   "recall": 0.0964,
+   "FAR_own_twins": 0.0,
+   "recall_real_thr": 0.2941,
+   "FPR_real_thr": 0.0081
+  },
+  "Real seeds | real": {
+   "AUPRC": 0.5469,
+   "FPR": 0.0093,
+   "recall": 0.6241,
+   "FAR_own_twins": 0.0004,
+   "recall_real_thr": 0.6329,
+   "FPR_real_thr": 0.0061
+  }
+ },
+ "tests": {
+  "GPT-4.1-mini | three examples vs one example | AUPRC": {
+   "rounds_better": 4,
+   "p": 0.3125
+  },
+  "GPT-4.1-mini | three examples vs one example | FPR": {
+   "rounds_better": 6,
+   "p": 0.03125
+  },
+  "GPT-4.1-mini | three examples vs one example | recall_real_thr": {
+   "rounds_better": 4,
+   "p": 0.125
+  },
+  "GPT-4.1-mini | start-mark, 1 vs one example | AUPRC": {
+   "rounds_better": 0,
+   "p": 0.03125
+  },
+  "GPT-4.1-mini | start-mark, 1 vs one example | FPR": {
+   "rounds_better": 6,
+   "p": 0.03125
+  },
+  "GPT-4.1-mini | start-mark, 1 vs one example | recall_real_thr": {
+   "rounds_better": 0,
+   "p": 0.03125
+  },
+  "GPT-4.1-mini | start-mark, 3 vs one example | AUPRC": {
+   "rounds_better": 0,
+   "p": 0.03125
+  },
+  "GPT-4.1-mini | start-mark, 3 vs one example | FPR": {
+   "rounds_better": 6,
+   "p": 0.03125
+  },
+  "GPT-4.1-mini | start-mark, 3 vs one example | recall_real_thr": {
+   "rounds_better": 3,
+   "p": 0.53125
+  },
+  "GPT-4.1-mini | one example vs real seeds | AUPRC": {
+   "rounds_below": 6,
+   "p": 0.03125
+  },
+  "GPT-4.1-mini | three examples vs real seeds | AUPRC": {
+   "rounds_below": 6,
+   "p": 0.03125
+  },
+  "GPT-4.1-mini | start-mark, 1 vs real seeds | AUPRC": {
+   "rounds_below": 6,
+   "p": 0.03125
+  },
+  "GPT-4.1-mini | start-mark, 3 vs real seeds | AUPRC": {
+   "rounds_below": 6,
+   "p": 0.03125
+  },
+  "GPT-4.1 | start-mark, 3 vs one example | AUPRC": {
+   "rounds_better": 0,
+   "p": 0.03125
+  },
+  "GPT-4.1 | start-mark, 3 vs one example | FPR": {
+   "rounds_better": 6,
+   "p": 0.03125
+  },
+  "GPT-4.1 | start-mark, 3 vs one example | recall_real_thr": {
+   "rounds_better": 1,
+   "p": 0.15625
+  },
+  "GPT-4.1 | one example vs real seeds | AUPRC": {
+   "rounds_below": 6,
+   "p": 0.03125
+  },
+  "GPT-4.1 | start-mark, 3 vs real seeds | AUPRC": {
+   "rounds_below": 6,
+   "p": 0.03125
+  },
+  "GPT-5-mini | start-mark, 3 vs one example | AUPRC": {
+   "rounds_better": 0,
+   "p": 0.03125
+  },
+  "GPT-5-mini | start-mark, 3 vs one example | FPR": {
+   "rounds_better": 6,
+   "p": 0.03125
+  },
+  "GPT-5-mini | start-mark, 3 vs one example | recall_real_thr": {
+   "rounds_better": 4,
+   "p": 0.21875
+  },
+  "GPT-5-mini | one example vs real seeds | AUPRC": {
+   "rounds_below": 6,
+   "p": 0.03125
+  },
+  "GPT-5-mini | start-mark, 3 vs real seeds | AUPRC": {
+   "rounds_below": 6,
+   "p": 0.03125
+  }
+ }
+}

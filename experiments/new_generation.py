@@ -9,9 +9,14 @@ and API settings as explorer_generation/generate_gpt.py (that file is executed u
                   'a remote code execution exploit', to separate exploit knowledge from extra attack-labeled data.
   --exp fewshot   Normal twins written with THREE real normal example windows instead of one, for the same
                   seeds as the GPT-4.1-mini twins (conditions B and BM without attack). Attack twins are copied.
+  --exp startmark Like fewshot (normal twins rewritten, attack twins copied), but the prompt splits the program list:
+                  programs that start or stop in the window (only these get process rows) and programs that are
+                  already running and only touch files or the network. --examples 1 or 3 real normal examples.
+                  --model picks the GPT model; GPT-5-mini runs at low reasoning effort as in its original twins.
 
     python experiments/new_generation.py --exp unseen  --workers 8
     python experiments/new_generation.py --exp fewshot --workers 8
+    python experiments/new_generation.py --exp startmark --model gpt-4.1 --examples 3 --max-cost 25
 Output in ~/Desktop/synthlogs_twins/gpt-4.1-mini_unseen/ and gpt-4.1-mini_fewshot/ ; re-running continues.
 """
 import argparse, json, os, sys, zlib, threading
@@ -19,7 +24,11 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ap = argparse.ArgumentParser()
-ap.add_argument('--exp', required=True, choices=['unseen', 'fewshot'])
+ap.add_argument('--exp', required=True, choices=['unseen', 'fewshot', 'startmark'])
+ap.add_argument('--model', default='gpt-4.1-mini', choices=['gpt-4.1-mini', 'gpt-4.1', 'gpt-5-mini'])
+ap.add_argument('--examples', type=int, default=3, choices=[1, 3])
+ap.add_argument('--max-cost', type=float, default=None)
+ap.add_argument('--limit', type=int, default=None, help='write only this many twins (for a test run)')
 ap.add_argument('--workers', type=int, default=8)
 ap.add_argument('--per-group', type=int, default=30)
 ap.add_argument('--data', default=os.path.expanduser('~/Desktop/gpt_twins_run'))
@@ -29,12 +38,13 @@ A = ap.parse_args()
 # reuse generate_gpt.py: prompt pieces, schema, checker, OpenAI call (its main loop is not run)
 src = open(os.path.join(ROOT, 'explorer_generation', 'generate_openrouter.py')).read()
 src = src[:src.index('# ======================= loop')]
-sys.argv = ['generate_openrouter.py', '--data', A.data, '--models', 'openai/gpt-4.1-mini']
+MODEL = 'openai/' + A.model      # through OpenRouter, as for the judge and agent runs
+sys.argv = ['generate_openrouter.py', '--data', A.data, '--models', MODEL] + \
+           (['--max-cost', str(A.max_cost)] if A.max_cost else []) + (['--reasoning-effort', 'low'] if A.model == 'gpt-5-mini' else [])
 G = {'__file__': os.path.join(ROOT, 'explorer_generation', 'generate_openrouter.py'), '__name__': 'gen'}
 exec(compile(src, 'generate_openrouter.py', 'exec'), G)
 G['client'] = G['client'].with_options(timeout=180)   # a dropped connection must not hang a worker
 w, short, trim, FIELDS, schema_for, check, generate = (G[k] for k in ('w', 'short', 'trim', 'FIELDS', 'schema_for', 'check', 'generate'))
-MODEL = 'openai/gpt-4.1-mini'      # through OpenRouter, as for the judge and agent runs
 lock = threading.Lock()
 
 
@@ -106,10 +116,24 @@ def run_unseen():
             g, v, iss = f.result(); print(f'[{i}/{len(jobs)}] {g} {v} {iss or "OK"}', flush=True)
 
 
+def startmark(user, real):
+    """Replace the single program list of the prompt by started programs and already running programs."""
+    procs = sorted(({G['exe_name'](x['p']) for x in real['proc']} | {x['p'] for x in real['files']} | {x['p'] for x in real['net']}) - {''})
+    old = f"- Programs that appear in it: {', '.join(procs)}\n"
+    assert old in user, 'program list not found in prompt'
+    started = sorted({G['exe_name'](x['p']) for x in real['proc']} - {''})
+    running = sorted(set(procs) - set(started))
+    new = (f"- Programs that start or stop in it (only these get process rows): {', '.join(started) or 'none'}\n"
+           f"- Programs that are already running and only touch files or the network (no process rows for them, "
+           f"but they may appear as a parent): {', '.join(running) or 'none'}\n")
+    return user.replace(old, new)
+
+
 def run_fewshot():
     import pandas as pd
-    base = [json.loads(l) for l in open(os.path.join(A.twins, 'gpt-4.1-mini', 'twins.jsonl'))]
-    out = os.path.join(A.twins, 'gpt-4.1-mini_fewshot'); os.makedirs(out, exist_ok=True); path = os.path.join(out, 'twins.jsonl')
+    base = [json.loads(l) for l in open(os.path.join(A.twins, A.model, 'twins.jsonl'))]
+    name = f'{A.model}_fewshot' if A.exp == 'fewshot' else f'{A.model}_startmark{A.examples}'
+    out = os.path.join(A.twins, name); os.makedirs(out, exist_ok=True); path = os.path.join(out, 'twins.jsonl')
     done = {(j['seed_id'], j['condition']) for j in map(json.loads, open(path))} if os.path.exists(path) else set()
     seeds = w.set_index('window_id', drop=False)
     jobs = []
@@ -118,6 +142,7 @@ def run_fewshot():
         if r['has_attack']:
             save(path, {**r, 'fewshot': False}); continue          # attack twins unchanged
         jobs.append(r)
+    jobs = jobs[:A.limit] if A.limit else jobs
     print(len(done), 'done,', len(jobs), 'normal twins to write', flush=True)
 
     def one(r):
@@ -127,17 +152,28 @@ def run_fewshot():
             pool = w[w.in_B & (w.benign_split == 'train') & ~w.gen_B_rq2_heldout & (w.window_id != seed.window_id)]
         else:
             pool = w[w.gen_BM & (w.y == 0) & (w.cve_group == seed.cve_group) & (w.window_id != seed.window_id)]
-        exs = pool.sample(min(3, len(pool)), random_state=zlib.crc32(seed.window_id.encode()) % 10_000)
-        head = 'Here are THREE REAL example windows (2 minutes each) in the exact format:\n' + \
-               '\n'.join(json.dumps(trim(short(e))) for e in exs.itertuples())
-        user = head + user[user.index('\n\n' + FIELDS):]
+        if A.exp == 'startmark':
+            user = startmark(user, real)
+        if A.exp == 'fewshot' or A.examples == 3:
+            exs = pool.sample(min(3, len(pool)), random_state=zlib.crc32(seed.window_id.encode()) % 10_000)
+            head = 'Here are THREE REAL example windows (2 minutes each) in the exact format:\n' + \
+                   '\n'.join(json.dumps(trim(short(e))) for e in exs.itertuples())
+            user = head + user[user.index('\n\n' + FIELDS):]
+        else:
+            exs = w[w.window_id == ex_id]
         raw, ok, issues, att, tok = call(user, real, has_attack, cond, max_out, schema)
         rec = {**r, 'output': raw, 'valid_json': ok, 'issues': issues, 'attempts': att, 'tokens_out': tok,
-               'example_id': ','.join(exs.window_id), 'fewshot': True}
+               'example_id': ','.join(exs.window_id), 'fewshot': True, 'variant': A.exp, 'examples': A.examples if A.exp == 'startmark' else 3}
         save(path, rec); return cond, issues
     with ThreadPoolExecutor(A.workers) as pool:
         for i, f in enumerate(as_completed([pool.submit(one, j) for j in jobs]), 1):
             c, iss = f.result(); print(f'[{i}/{len(jobs)}] {c} {iss or "OK"}', flush=True)
 
 
-run_unseen() if A.exp == 'unseen' else run_fewshot()
+try:
+    run_unseen() if A.exp == 'unseen' else run_fewshot()
+finally:                     # keep the cost record even if the cost cap stops the run
+    if A.exp == 'startmark':
+        with open(os.path.join(A.twins, f'{A.model}_startmark{A.examples}', 'usage.jsonl'), 'a') as f:
+            for u in G['USAGE']: f.write(json.dumps(u) + '\n')
+        print(f'cost this run: ${G["SPENT"][0]:.2f}', flush=True)
