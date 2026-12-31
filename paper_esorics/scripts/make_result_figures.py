@@ -146,7 +146,7 @@ rq5('AUPRC', 1, 'AUPRC on real\ntest attacks', 'Finding attacks', (0.1, 0.6), 0.
     {'GPT-4.1-mini': (-2, 0.018, 'right'), 'GPT-4.1': (-1, -0.034, 'right'), 'GPT-5-mini': (1.5, -0.03, 'left'),
      'Qwen 2.5 7B': (0, 0.032, 'center'), 'Qwen 2.5 72B': (2, 0.03, 'left'), 'GPT-4.1-mini + judge': (2, 0.018, 'left'),
      'GPT-5-mini + agents 2': (2, -0.022, 'left'), 'GPT-4.1-mini graph-first': (0, -0.034, 'center')}, 'fig_rq5_auprc')
-rq5('FPR', 100, 'Real normal windows\nflagged (%)', 'False alarms', (0, 65), 1.2, 'real seed windows',
+rq5('FPR', 100, 'Real normal flagged (%)', 'False alarms on real normal logs', (0, 65), 1.2, 'real seed windows',
     {'GPT-4.1-mini': (-2, 2.5, 'right'), 'GPT-4.1': (2, 2.5, 'left'), 'GPT-5-mini': (2, 3, 'left'),
      'Qwen 2.5 7B': (0, 3.5, 'center'), 'Qwen 2.5 72B': (-2, 3.4, 'right'), 'GPT-4.1-mini + judge': (2.5, 1.5, 'left'),
      'GPT-5-mini + agents 2': (2, 2.5, 'left'), 'GPT-4.1-mini graph-first': (0, -4, 'center')}, 'fig_rq5_far', refx=33)

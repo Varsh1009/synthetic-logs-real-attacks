@@ -38,7 +38,7 @@ for i in range(F.shape[0]):
     for j in range(F.shape[1]):
         if np.isnan(F[i, j]):                 # twin-side changes do not apply to real logs
             ax.text(j, i, '\u2013', ha='center', va='center', fontsize=6.5, color='#888888'); continue
-        ax.text(j, i, f'{F[i, j]:.0f}%' if F[i, j] >= 1 else f'{F[i, j]:.1f}%', ha='center', va='center', fontsize=5.9,
+        ax.text(j, i, f'{F[i, j]:.0f}%' if F[i, j] >= 1 else f'{F[i, j]:.2f}%', ha='center', va='center', fontsize=5.9,
                 color='white' if F[i, j] > 55 else '#222222')
 ax.set_xticks(range(len(VARS)), [l for _, l in VARS]); ax.set_yticks(range(len(GENS)), GLAB)
 ax.xaxis.tick_top()

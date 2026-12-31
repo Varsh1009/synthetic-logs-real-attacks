@@ -54,8 +54,8 @@ def table(det, label, caption):
     (out / f'{label.split(":")[1]}.tex').write_text('\n'.join(lines) + '\n')
 
 
-table('LR/RF/XGB', 'tab:words', 'Word-based detectors (LR, RF and XGBoost together), mean over six test rounds with 95\\% confidence intervals.')
-table('graph', 'tab:graph', 'Graph detector (GraphSAGE), mean over six test rounds with 95\\% confidence intervals.')
+table('LR/RF/XGB', 'tab:words', 'TF-IDF results with 95\\% confidence intervals.')
+table('graph', 'tab:graph', 'GraphSAGE results with 95\\% confidence intervals.')
 
 # Main results table: one row per training source, two metrics; "added" = AUPRC when the source is added to all real logs.
 def share(v): return f'{100 * v:.1f}\\%' if v >= 0.01 else f'{100 * v:.2f}\\%'
@@ -67,19 +67,25 @@ def main_cells(det, src):
     return f"{a:.2f}{{\\tiny$\\pm${h:.2f}}} & {share(mean.loc[(det, src), 'FPR'])} & {plus}"
 
 
+wm0 = pd.read_csv(fm / 'words_all_metrics.csv')
+per_clf = wm0.groupby(['train_on', 'detector', 'fold']).FPR.mean().groupby(['train_on', 'detector']).mean()   # seeds, then rounds
 lines = ['\\begin{table}[t]', '\\centering',
-         '\\caption{Detection of real attacks, averaged over the six test rounds.}',
-         '\\label{tab:main}', '\\footnotesize', '\\setlength{\\tabcolsep}{1.8pt}',
-         '\\begin{tabular}{lcccc}', '\\toprule',
-         ' & \\multicolumn{2}{c}{Finds attacks (AUPRC, $\\uparrow$)} & \\multicolumn{2}{c}{False alarms ($\\downarrow$)} \\\\',
-         '\\cmidrule(lr){2-3}\\cmidrule(lr){4-5}',
-         'Detector trained on & \\shortstack{TF-IDF\\\\{\\scriptsize (LR, RF, XGB)}} & GraphSAGE & \\shortstack{TF-IDF\\\\{\\scriptsize (LR, RF, XGB)}} & GraphSAGE \\\\', '\\midrule']
+         '\\caption{Detection of real attacks over six rounds ($\\pm$: 95\\% interval).}',
+         '\\label{tab:main}', '\\footnotesize', '\\setlength{\\tabcolsep}{1.6pt}',
+         '\\begin{tabular}{lccccccc}', '\\toprule',
+         ' & \\multicolumn{2}{c}{AUPRC ($\\uparrow$)} & \\multicolumn{5}{c}{False alarms on real logs (\\%, $\\downarrow$)} \\\\',
+         '\\cmidrule(lr){2-3}\\cmidrule(lr){4-8}',
+         'Detector trained on & TF-IDF & GraphSAGE & LR & RF & XGB & Mean & GraphSAGE \\\\', '\\midrule']
+def pc(v): return f'{100 * v:.1f}' if v >= 0.01 else f'{100 * v:.2f}'
 for src, name in ROWS:
     if src.startswith('real +'): continue
-    name = {'real': 'All real windows', 'Real seeds': 'Real seed windows'}.get(src, name)
-    c = [f"{mean.loc[(d, src), 'AUPRC']:.2f}" for d in ('LR/RF/XGB', 'graph')] + [share(mean.loc[(d, src), 'FPR']) for d in ('LR/RF/XGB', 'graph')]
+    name = {'real': 'All real windows', 'Real seeds': 'Real seed windows'}.get(src, name).replace(' twins', '')
+    if src not in ('real', 'Real seeds'): name = '\\quad ' + name
+    c = [f"{mean.loc[(d, src), 'AUPRC']:.2f}{{\\tiny$\\pm${ci.loc[(d, src), 'AUPRC']:.2f}}}" for d in ('LR/RF/XGB', 'graph')]
+    c += [pc(per_clf[(src, k)]) for k in ('logreg', 'random_forest', 'xgboost')]
+    c += [share(mean.loc[(d, src), 'FPR']).replace('\\%', '') for d in ('LR/RF/XGB', 'graph')]
     lines.append(name + ' & ' + ' & '.join(c) + ' \\\\')
-    if src == 'Real seeds': lines.append('\\midrule')
+    if src == 'Real seeds': lines += ['\\midrule', '\\multicolumn{8}{l}{\\emph{Twins from}} \\\\']
 lines += ['\\bottomrule', '\\end{tabular}', '\\end{table}']
 (out / 'results_table.tex').write_text('\n'.join(lines) + '\n')
 # Appendix table: every round on its own, with the share of attacks in its test set (= AUPRC of a random detector)

@@ -1,27 +1,28 @@
 \begin{table}[t]
 \centering
-\caption{Detection of real attacks, averaged over the six test rounds.}
+\caption{Detection of real attacks over six rounds ($\pm$: 95\% interval).}
 \label{tab:main}
 \footnotesize
-\setlength{\tabcolsep}{1.8pt}
-\begin{tabular}{lcccc}
+\setlength{\tabcolsep}{1.6pt}
+\begin{tabular}{lccccccc}
 \toprule
- & \multicolumn{2}{c}{Finds attacks (AUPRC, $\uparrow$)} & \multicolumn{2}{c}{False alarms ($\downarrow$)} \\
-\cmidrule(lr){2-3}\cmidrule(lr){4-5}
-Detector trained on & \shortstack{TF-IDF\\{\scriptsize (LR, RF, XGB)}} & GraphSAGE & \shortstack{TF-IDF\\{\scriptsize (LR, RF, XGB)}} & GraphSAGE \\
+ & \multicolumn{2}{c}{AUPRC ($\uparrow$)} & \multicolumn{5}{c}{False alarms on real logs (\%, $\downarrow$)} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-8}
+Detector trained on & TF-IDF & GraphSAGE & LR & RF & XGB & Mean & GraphSAGE \\
 \midrule
-All real windows & 0.80 & 0.86 & 0.04\% & 0.13\% \\
-Real seed windows & 0.55 & 0.65 & 0.93\% & 0.45\% \\
+All real windows & 0.80{\tiny$\pm$0.09} & 0.86{\tiny$\pm$0.08} & 0.04 & 0.03 & 0.06 & 0.04 & 0.13 \\
+Real seed windows & 0.55{\tiny$\pm$0.12} & 0.65{\tiny$\pm$0.07} & 0.35 & 0.93 & 1.5 & 0.93 & 0.45 \\
 \midrule
-Mistral 7B twins & 0.33 & 0.35 & 2.0\% & 0.35\% \\
-Foundation-Sec 8B twins & 0.27 & 0.40 & 2.9\% & 1.8\% \\
-Qwen 7B twins & 0.35 & 0.44 & 7.6\% & 1.1\% \\
-Qwen 72B twins & 0.35 & 0.41 & 9.7\% & 1.7\% \\
-GPT-4.1-mini twins & 0.25 & 0.41 & 29.0\% & 1.3\% \\
-GPT-4.1 twins & 0.24 & 0.41 & 48.9\% & 12.6\% \\
-GPT-5-mini twins & 0.18 & 0.33 & 51.9\% & 9.5\% \\
-GPT-4.1-mini + judge twins & 0.28 & 0.44 & 12.0\% & 2.6\% \\
-GPT-5-mini + agents twins & 0.17 & 0.33 & 57.0\% & 8.7\% \\
+\multicolumn{8}{l}{\emph{Twins from}} \\
+\quad Mistral 7B & 0.33{\tiny$\pm$0.09} & 0.35{\tiny$\pm$0.07} & 0.72 & 1.2 & 4.0 & 2.0 & 0.35 \\
+\quad Foundation-Sec 8B & 0.27{\tiny$\pm$0.09} & 0.40{\tiny$\pm$0.06} & 1.2 & 1.4 & 6.2 & 2.9 & 1.8 \\
+\quad Qwen 7B & 0.35{\tiny$\pm$0.09} & 0.44{\tiny$\pm$0.06} & 4.1 & 8.3 & 10.4 & 7.6 & 1.1 \\
+\quad Qwen 72B & 0.35{\tiny$\pm$0.09} & 0.41{\tiny$\pm$0.10} & 4.4 & 10.1 & 14.5 & 9.7 & 1.7 \\
+\quad GPT-4.1-mini & 0.25{\tiny$\pm$0.06} & 0.41{\tiny$\pm$0.09} & 9.4 & 7.9 & 69.5 & 29.0 & 1.3 \\
+\quad GPT-4.1 & 0.24{\tiny$\pm$0.07} & 0.41{\tiny$\pm$0.05} & 6.3 & 84.7 & 55.7 & 48.9 & 12.6 \\
+\quad GPT-5-mini & 0.18{\tiny$\pm$0.05} & 0.33{\tiny$\pm$0.09} & 10.3 & 84.2 & 61.1 & 51.9 & 9.5 \\
+\quad GPT-4.1-mini + judge & 0.28{\tiny$\pm$0.08} & 0.44{\tiny$\pm$0.04} & 7.8 & 24.0 & 4.3 & 12.0 & 2.6 \\
+\quad GPT-5-mini + agents & 0.17{\tiny$\pm$0.07} & 0.33{\tiny$\pm$0.06} & 12.6 & 92.0 & 66.5 & 57.0 & 8.7 \\
 \bottomrule
 \end{tabular}
 \end{table}

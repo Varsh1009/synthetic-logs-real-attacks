@@ -66,6 +66,22 @@ def fav(det, key, k=None, f=min, gens=GPTS):
     vals = [fa[f'{g}|{det}'][key] if k is None else fa[f'{g}|{det}'][key][str(k)] for g in gens]
     return lambda: 100 * f(vals) if key.startswith(('share', 'FPR')) else f(vals)
 def tpv(tok, f, kind='normal'): return lambda: f(tp[f'{g} {kind}'][tok] for g in GPTS)
+_wm = pd.read_csv(FM / 'words_all_metrics.csv')
+pcl = _wm.groupby(['train_on', 'detector', 'fold']).FPR.mean().groupby(['train_on', 'detector']).mean()
+wsp = pd.read_parquet(Path.home() / 'Desktop' / 'gpt_twins_run' / 'windows_splits.parquet', columns=['in_B', 'benign_split'])
+cgr = pd.concat([pd.read_csv(f) for f in sorted((RES / 'cross_generator').glob('rows_*.csv'))])
+sa = json.load(open(RES / 'structure_aware' / 'summary.json'))
+r1a = json.load(open(RES / 'rq1_artifacts.json'))
+pau = _wm.groupby(['train_on', 'detector', 'fold']).AUPRC.mean().groupby(['train_on', 'detector']).mean()
+def _cvc(det):
+    from scipy import stats
+    import numpy as np
+    p = pd.read_csv(FM / 'per_round.csv'); p = p[p.detector == det].set_index(['train_on', 'fold']).AUPRC
+    out = []
+    for g in TWINS:
+        d = (p.loc['real + ' + g] - p.loc['real + ' + RS]).values; h = stats.t.ppf(.975, 5) * d.std(ddof=1) / np.sqrt(6)
+        out += [d.mean() - h, d.mean() + h]
+    return out
 CLAIMS = [
     # data and labels (Sec. 4)
     ('attack windows', 68, lambda: la['attack_windows'], 0),
@@ -255,6 +271,45 @@ CLAIMS = [
     ('ADFA: rounds twins more false alarms', 6, lambda: ad['twins_vs_seeds']['rounds_more_false_alarms'], 0),
     ('ADFA: attack traces', 746, lambda: ad['n']['attacks'], 0),
     ('ADFA: normal test traces', 4372, lambda: ad['n']['normal_test'], 0),
+    # review round 2: per-classifier false alarms (Table 1), splits, checker range
+    ('GPT twins, LR false alarms, lowest (%)', 6.3, lambda: min(100 * pcl[(g, 'logreg')] for g in GPTS), 1),
+    ('GPT twins, LR false alarms, highest (%)', 10, lambda: max(100 * pcl[(g, 'logreg')] for g in GPTS), 0),
+    ('real seeds, LR false alarms (%)', 0.35, lambda: 100 * pcl[(RS, 'logreg')], 2),
+    ('GPT LR vs seeds, smallest ratio', 18, lambda: min(pcl[(g, 'logreg')] for g in GPTS) / pcl[(RS, 'logreg')], 0),
+    ('GPT LR vs seeds, largest ratio', 29, lambda: max(pcl[(g, 'logreg')] for g in GPTS) / pcl[(RS, 'logreg')], 0),
+    ('GPT twins, RF false alarms, lowest (%)', 8, lambda: min(100 * pcl[(g, 'random_forest')] for g in GPTS), 0),
+    ('GPT twins, RF false alarms, highest (%)', 85, lambda: max(100 * pcl[(g, 'random_forest')] for g in GPTS), 0),
+    ('GPT twins, XGB false alarms, lowest (%)', 56, lambda: min(100 * pcl[(g, 'xgboost')] for g in GPTS), 0),
+    ('GPT twins, XGB false alarms, highest (%)', 70, lambda: max(100 * pcl[(g, 'xgboost')] for g in GPTS), 0),
+    ('normal training windows July 15-17', 3534, lambda: (wsp.in_B & (wsp.benign_split == 'train')).sum(), 0),
+    ('normal test windows July 18-19', 2298, lambda: (wsp.in_B & (wsp.benign_split == 'test')).sum(), 0),
+    ('calibration windows (no twin written)', 3284, lambda: cgr.n_cal.iloc[0], 0),
+    ('checker pass, seven LLMs, lowest (%)', 16, lambda: min(100 * rq[g]['checker_clean'] for g in TWINS), 0),
+    ('checker pass, seven LLMs, highest (%)', 64, lambda: max(100 * rq[g]['checker_clean'] for g in TWINS), 0),
+    ('graph-first checker pass (%)', 74, lambda: 100 * sa['graph']['clean'], 0),
+    ('graph-first GraphSAGE AUPRC, separate run, one-prompt', 0.34, lambda: sa['text']['gnn'], 2),
+    ('graph-first GraphSAGE AUPRC, separate run, graph-first', 0.21, lambda: sa['graph']['gnn'], 2),
+    ('unseen: generic AUPRC', 0.78, lambda: rx['unseen']['real + generic']['AUPRC'], 2),
+    # review round 3: RQ1 without artifact words, background programs, per-classifier AUPRC
+    ('RQ1 AUC after removing artifacts/top-50, lowest', 0.994, lambda: min(v[k][m] for v in r1a['rq1'].values() for k in v for m in ('artifacts_removed', 'top50_removed')), 3),
+    ('real normal: vmtoolsd/repmgr in file rows, lowest (%)', 97, lambda: min(r1a['real_normal_where'][b]['file rows'] for b in ('vmtoolsd.exe', 'repmgr.exe')), 0),
+    ('real normal: vmtoolsd/repmgr in file rows, highest (%)', 99, lambda: max(r1a['real_normal_where'][b]['file rows'] for b in ('vmtoolsd.exe', 'repmgr.exe')), 0),
+    ('three-example twins start background programs (%)', 99.6, lambda: max(r1a['GPT-4.1-mini, three examples: normal twins starting'].values()), 1),
+    ('GPT LR AUPRC lowest', 0.34, lambda: min(pau[(g, 'logreg')] for g in GPTS), 2),
+    ('GPT LR AUPRC highest', 0.35, lambda: max(pau[(g, 'logreg')] for g in GPTS), 2),
+    ('GPT RF AUPRC lowest', 0.15, lambda: min(pau[(g, 'random_forest')] for g in GPTS), 2),
+    ('GPT RF AUPRC highest', 0.25, lambda: max(pau[(g, 'random_forest')] for g in GPTS), 2),
+    ('GPT XGB AUPRC lowest', 0.06, lambda: min(pau[(g, 'xgboost')] for g in GPTS), 2),
+    ('GPT XGB AUPRC highest', 0.16, lambda: max(pau[(g, 'xgboost')] for g in GPTS), 2),
+    ('seeds LR/RF/XGB AUPRC', 0.69, lambda: pau[(RS, 'logreg')], 2),
+    ('seeds RF AUPRC', 0.51, lambda: pau[(RS, 'random_forest')], 2),
+    ('seeds XGB AUPRC', 0.44, lambda: pau[(RS, 'xgboost')], 2),
+    ('GraphSAGE GPT-5-mini false alarms (%)', 9.5, pct(s(G, 'GPT-5-mini', 'FPR')), 1),
+    # review round 4: twins vs copies, 95% interval of the per-round difference
+    ('twins - copies CI, TF-IDF, within +-0.03 (1 = yes)', 1, lambda: float(max(abs(b) for b in _cvc('LR/RF/XGB')) <= 0.03), 0),
+    ('twins - copies CI, GraphSAGE, lowest bound', -0.03, lambda: min(_cvc('graph')), 2),
+    ('twins - copies CI, GraphSAGE, highest bound', 0.06, lambda: max(_cvc('graph')), 2),
+    ('judge false alarms, raw p', 0.031, vs_none('FPR', 'p_wilcoxon'), 3),
 ]
 
 bad = 0

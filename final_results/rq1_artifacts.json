@@ -1,0 +1,126 @@
+{
+ "rq1": {
+  "Mistral 7B": {
+   "normal": {
+    "as_is": 1.0,
+    "artifacts_removed": 1.0,
+    "top50_removed": 1.0
+   },
+   "attack": {
+    "as_is": 1.0,
+    "artifacts_removed": 1.0,
+    "top50_removed": 1.0
+   }
+  },
+  "Foundation-Sec 8B": {
+   "normal": {
+    "as_is": 1.0,
+    "artifacts_removed": 1.0,
+    "top50_removed": 1.0
+   },
+   "attack": {
+    "as_is": 1.0,
+    "artifacts_removed": 1.0,
+    "top50_removed": 1.0
+   }
+  },
+  "Qwen 2.5 7B": {
+   "normal": {
+    "as_is": 1.0,
+    "artifacts_removed": 1.0,
+    "top50_removed": 0.99968
+   },
+   "attack": {
+    "as_is": 1.0,
+    "artifacts_removed": 1.0,
+    "top50_removed": 1.0
+   }
+  },
+  "Qwen 2.5 72B": {
+   "normal": {
+    "as_is": 1.0,
+    "artifacts_removed": 1.0,
+    "top50_removed": 1.0
+   },
+   "attack": {
+    "as_is": 0.9944444444444445,
+    "artifacts_removed": 0.9944444444444445,
+    "top50_removed": 0.9958333333333332
+   }
+  },
+  "GPT-4.1-mini": {
+   "normal": {
+    "as_is": 1.0,
+    "artifacts_removed": 1.0,
+    "top50_removed": 1.0
+   },
+   "attack": {
+    "as_is": 1.0,
+    "artifacts_removed": 1.0,
+    "top50_removed": 1.0
+   }
+  },
+  "GPT-4.1": {
+   "normal": {
+    "as_is": 1.0,
+    "artifacts_removed": 1.0,
+    "top50_removed": 1.0
+   },
+   "attack": {
+    "as_is": 1.0,
+    "artifacts_removed": 1.0,
+    "top50_removed": 1.0
+   }
+  },
+  "GPT-5-mini": {
+   "normal": {
+    "as_is": 1.0,
+    "artifacts_removed": 1.0,
+    "top50_removed": 1.0
+   },
+   "attack": {
+    "as_is": 1.0,
+    "artifacts_removed": 1.0,
+    "top50_removed": 1.0
+   }
+  }
+ },
+ "real_normal_where": {
+  "vmtoolsd.exe": {
+   "started": 0.034293552812071325,
+   "parent": 0.017146776406035662,
+   "file rows": 99.46844993141289,
+   "network rows": 0.0
+  },
+  "repmgr.exe": {
+   "started": 0.034293552812071325,
+   "parent": 39.72908093278464,
+   "file rows": 96.84499314128944,
+   "network rows": 94.27297668038409
+  },
+  "tpautoconnect.exe": {
+   "started": 0.017146776406035662,
+   "parent": 0.0,
+   "file rows": 99.63991769547324,
+   "network rows": 0.0
+  },
+  "sysmon.exe": {
+   "started": 0.017146776406035662,
+   "parent": 0.0,
+   "file rows": 94.4272976680384,
+   "network rows": 0.017146776406035662
+  }
+ },
+ "GPT-4.1-mini, one example: normal twins starting": {
+  "vmtoolsd.exe": 99.6,
+  "repmgr.exe": 99.6,
+  "tpautoconnect.exe": 97.2,
+  "sysmon.exe": 85.6
+ },
+ "GPT-4.1-mini, three examples: normal twins starting": {
+  "vmtoolsd.exe": 99.6,
+  "repmgr.exe": 99.6,
+  "tpautoconnect.exe": 99.2,
+  "sysmon.exe": 88.8
+ }
+}
