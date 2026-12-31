@@ -1,0 +1,1261 @@
+generator,fold,detector,token,family,share
+Mistral 7B,G1,logreg,c:windows,command line,0.0727516720716355
+Mistral 7B,G1,logreg,c:system32,command line,0.06824760393820486
+Mistral 7B,G1,logreg,c:users,command line,0.06087094995062304
+Mistral 7B,G1,logreg,c:user,command line,0.05874017612516196
+Mistral 7B,G1,logreg,p:dllhost.exe,program / parent-child,0.0518920418733722
+Mistral 7B,G1,logreg,c:files,command line,0.03688073026807981
+Mistral 7B,G1,logreg,c:program,command line,0.03669577487396013
+Mistral 7B,G1,logreg,p:cmd.exe,program / parent-child,0.03631746142986098
+Mistral 7B,G1,logreg,p:conhost.exe,program / parent-child,0.03244393559737721
+Mistral 7B,G1,logreg,e:process_create:dllhost.exe,program / parent-child,0.031225142588837906
+Mistral 7B,G1,logreg,pc:firefox.exe>firefox.exe,program / parent-child,0.031177989589553555
+Mistral 7B,G1,logreg,e:process_create:cmd.exe,program / parent-child,0.02941379911378371
+Mistral 7B,G1,logreg,e:process_create:conhost.exe,program / parent-child,0.02820403108403506
+Mistral 7B,G1,logreg,c:processid,command line,0.025389075671255514
+Mistral 7B,G1,logreg,c:dllhost.exe,command line,0.021839459384968198
+Mistral 7B,G1,xgboost,p:vmtoolsd.exe,program / parent-child,0.27727290987968445
+Mistral 7B,G1,xgboost,p:repmgr.exe,program / parent-child,0.13312196731567383
+Mistral 7B,G1,xgboost,e:process_create:repmgr.exe,program / parent-child,0.1248985230922699
+Mistral 7B,G1,xgboost,p:wmiprvse.exe,program / parent-child,0.08423911035060883
+Mistral 7B,G1,xgboost,c:users,command line,0.0638737678527832
+Mistral 7B,G1,xgboost,fd:c:\windows\system32,file,0.0496206097304821
+Mistral 7B,G1,xgboost,e:process_create:wmiprvse.exe,program / parent-child,0.04844031110405922
+Mistral 7B,G1,xgboost,p:tpautoconnect.exe,program / parent-child,0.03388356417417526
+Mistral 7B,G1,xgboost,n:svchost.exe:445,network,0.03125358745455742
+Mistral 7B,G1,xgboost,e:process_create:vmtoolsd.exe,program / parent-child,0.019845187664031982
+Mistral 7B,G1,xgboost,e:process_create:sysmon.exe,program / parent-child,0.01949196122586727
+Mistral 7B,G1,xgboost,f:svchost.exe:-,file,0.01587294600903988
+Mistral 7B,G1,xgboost,e:process_terminate:wmiprvse.exe,program / parent-child,0.013094962574541569
+Mistral 7B,G1,xgboost,e:process_create:csrss.exe,program / parent-child,0.012976141646504402
+Mistral 7B,G1,xgboost,e:process_create:tpautoconnect.exe,program / parent-child,0.012610153295099735
+Mistral 7B,G2,logreg,p:dllhost.exe,program / parent-child,0.0623142170844898
+Mistral 7B,G2,logreg,c:users,command line,0.05072368931737263
+Mistral 7B,G2,logreg,c:windows,command line,0.05016736540024397
+Mistral 7B,G2,logreg,c:user,command line,0.04977306441063258
+Mistral 7B,G2,logreg,c:system32,command line,0.04549071851191179
+Mistral 7B,G2,logreg,p:cmd.exe,program / parent-child,0.03845908777878477
+Mistral 7B,G2,logreg,e:process_create:dllhost.exe,program / parent-child,0.03823933461746838
+Mistral 7B,G2,logreg,p:conhost.exe,program / parent-child,0.03782256571595892
+Mistral 7B,G2,logreg,pc:firefox.exe>firefox.exe,program / parent-child,0.03430773665555636
+Mistral 7B,G2,logreg,c:processid,command line,0.03193656282024316
+Mistral 7B,G2,logreg,c:dllhost.exe,command line,0.030540359655173262
+Mistral 7B,G2,logreg,c:files,command line,0.028197015547754854
+Mistral 7B,G2,logreg,c:program,command line,0.026546906612875478
+Mistral 7B,G2,logreg,e:process_create:conhost.exe,program / parent-child,0.02599089239047456
+Mistral 7B,G2,logreg,e:process_create:cmd.exe,program / parent-child,0.02570688336986638
+Mistral 7B,G2,xgboost,e:process_create:repmgr.exe,program / parent-child,0.34947869181632996
+Mistral 7B,G2,xgboost,p:vmtoolsd.exe,program / parent-child,0.17508231103420258
+Mistral 7B,G2,xgboost,fd:c:\windows\system32,file,0.07657638192176819
+Mistral 7B,G2,xgboost,na:allowed,network,0.07416236400604248
+Mistral 7B,G2,xgboost,f:vmtoolsd.exe:-,file,0.0646757110953331
+Mistral 7B,G2,xgboost,p:repmgr.exe,program / parent-child,0.04470858722925186
+Mistral 7B,G2,xgboost,e:process_create:vmtoolsd.exe,program / parent-child,0.03411839157342911
+Mistral 7B,G2,xgboost,n:svchost.exe:445,network,0.026369066908955574
+Mistral 7B,G2,xgboost,e:process_create:tpautoconnect.exe,program / parent-child,0.025916606187820435
+Mistral 7B,G2,xgboost,p:dllhost.exe,program / parent-child,0.020171791315078735
+Mistral 7B,G2,xgboost,fd:c:\windows\system32\en-us,file,0.012786243110895157
+Mistral 7B,G2,xgboost,c:users,command line,0.012376749888062477
+Mistral 7B,G2,xgboost,f:tpautoconnect.exe:dll,file,0.008959813974797726
+Mistral 7B,G2,xgboost,e:process_create:svchost.exe,program / parent-child,0.008281400427222252
+Mistral 7B,G2,xgboost,p:svchost.exe,program / parent-child,0.007841029204428196
+Mistral 7B,G3,logreg,p:dllhost.exe,program / parent-child,0.0850646392149592
+Mistral 7B,G3,logreg,c:system32,command line,0.06139737189798811
+Mistral 7B,G3,logreg,c:windows,command line,0.05950804160648377
+Mistral 7B,G3,logreg,e:process_create:dllhost.exe,program / parent-child,0.05380699325311107
+Mistral 7B,G3,logreg,pc:firefox.exe>firefox.exe,program / parent-child,0.05136088413649824
+Mistral 7B,G3,logreg,c:processid,command line,0.048923439138278166
+Mistral 7B,G3,logreg,c:dllhost.exe,command line,0.04402912853309576
+Mistral 7B,G3,logreg,p:conhost.exe,program / parent-child,0.03581522918545256
+Mistral 7B,G3,logreg,c:users,command line,0.03467567746290221
+Mistral 7B,G3,logreg,c:user,command line,0.03373759832201945
+Mistral 7B,G3,logreg,p:cmd.exe,program / parent-child,0.02836654230898948
+Mistral 7B,G3,logreg,e:process_create:conhost.exe,program / parent-child,0.02701967636660158
+Mistral 7B,G3,logreg,c:conhost.exe,command line,0.026791413001295835
+Mistral 7B,G3,logreg,e:process_terminate:dllhost.exe,program / parent-child,0.025756336557611295
+Mistral 7B,G3,logreg,c:mozilla,command line,0.02300372011066381
+Mistral 7B,G3,xgboost,p:vmtoolsd.exe,program / parent-child,0.22011703252792358
+Mistral 7B,G3,xgboost,p:repmgr.exe,program / parent-child,0.19197040796279907
+Mistral 7B,G3,xgboost,e:process_create:repmgr.exe,program / parent-child,0.16726423799991608
+Mistral 7B,G3,xgboost,e:process_create:wmiprvse.exe,program / parent-child,0.050871267914772034
+Mistral 7B,G3,xgboost,e:process_create:tpautoconnect.exe,program / parent-child,0.048852428793907166
+Mistral 7B,G3,xgboost,p:wmiprvse.exe,program / parent-child,0.04402574896812439
+Mistral 7B,G3,xgboost,e:process_create:sysmon.exe,program / parent-child,0.03754011169075966
+Mistral 7B,G3,xgboost,fd:c:\windows\system32,file,0.03593920171260834
+Mistral 7B,G3,xgboost,p:dllhost.exe,program / parent-child,0.026544902473688126
+Mistral 7B,G3,xgboost,f:firefox.exe:-,file,0.025943374261260033
+Mistral 7B,G3,xgboost,p:tpautoconnect.exe,program / parent-child,0.02276272512972355
+Mistral 7B,G3,xgboost,c:temp,command line,0.019779974594712257
+Mistral 7B,G3,xgboost,n:svchost.exe:445,network,0.01681746169924736
+Mistral 7B,G3,xgboost,n:svchost.exe:53,network,0.01557883806526661
+Mistral 7B,G3,xgboost,e:process_create:vmtoolsd.exe,program / parent-child,0.013710057362914085
+Mistral 7B,G4,logreg,p:dllhost.exe,program / parent-child,0.07264689389826416
+Mistral 7B,G4,logreg,c:system32,command line,0.06834383257944213
+Mistral 7B,G4,logreg,c:windows,command line,0.06766140148380877
+Mistral 7B,G4,logreg,e:process_create:dllhost.exe,program / parent-child,0.04566187604091065
+Mistral 7B,G4,logreg,c:processid,command line,0.04382156969128743
+Mistral 7B,G4,logreg,c:dllhost.exe,command line,0.041142593129247944
+Mistral 7B,G4,logreg,p:conhost.exe,program / parent-child,0.038520007777572474
+Mistral 7B,G4,logreg,c:users,command line,0.03382631430269171
+Mistral 7B,G4,logreg,c:user,command line,0.032922191472428676
+Mistral 7B,G4,logreg,p:cmd.exe,program / parent-child,0.03272043426152846
+Mistral 7B,G4,logreg,pc:firefox.exe>firefox.exe,program / parent-child,0.02911203957975549
+Mistral 7B,G4,logreg,c:conhost.exe,command line,0.028587281275095355
+Mistral 7B,G4,logreg,e:process_create:conhost.exe,program / parent-child,0.02747525727061018
+Mistral 7B,G4,logreg,e:process_terminate:dllhost.exe,program / parent-child,0.027057863312351552
+Mistral 7B,G4,logreg,c:files,command line,0.02444583499109489
+Mistral 7B,G4,xgboost,p:repmgr.exe,program / parent-child,0.3706573247909546
+Mistral 7B,G4,xgboost,p:tpautoconnect.exe,program / parent-child,0.0810660570859909
+Mistral 7B,G4,xgboost,fd:c:\windows\system32,file,0.07938094437122345
+Mistral 7B,G4,xgboost,p:vmtoolsd.exe,program / parent-child,0.06598713994026184
+Mistral 7B,G4,xgboost,e:process_create:repmgr.exe,program / parent-child,0.06513933837413788
+Mistral 7B,G4,xgboost,f:vmtoolsd.exe:-,file,0.059046220034360886
+Mistral 7B,G4,xgboost,e:process_create:sysmon.exe,program / parent-child,0.04167667776346207
+Mistral 7B,G4,xgboost,p:dllhost.exe,program / parent-child,0.038675956428050995
+Mistral 7B,G4,xgboost,f:tpautoconnect.exe:dll,file,0.03736237436532974
+Mistral 7B,G4,xgboost,e:process_create:tpautoconnect.exe,program / parent-child,0.033012643456459045
+Mistral 7B,G4,xgboost,na:allowed,network,0.02326662465929985
+Mistral 7B,G4,xgboost,n:svchost.exe:445,network,0.020041633397340775
+Mistral 7B,G4,xgboost,p:searchprotocolhost.exe,program / parent-child,0.014031621627509594
+Mistral 7B,G4,xgboost,c:temp,command line,0.012459873221814632
+Mistral 7B,G4,xgboost,e:process_create:svchost.exe,program / parent-child,0.008868012577295303
+Mistral 7B,G5,logreg,c:windows,command line,0.1071869030350093
+Mistral 7B,G5,logreg,c:system32,command line,0.0914718688002242
+Mistral 7B,G5,logreg,p:dllhost.exe,program / parent-child,0.07485484347251409
+Mistral 7B,G5,logreg,c:processid,command line,0.04649703984642141
+Mistral 7B,G5,logreg,e:process_create:dllhost.exe,program / parent-child,0.04491118446071624
+Mistral 7B,G5,logreg,c:dllhost.exe,command line,0.04332116666903167
+Mistral 7B,G5,logreg,c:users,command line,0.031408088018296386
+Mistral 7B,G5,logreg,c:user,command line,0.031091063271857455
+Mistral 7B,G5,logreg,fd:c:\users\<user>\appdata\roaming,file,0.030479127961968708
+Mistral 7B,G5,logreg,e:process_terminate:dllhost.exe,program / parent-child,0.02805509832891111
+Mistral 7B,G5,logreg,pc:firefox.exe>firefox.exe,program / parent-child,0.020934284807700626
+Mistral 7B,G5,logreg,c:microsoft,command line,0.020517920971557392
+Mistral 7B,G5,logreg,p:conhost.exe,program / parent-child,0.020362339419787556
+Mistral 7B,G5,logreg,c:files,command line,0.01898653736055983
+Mistral 7B,G5,logreg,c:program,command line,0.017428750421035057
+Mistral 7B,G5,xgboost,e:process_create:repmgr.exe,program / parent-child,0.19752460718154907
+Mistral 7B,G5,xgboost,f:vmtoolsd.exe:-,file,0.14212727546691895
+Mistral 7B,G5,xgboost,p:repmgr.exe,program / parent-child,0.13082344830036163
+Mistral 7B,G5,xgboost,p:vmtoolsd.exe,program / parent-child,0.10212697833776474
+Mistral 7B,G5,xgboost,na:allowed,network,0.0745905190706253
+Mistral 7B,G5,xgboost,p:tpautoconnect.exe,program / parent-child,0.07269063591957092
+Mistral 7B,G5,xgboost,p:dllhost.exe,program / parent-child,0.0710921511054039
+Mistral 7B,G5,xgboost,e:process_create:dllhost.exe,program / parent-child,0.039871394634246826
+Mistral 7B,G5,xgboost,fd:c:\windows\system32,file,0.031003082171082497
+Mistral 7B,G5,xgboost,c:windows,command line,0.019858943298459053
+Mistral 7B,G5,xgboost,n:svchost.exe:445,network,0.01626107282936573
+Mistral 7B,G5,xgboost,e:process_create:tpautoconnect.exe,program / parent-child,0.015590669587254524
+Mistral 7B,G5,xgboost,fd:c:\users\<user>\appdata\roaming,file,0.00990825891494751
+Mistral 7B,G5,xgboost,fd:c:\users\<user>,file,0.008953123353421688
+Mistral 7B,G5,xgboost,c:users,command line,0.006953418720513582
+Mistral 7B,G6,logreg,p:dllhost.exe,program / parent-child,0.09097806384928557
+Mistral 7B,G6,logreg,c:windows,command line,0.08281080788206961
+Mistral 7B,G6,logreg,c:system32,command line,0.08061197580549266
+Mistral 7B,G6,logreg,e:process_create:dllhost.exe,program / parent-child,0.058552107548682106
+Mistral 7B,G6,logreg,c:processid,command line,0.05011846421483718
+Mistral 7B,G6,logreg,c:dllhost.exe,command line,0.04772454502972897
+Mistral 7B,G6,logreg,c:users,command line,0.03756691250638606
+Mistral 7B,G6,logreg,c:user,command line,0.035752790062439734
+Mistral 7B,G6,logreg,e:process_terminate:dllhost.exe,program / parent-child,0.03533447477346447
+Mistral 7B,G6,logreg,p:conhost.exe,program / parent-child,0.0319279595080144
+Mistral 7B,G6,logreg,p:cmd.exe,program / parent-child,0.031028310113828794
+Mistral 7B,G6,logreg,c:ab8902b4-09ca-4bb6-b78d-a8f59079a8d5,command line,0.02353850626457499
+Mistral 7B,G6,logreg,pc:firefox.exe>firefox.exe,program / parent-child,0.022610158443073326
+Mistral 7B,G6,logreg,c:files,command line,0.020519205933700515
+Mistral 7B,G6,logreg,c:program,command line,0.019653121093825467
+Mistral 7B,G6,xgboost,p:vmtoolsd.exe,program / parent-child,0.21254824101924896
+Mistral 7B,G6,xgboost,e:process_create:repmgr.exe,program / parent-child,0.2025364488363266
+Mistral 7B,G6,xgboost,p:repmgr.exe,program / parent-child,0.14147712290287018
+Mistral 7B,G6,xgboost,fd:c:\windows\system32,file,0.08621890097856522
+Mistral 7B,G6,xgboost,e:process_create:tpautoconnect.exe,program / parent-child,0.078172966837883
+Mistral 7B,G6,xgboost,f:vmtoolsd.exe:-,file,0.057139694690704346
+Mistral 7B,G6,xgboost,na:allowed,network,0.03262493014335632
+Mistral 7B,G6,xgboost,p:sysmon.exe,program / parent-child,0.0323687419295311
+Mistral 7B,G6,xgboost,c:users,command line,0.020017703995108604
+Mistral 7B,G6,xgboost,p:dllhost.exe,program / parent-child,0.016275878995656967
+Mistral 7B,G6,xgboost,n:svchost.exe:445,network,0.01548154465854168
+Mistral 7B,G6,xgboost,f:svchost.exe:-,file,0.011459387838840485
+Mistral 7B,G6,xgboost,p:tpautoconnect.exe,program / parent-child,0.01042197272181511
+Mistral 7B,G6,xgboost,e:process_create:wmiprvse.exe,program / parent-child,0.009140965528786182
+Mistral 7B,G6,xgboost,e:process_create:dllhost.exe,program / parent-child,0.00840136967599392
+Qwen 2.5 7B,G1,logreg,c:muuid,command line,0.0705764524954936
+Qwen 2.5 7B,G1,logreg,c:system32,command line,0.0705601426302444
+Qwen 2.5 7B,G1,logreg,p:dllhost.exe,program / parent-child,0.062659355770863
+Qwen 2.5 7B,G1,logreg,c:windows,command line,0.060062349041191565
+Qwen 2.5 7B,G1,logreg,c:files,command line,0.05728394921737382
+Qwen 2.5 7B,G1,logreg,c:program,command line,0.055232283180225585
+Qwen 2.5 7B,G1,logreg,c:dllhost.exe,command line,0.04500795716332238
+Qwen 2.5 7B,G1,logreg,e:process_create:dllhost.exe,program / parent-child,0.029791220990792396
+Qwen 2.5 7B,G1,logreg,c:processid,command line,0.028070625720442652
+Qwen 2.5 7B,G1,logreg,fd:c:\users\<user>\appdata\roaming,file,0.024466913105973324
+Qwen 2.5 7B,G1,logreg,p:conhost.exe,program / parent-child,0.023613222337726746
+Qwen 2.5 7B,G1,logreg,c:mozilla,command line,0.022942574690675153
+Qwen 2.5 7B,G1,logreg,f:dllhost.exe:dll,file,0.02078545027974267
+Qwen 2.5 7B,G1,logreg,pc:searchindexer.exe>searchprotocolhost.exe,program / parent-child,0.020777454069374483
+Qwen 2.5 7B,G1,logreg,fd:c:,file,0.020363804810259664
+Qwen 2.5 7B,G1,xgboost,f:vmtoolsd.exe:-,file,0.392476350069046
+Qwen 2.5 7B,G1,xgboost,f:svchost.exe:-,file,0.07693038880825043
+Qwen 2.5 7B,G1,xgboost,p:repmgr.exe,program / parent-child,0.07681968063116074
+Qwen 2.5 7B,G1,xgboost,fd:c:\windows\system32,file,0.052909959107637405
+Qwen 2.5 7B,G1,xgboost,p:vmtoolsd.exe,program / parent-child,0.052758149802684784
+Qwen 2.5 7B,G1,xgboost,e:process_create:repmgr.exe,program / parent-child,0.046697575598955154
+Qwen 2.5 7B,G1,xgboost,f:tpautoconnect.exe:-,file,0.04110350087285042
+Qwen 2.5 7B,G1,xgboost,e:process_create:vmtoolsd.exe,program / parent-child,0.03732587769627571
+Qwen 2.5 7B,G1,xgboost,nd:8.8.8.8:53,network,0.032245438545942307
+Qwen 2.5 7B,G1,xgboost,f:sysmon.exe:-,file,0.03148229420185089
+Qwen 2.5 7B,G1,xgboost,e:process_terminate:svchost.exe,program / parent-child,0.021383963525295258
+Qwen 2.5 7B,G1,xgboost,e:process_create:sysmon.exe,program / parent-child,0.020628755912184715
+Qwen 2.5 7B,G1,xgboost,p:wmiprvse.exe,program / parent-child,0.020441396161913872
+Qwen 2.5 7B,G1,xgboost,nd:192.168.223.2:53,network,0.017721304669976234
+Qwen 2.5 7B,G1,xgboost,p:sysmon.exe,program / parent-child,0.01681317389011383
+Qwen 2.5 7B,G2,logreg,p:dllhost.exe,program / parent-child,0.08284812992484021
+Qwen 2.5 7B,G2,logreg,c:windows,command line,0.07017301697055753
+Qwen 2.5 7B,G2,logreg,c:system32,command line,0.06993979452162648
+Qwen 2.5 7B,G2,logreg,c:muuid,command line,0.06153427541529548
+Qwen 2.5 7B,G2,logreg,c:files,command line,0.04606335925830337
+Qwen 2.5 7B,G2,logreg,c:program,command line,0.04461857184801792
+Qwen 2.5 7B,G2,logreg,fd:c:\users\<user>\appdata\roaming,file,0.04241956806905627
+Qwen 2.5 7B,G2,logreg,e:process_create:dllhost.exe,program / parent-child,0.04136933217881491
+Qwen 2.5 7B,G2,logreg,p:conhost.exe,program / parent-child,0.03010326853881054
+Qwen 2.5 7B,G2,logreg,e:process_terminate:dllhost.exe,program / parent-child,0.029893608847080682
+Qwen 2.5 7B,G2,logreg,f:dllhost.exe:dll,file,0.0295280722266208
+Qwen 2.5 7B,G2,logreg,c:mozilla,command line,0.027126275048094294
+Qwen 2.5 7B,G2,logreg,c:microsoft,command line,0.02174561420479077
+Qwen 2.5 7B,G2,logreg,pc:searchindexer.exe>searchfilterhost.exe,program / parent-child,0.01963134105593954
+Qwen 2.5 7B,G2,logreg,c:users,command line,0.019386894034303118
+Qwen 2.5 7B,G2,xgboost,f:vmtoolsd.exe:-,file,0.2893478274345398
+Qwen 2.5 7B,G2,xgboost,e:process_create:repmgr.exe,program / parent-child,0.20648004114627838
+Qwen 2.5 7B,G2,xgboost,fd:c:\windows\system32,file,0.10163167864084244
+Qwen 2.5 7B,G2,xgboost,e:process_create:sysmon.exe,program / parent-child,0.08282631635665894
+Qwen 2.5 7B,G2,xgboost,f:svchost.exe:-,file,0.08172255754470825
+Qwen 2.5 7B,G2,xgboost,p:svchost.exe,program / parent-child,0.0696704238653183
+Qwen 2.5 7B,G2,xgboost,nd:192.168.223.2:53,network,0.0391879640519619
+Qwen 2.5 7B,G2,xgboost,e:process_terminate:svchost.exe,program / parent-child,0.03142170608043671
+Qwen 2.5 7B,G2,xgboost,fd:c:,file,0.020825283601880074
+Qwen 2.5 7B,G2,xgboost,nd:8.8.8.8:53,network,0.016806919127702713
+Qwen 2.5 7B,G2,xgboost,fd:c:\users\<user>\appdata\roaming,file,0.011219211854040623
+Qwen 2.5 7B,G2,xgboost,e:process_create:svchost.exe,program / parent-child,0.011093797162175179
+Qwen 2.5 7B,G2,xgboost,n:firefox.exe:53,network,0.006030087359249592
+Qwen 2.5 7B,G2,xgboost,na:allowed,network,0.004816219210624695
+Qwen 2.5 7B,G2,xgboost,p:sysmon.exe,program / parent-child,0.003707943484187126
+Qwen 2.5 7B,G3,logreg,c:muuid,command line,0.09902248829337507
+Qwen 2.5 7B,G3,logreg,c:system32,command line,0.08457892913343186
+Qwen 2.5 7B,G3,logreg,c:windows,command line,0.08264746021718658
+Qwen 2.5 7B,G3,logreg,p:dllhost.exe,program / parent-child,0.07188827688009011
+Qwen 2.5 7B,G3,logreg,fd:c:\users\<user>\appdata\roaming,file,0.047884141672192355
+Qwen 2.5 7B,G3,logreg,c:dllhost.exe,command line,0.039551907765344424
+Qwen 2.5 7B,G3,logreg,e:process_create:dllhost.exe,program / parent-child,0.0347966974677089
+Qwen 2.5 7B,G3,logreg,c:processid,command line,0.02953502833061107
+Qwen 2.5 7B,G3,logreg,pc:searchindexer.exe>searchprotocolhost.exe,program / parent-child,0.028365344523426445
+Qwen 2.5 7B,G3,logreg,c:program,command line,0.026730542487964776
+Qwen 2.5 7B,G3,logreg,c:files,command line,0.026458898754390312
+Qwen 2.5 7B,G3,logreg,pc:searchindexer.exe>searchfilterhost.exe,program / parent-child,0.025216305056941873
+Qwen 2.5 7B,G3,logreg,p:conhost.exe,program / parent-child,0.021440020523096133
+Qwen 2.5 7B,G3,logreg,e:process_terminate:dllhost.exe,program / parent-child,0.020971239022901943
+Qwen 2.5 7B,G3,logreg,c:mozilla,command line,0.020918021610383336
+Qwen 2.5 7B,G3,xgboost,f:vmtoolsd.exe:-,file,0.38782137632369995
+Qwen 2.5 7B,G3,xgboost,e:process_create:sysmon.exe,program / parent-child,0.09309161454439163
+Qwen 2.5 7B,G3,xgboost,fd:c:\windows\system32,file,0.0904950201511383
+Qwen 2.5 7B,G3,xgboost,p:repmgr.exe,program / parent-child,0.078777976334095
+Qwen 2.5 7B,G3,xgboost,e:process_terminate:svchost.exe,program / parent-child,0.053925517946481705
+Qwen 2.5 7B,G3,xgboost,f:svchost.exe:-,file,0.03791879117488861
+Qwen 2.5 7B,G3,xgboost,nd:8.8.8.8:53,network,0.036491576582193375
+Qwen 2.5 7B,G3,xgboost,e:process_create:vmtoolsd.exe,program / parent-child,0.030584020540118217
+Qwen 2.5 7B,G3,xgboost,e:process_create:repmgr.exe,program / parent-child,0.028069794178009033
+Qwen 2.5 7B,G3,xgboost,p:sysmon.exe,program / parent-child,0.02383645623922348
+Qwen 2.5 7B,G3,xgboost,e:process_terminate:explorer.exe,program / parent-child,0.02180839702486992
+Qwen 2.5 7B,G3,xgboost,na:allowed,network,0.01805000752210617
+Qwen 2.5 7B,G3,xgboost,f:sysmon.exe:-,file,0.01799212209880352
+Qwen 2.5 7B,G3,xgboost,c:muuid,command line,0.016193969175219536
+Qwen 2.5 7B,G3,xgboost,p:svchost.exe,program / parent-child,0.015949442982673645
+Qwen 2.5 7B,G4,logreg,c:system32,command line,0.06180840053958671
+Qwen 2.5 7B,G4,logreg,c:windows,command line,0.06029115477252952
+Qwen 2.5 7B,G4,logreg,p:dllhost.exe,program / parent-child,0.04994319283301621
+Qwen 2.5 7B,G4,logreg,c:processid,command line,0.045337902016887324
+Qwen 2.5 7B,G4,logreg,c:ab8902b4-09ca-4bb6-b78d-a8f59079a8d5,command line,0.03777462578964987
+Qwen 2.5 7B,G4,logreg,c:muuid,command line,0.03654770303870938
+Qwen 2.5 7B,G4,logreg,c:dllhost.exe,command line,0.03652937581184158
+Qwen 2.5 7B,G4,logreg,c:program,command line,0.03396901793054257
+Qwen 2.5 7B,G4,logreg,c:files,command line,0.03392393770683426
+Qwen 2.5 7B,G4,logreg,p:firefox.exe,program / parent-child,0.03147388871790581
+Qwen 2.5 7B,G4,logreg,p:conhost.exe,program / parent-child,0.0292661346928985
+Qwen 2.5 7B,G4,logreg,e:process_create:dllhost.exe,program / parent-child,0.029116085062383983
+Qwen 2.5 7B,G4,logreg,c:mozilla,command line,0.028297733600284897
+Qwen 2.5 7B,G4,logreg,fd:c:\users\<user>\appdata\roaming,file,0.026504708986488424
+Qwen 2.5 7B,G4,logreg,c:firefox,command line,0.017352635575915976
+Qwen 2.5 7B,G4,xgboost,f:vmtoolsd.exe:-,file,0.3692154288291931
+Qwen 2.5 7B,G4,xgboost,f:svchost.exe:-,file,0.10246573388576508
+Qwen 2.5 7B,G4,xgboost,fd:c:\windows\system32,file,0.08417633175849915
+Qwen 2.5 7B,G4,xgboost,p:vmtoolsd.exe,program / parent-child,0.05999893322587013
+Qwen 2.5 7B,G4,xgboost,nd:8.8.8.8:53,network,0.055247917771339417
+Qwen 2.5 7B,G4,xgboost,p:svchost.exe,program / parent-child,0.050034668296575546
+Qwen 2.5 7B,G4,xgboost,p:sysmon.exe,program / parent-child,0.04351247474551201
+Qwen 2.5 7B,G4,xgboost,e:process_create:repmgr.exe,program / parent-child,0.042741451412439346
+Qwen 2.5 7B,G4,xgboost,p:repmgr.exe,program / parent-child,0.03917001932859421
+Qwen 2.5 7B,G4,xgboost,e:process_terminate:explorer.exe,program / parent-child,0.03159669414162636
+Qwen 2.5 7B,G4,xgboost,e:process_terminate:svchost.exe,program / parent-child,0.028537265956401825
+Qwen 2.5 7B,G4,xgboost,e:process_create:vmtoolsd.exe,program / parent-child,0.023083562031388283
+Qwen 2.5 7B,G4,xgboost,na:allowed,network,0.012393266893923283
+Qwen 2.5 7B,G4,xgboost,f:tpautoconnect.exe:-,file,0.011995992623269558
+Qwen 2.5 7B,G4,xgboost,e:process_create:sysmon.exe,program / parent-child,0.010107697919011116
+Qwen 2.5 7B,G5,logreg,c:muuid,command line,0.0837085051908024
+Qwen 2.5 7B,G5,logreg,c:system32,command line,0.07669546292152461
+Qwen 2.5 7B,G5,logreg,c:windows,command line,0.07136717953477202
+Qwen 2.5 7B,G5,logreg,p:dllhost.exe,program / parent-child,0.07011974255114523
+Qwen 2.5 7B,G5,logreg,fd:c:\users\<user>\appdata\roaming,file,0.06283562041737108
+Qwen 2.5 7B,G5,logreg,c:dllhost.exe,command line,0.0371735804824618
+Qwen 2.5 7B,G5,logreg,e:process_create:dllhost.exe,program / parent-child,0.036815075032643745
+Qwen 2.5 7B,G5,logreg,c:files,command line,0.03242154313701013
+Qwen 2.5 7B,G5,logreg,c:program,command line,0.031521887024944545
+Qwen 2.5 7B,G5,logreg,c:processid,command line,0.02926161492157601
+Qwen 2.5 7B,G5,logreg,f:dllhost.exe:dll,file,0.022851330060583052
+Qwen 2.5 7B,G5,logreg,fd:c:,file,0.022508795501341376
+Qwen 2.5 7B,G5,logreg,pc:searchindexer.exe>searchprotocolhost.exe,program / parent-child,0.01933748079581464
+Qwen 2.5 7B,G5,logreg,c:mozilla,command line,0.018999669304252717
+Qwen 2.5 7B,G5,logreg,c:ab8902b4-09ca-4bb6-b78d-a8f59079a8d5,command line,0.01871985213787732
+Qwen 2.5 7B,G5,xgboost,f:vmtoolsd.exe:-,file,0.3695492446422577
+Qwen 2.5 7B,G5,xgboost,f:svchost.exe:-,file,0.11403714120388031
+Qwen 2.5 7B,G5,xgboost,p:sysmon.exe,program / parent-child,0.09294433891773224
+Qwen 2.5 7B,G5,xgboost,fd:c:\windows\system32,file,0.07924406975507736
+Qwen 2.5 7B,G5,xgboost,e:process_create:vmtoolsd.exe,program / parent-child,0.059284452348947525
+Qwen 2.5 7B,G5,xgboost,e:process_terminate:explorer.exe,program / parent-child,0.03538205847144127
+Qwen 2.5 7B,G5,xgboost,na:allowed,network,0.03237811103463173
+Qwen 2.5 7B,G5,xgboost,nd:8.8.8.8:53,network,0.030706409364938736
+Qwen 2.5 7B,G5,xgboost,f:tpautoconnect.exe:-,file,0.024808527901768684
+Qwen 2.5 7B,G5,xgboost,e:process_terminate:svchost.exe,program / parent-child,0.022073036059737206
+Qwen 2.5 7B,G5,xgboost,f:tpautoconnect.exe:dll,file,0.022072995081543922
+Qwen 2.5 7B,G5,xgboost,e:process_terminate:repmgr.exe,program / parent-child,0.0185133907943964
+Qwen 2.5 7B,G5,xgboost,pc:repmgr.exe>repwmiutils.exe,program / parent-child,0.017346201464533806
+Qwen 2.5 7B,G5,xgboost,e:process_create:tpautoconnect.exe,program / parent-child,0.010873343795537949
+Qwen 2.5 7B,G5,xgboost,nd:192.168.223.2:53,network,0.010138139128684998
+Qwen 2.5 7B,G6,logreg,c:muuid,command line,0.12342380796340095
+Qwen 2.5 7B,G6,logreg,c:system32,command line,0.08179651291758885
+Qwen 2.5 7B,G6,logreg,c:windows,command line,0.0762272097007377
+Qwen 2.5 7B,G6,logreg,c:files,command line,0.05170558278778531
+Qwen 2.5 7B,G6,logreg,c:program,command line,0.05030695279410938
+Qwen 2.5 7B,G6,logreg,p:dllhost.exe,program / parent-child,0.043581754609354276
+Qwen 2.5 7B,G6,logreg,fd:c:\users\<user>\appdata\roaming,file,0.03858046743575115
+Qwen 2.5 7B,G6,logreg,c:mozilla,command line,0.028979674580408524
+Qwen 2.5 7B,G6,logreg,fd:c:,file,0.025239260480213226
+Qwen 2.5 7B,G6,logreg,c:users,command line,0.023778432749253058
+Qwen 2.5 7B,G6,logreg,f:dllhost.exe:dll,file,0.023356471998025603
+Qwen 2.5 7B,G6,logreg,c:user,command line,0.021273015890664954
+Qwen 2.5 7B,G6,logreg,c:microsoft,command line,0.02114843500873635
+Qwen 2.5 7B,G6,logreg,e:process_create:dllhost.exe,program / parent-child,0.020315566829828307
+Qwen 2.5 7B,G6,logreg,c:dllhost.exe,command line,0.018735897943537118
+Qwen 2.5 7B,G6,xgboost,f:vmtoolsd.exe:-,file,0.2121933251619339
+Qwen 2.5 7B,G6,xgboost,f:tpautoconnect.exe:dll,file,0.12267947196960449
+Qwen 2.5 7B,G6,xgboost,fd:c:\windows\system32,file,0.09492672234773636
+Qwen 2.5 7B,G6,xgboost,e:process_create:sysmon.exe,program / parent-child,0.09070346504449844
+Qwen 2.5 7B,G6,xgboost,nd:8.8.8.8:53,network,0.06609547883272171
+Qwen 2.5 7B,G6,xgboost,f:tpautoconnect.exe:-,file,0.04683617129921913
+Qwen 2.5 7B,G6,xgboost,e:process_terminate:repwmiutils.exe,program / parent-child,0.042743995785713196
+Qwen 2.5 7B,G6,xgboost,f:svchost.exe:-,file,0.04177981987595558
+Qwen 2.5 7B,G6,xgboost,e:process_create:repmgr.exe,program / parent-child,0.04042742773890495
+Qwen 2.5 7B,G6,xgboost,p:vmtoolsd.exe,program / parent-child,0.03635906055569649
+Qwen 2.5 7B,G6,xgboost,nd:192.168.223.2:53,network,0.035709429532289505
+Qwen 2.5 7B,G6,xgboost,p:repmgr.exe,program / parent-child,0.033783312886953354
+Qwen 2.5 7B,G6,xgboost,e:process_terminate:explorer.exe,program / parent-child,0.02050233818590641
+Qwen 2.5 7B,G6,xgboost,e:process_create:vmtoolsd.exe,program / parent-child,0.016751719638705254
+Qwen 2.5 7B,G6,xgboost,p:sysmon.exe,program / parent-child,0.016736220568418503
+Qwen 2.5 72B,G1,logreg,c:windows,command line,0.10570463257151075
+Qwen 2.5 72B,G1,logreg,c:system32,command line,0.08566120459358383
+Qwen 2.5 72B,G1,logreg,c:global,command line,0.050461321954218416
+Qwen 2.5 72B,G1,logreg,c:microsoft,command line,0.04631344094788162
+Qwen 2.5 72B,G1,logreg,pc:searchindexer.exe>searchprotocolhost.exe,program / parent-child,0.04596005623089444
+Qwen 2.5 72B,G1,logreg,c:search,command line,0.03756529383753897
+Qwen 2.5 72B,G1,logreg,pc:searchindexer.exe>searchfilterhost.exe,program / parent-child,0.035788143129391665
+Qwen 2.5 72B,G1,logreg,p:dllhost.exe,program / parent-child,0.030898537726464816
+Qwen 2.5 72B,G1,logreg,c:files,command line,0.030415883406783854
+Qwen 2.5 72B,G1,logreg,c:program,command line,0.02956419021423495
+Qwen 2.5 72B,G1,logreg,c:mozilla,command line,0.026231212728371513
+Qwen 2.5 72B,G1,logreg,c:muuid,command line,0.02364845990382621
+Qwen 2.5 72B,G1,logreg,fd:c:\users\<user>\appdata\roaming,file,0.023547839264869638
+Qwen 2.5 72B,G1,logreg,p:searchprotocolhost.exe,program / parent-child,0.021620468578972235
+Qwen 2.5 72B,G1,logreg,nd:192.168.223.2:53,network,0.020132867687133998
+Qwen 2.5 72B,G1,xgboost,e:process_create:vmtoolsd.exe,program / parent-child,0.22445841133594513
+Qwen 2.5 72B,G1,xgboost,c:repmgr.exe,command line,0.16462966799736023
+Qwen 2.5 72B,G1,xgboost,p:repmgr.exe,program / parent-child,0.140330508351326
+Qwen 2.5 72B,G1,xgboost,nd:192.168.1.1:53,network,0.11802311986684799
+Qwen 2.5 72B,G1,xgboost,e:process_terminate:svchost.exe,program / parent-child,0.07772243022918701
+Qwen 2.5 72B,G1,xgboost,p:vmtoolsd.exe,program / parent-child,0.05508577451109886
+Qwen 2.5 72B,G1,xgboost,c:muuid,command line,0.05060511827468872
+Qwen 2.5 72B,G1,xgboost,e:process_create:repmgr.exe,program / parent-child,0.03166177496314049
+Qwen 2.5 72B,G1,xgboost,c:vmtoolsd.exe,command line,0.030033007264137268
+Qwen 2.5 72B,G1,xgboost,f:vmtoolsd.exe:dll,file,0.019578825682401657
+Qwen 2.5 72B,G1,xgboost,nd:192.168.223.2:53,network,0.016176164150238037
+Qwen 2.5 72B,G1,xgboost,n:firefox.exe:443,network,0.012519879266619682
+Qwen 2.5 72B,G1,xgboost,p:tpautoconnect.exe,program / parent-child,0.011235367506742477
+Qwen 2.5 72B,G1,xgboost,nd:8.8.8.8:53,network,0.005989267490804195
+Qwen 2.5 72B,G1,xgboost,f:sysmon.exe:dll,file,0.005665582604706287
+Qwen 2.5 72B,G2,logreg,c:windows,command line,0.1027299607238749
+Qwen 2.5 72B,G2,logreg,c:system32,command line,0.08872069805590659
+Qwen 2.5 72B,G2,logreg,p:dllhost.exe,program / parent-child,0.04593243968255575
+Qwen 2.5 72B,G2,logreg,pc:searchindexer.exe>searchprotocolhost.exe,program / parent-child,0.04425469386678653
+Qwen 2.5 72B,G2,logreg,c:files,command line,0.03901413252140178
+Qwen 2.5 72B,G2,logreg,c:microsoft,command line,0.038905619410154114
+Qwen 2.5 72B,G2,logreg,c:program,command line,0.03844449708676665
+Qwen 2.5 72B,G2,logreg,pc:searchindexer.exe>searchfilterhost.exe,program / parent-child,0.033968823844562686
+Qwen 2.5 72B,G2,logreg,c:global,command line,0.02944309053432563
+Qwen 2.5 72B,G2,logreg,p:searchprotocolhost.exe,program / parent-child,0.026762608516596856
+Qwen 2.5 72B,G2,logreg,c:mozilla,command line,0.02598959076518081
+Qwen 2.5 72B,G2,logreg,fd:c:,file,0.024763367546843093
+Qwen 2.5 72B,G2,logreg,p:conhost.exe,program / parent-child,0.02362514026458751
+Qwen 2.5 72B,G2,logreg,fd:c:\users\<user>\appdata\roaming,file,0.02188691249702204
+Qwen 2.5 72B,G2,logreg,e:process_create:dllhost.exe,program / parent-child,0.02134557617975902
+Qwen 2.5 72B,G2,xgboost,p:repmgr.exe,program / parent-child,0.2675265073776245
+Qwen 2.5 72B,G2,xgboost,c:repmgr.exe,command line,0.15784667432308197
+Qwen 2.5 72B,G2,xgboost,nd:192.168.1.1:53,network,0.12314943224191666
+Qwen 2.5 72B,G2,xgboost,e:process_create:repmgr.exe,program / parent-child,0.0584319569170475
+Qwen 2.5 72B,G2,xgboost,e:process_terminate:svchost.exe,program / parent-child,0.04449911788105965
+Qwen 2.5 72B,G2,xgboost,e:process_create:vmtoolsd.exe,program / parent-child,0.042086850851774216
+Qwen 2.5 72B,G2,xgboost,p:vmtoolsd.exe,program / parent-child,0.03442210704088211
+Qwen 2.5 72B,G2,xgboost,e:process_create:wmiprvse.exe,program / parent-child,0.03258602321147919
+Qwen 2.5 72B,G2,xgboost,c:vmtoolsd.exe,command line,0.028552250936627388
+Qwen 2.5 72B,G2,xgboost,p:tpautoconnect.exe,program / parent-child,0.025095563381910324
+Qwen 2.5 72B,G2,xgboost,fd:c:\program_files\confer,file,0.01760994829237461
+Qwen 2.5 72B,G2,xgboost,fd:c:\windows\system32\drivers,file,0.017494291067123413
+Qwen 2.5 72B,G2,xgboost,e:process_terminate:wmiprvse.exe,program / parent-child,0.014660017564892769
+Qwen 2.5 72B,G2,xgboost,c:muuid,command line,0.012887096032500267
+Qwen 2.5 72B,G2,xgboost,f:repmgr.exe:dll,file,0.012591708451509476
+Qwen 2.5 72B,G3,logreg,c:windows,command line,0.11337542388689628
+Qwen 2.5 72B,G3,logreg,c:system32,command line,0.09440816046627958
+Qwen 2.5 72B,G3,logreg,c:global,command line,0.05445327892689317
+Qwen 2.5 72B,G3,logreg,c:program,command line,0.0477987178543711
+Qwen 2.5 72B,G3,logreg,c:files,command line,0.047517300712282044
+Qwen 2.5 72B,G3,logreg,pc:searchindexer.exe>searchprotocolhost.exe,program / parent-child,0.04554531245287959
+Qwen 2.5 72B,G3,logreg,c:microsoft,command line,0.040868621169946245
+Qwen 2.5 72B,G3,logreg,c:mozilla,command line,0.04051812618936603
+Qwen 2.5 72B,G3,logreg,c:search,command line,0.0355840038010669
+Qwen 2.5 72B,G3,logreg,p:dllhost.exe,program / parent-child,0.03427951915164028
+Qwen 2.5 72B,G3,logreg,pc:searchindexer.exe>searchfilterhost.exe,program / parent-child,0.03382954958478026
+Qwen 2.5 72B,G3,logreg,p:conhost.exe,program / parent-child,0.02019441638999764
+Qwen 2.5 72B,G3,logreg,fd:c:\users\<user>\appdata\roaming,file,0.018739509619170844
+Qwen 2.5 72B,G3,logreg,p:searchprotocolhost.exe,program / parent-child,0.017577081815945368
+Qwen 2.5 72B,G3,logreg,c:msie,command line,0.017033269687947633
+Qwen 2.5 72B,G3,xgboost,fd:c:\program_files\confer,file,0.19700177013874054
+Qwen 2.5 72B,G3,xgboost,e:process_create:repmgr.exe,program / parent-child,0.19256921112537384
+Qwen 2.5 72B,G3,xgboost,nd:192.168.1.1:53,network,0.11931798607110977
+Qwen 2.5 72B,G3,xgboost,c:vmtoolsd.exe,command line,0.1051161140203476
+Qwen 2.5 72B,G3,xgboost,p:repmgr.exe,program / parent-child,0.09211722016334534
+Qwen 2.5 72B,G3,xgboost,c:wmiprvse.exe,command line,0.045554399490356445
+Qwen 2.5 72B,G3,xgboost,e:process_create:vmtoolsd.exe,program / parent-child,0.040675245225429535
+Qwen 2.5 72B,G3,xgboost,c:repmgr.exe,command line,0.032637786120176315
+Qwen 2.5 72B,G3,xgboost,c:files,command line,0.03182554244995117
+Qwen 2.5 72B,G3,xgboost,e:process_terminate:tpautoconnect.exe,program / parent-child,0.018031705170869827
+Qwen 2.5 72B,G3,xgboost,p:vmtoolsd.exe,program / parent-child,0.01621832139790058
+Qwen 2.5 72B,G3,xgboost,e:process_terminate:svchost.exe,program / parent-child,0.0133537407964468
+Qwen 2.5 72B,G3,xgboost,e:process_terminate:vmtoolsd.exe,program / parent-child,0.01232357881963253
+Qwen 2.5 72B,G3,xgboost,pc:searchindexer.exe>searchprotocolhost.exe,program / parent-child,0.01225005742162466
+Qwen 2.5 72B,G3,xgboost,e:process_terminate:wmiprvse.exe,program / parent-child,0.011963989585638046
+Qwen 2.5 72B,G4,logreg,c:windows,command line,0.10838585086188625
+Qwen 2.5 72B,G4,logreg,c:system32,command line,0.090471007990648
+Qwen 2.5 72B,G4,logreg,c:microsoft,command line,0.05118041486997769
+Qwen 2.5 72B,G4,logreg,c:global,command line,0.049876916983005185
+Qwen 2.5 72B,G4,logreg,pc:searchindexer.exe>searchprotocolhost.exe,program / parent-child,0.04842981404670703
+Qwen 2.5 72B,G4,logreg,c:files,command line,0.041778278170252856
+Qwen 2.5 72B,G4,logreg,c:program,command line,0.04101563767072967
+Qwen 2.5 72B,G4,logreg,pc:searchindexer.exe>searchfilterhost.exe,program / parent-child,0.035888630194368214
+Qwen 2.5 72B,G4,logreg,c:mozilla,command line,0.03505053401775073
+Qwen 2.5 72B,G4,logreg,c:muuid,command line,0.03314577398503096
+Qwen 2.5 72B,G4,logreg,c:search,command line,0.03191278654624644
+Qwen 2.5 72B,G4,logreg,fd:c:\users\<user>\appdata\roaming,file,0.02545448314230084
+Qwen 2.5 72B,G4,logreg,fd:c:,file,0.022474358248202785
+Qwen 2.5 72B,G4,logreg,p:searchprotocolhost.exe,program / parent-child,0.02180031363882316
+Qwen 2.5 72B,G4,logreg,p:conhost.exe,program / parent-child,0.020995332255436917
+Qwen 2.5 72B,G4,xgboost,e:process_create:repmgr.exe,program / parent-child,0.17434759438037872
+Qwen 2.5 72B,G4,xgboost,c:repmgr.exe,command line,0.17431573569774628
+Qwen 2.5 72B,G4,xgboost,fd:c:\program_files\confer,file,0.13181976974010468
+Qwen 2.5 72B,G4,xgboost,c:vmtoolsd.exe,command line,0.06952095776796341
+Qwen 2.5 72B,G4,xgboost,p:vmtoolsd.exe,program / parent-child,0.06893736124038696
+Qwen 2.5 72B,G4,xgboost,e:process_terminate:svchost.exe,program / parent-child,0.059339046478271484
+Qwen 2.5 72B,G4,xgboost,nd:192.168.1.1:53,network,0.05722153186798096
+Qwen 2.5 72B,G4,xgboost,c:files,command line,0.051960743963718414
+Qwen 2.5 72B,G4,xgboost,f:vmtoolsd.exe:dll,file,0.033797021955251694
+Qwen 2.5 72B,G4,xgboost,e:process_create:vmtoolsd.exe,program / parent-child,0.02970525063574314
+Qwen 2.5 72B,G4,xgboost,p:repmgr.exe,program / parent-child,0.025624314323067665
+Qwen 2.5 72B,G4,xgboost,e:process_terminate:repmgr.exe,program / parent-child,0.02365710958838463
+Qwen 2.5 72B,G4,xgboost,c:muuid,command line,0.017602309584617615
+Qwen 2.5 72B,G4,xgboost,c:wmiprvse.exe,command line,0.010930758900940418
+Qwen 2.5 72B,G4,xgboost,nd:192.168.223.2:53,network,0.010723471641540527
+Qwen 2.5 72B,G5,logreg,c:windows,command line,0.11048129422696956
+Qwen 2.5 72B,G5,logreg,c:system32,command line,0.09074936614891974
+Qwen 2.5 72B,G5,logreg,c:muuid,command line,0.047618656314099395
+Qwen 2.5 72B,G5,logreg,fd:c:\users\<user>\appdata\roaming,file,0.04509543417377163
+Qwen 2.5 72B,G5,logreg,c:global,command line,0.04478871258766556
+Qwen 2.5 72B,G5,logreg,c:files,command line,0.044745413004692376
+Qwen 2.5 72B,G5,logreg,c:program,command line,0.043849272705509965
+Qwen 2.5 72B,G5,logreg,pc:searchindexer.exe>searchprotocolhost.exe,program / parent-child,0.03750075983671333
+Qwen 2.5 72B,G5,logreg,c:microsoft,command line,0.03551189590886611
+Qwen 2.5 72B,G5,logreg,p:dllhost.exe,program / parent-child,0.03172391719960176
+Qwen 2.5 72B,G5,logreg,c:search,command line,0.029987380114791753
+Qwen 2.5 72B,G5,logreg,pc:searchindexer.exe>searchfilterhost.exe,program / parent-child,0.02949322883921036
+Qwen 2.5 72B,G5,logreg,c:mozilla,command line,0.026223799219919214
+Qwen 2.5 72B,G5,logreg,p:conhost.exe,program / parent-child,0.02186316713542638
+Qwen 2.5 72B,G5,logreg,nd:192.168.223.2:53,network,0.02070335263491162
+Qwen 2.5 72B,G5,xgboost,p:repmgr.exe,program / parent-child,0.17227835953235626
+Qwen 2.5 72B,G5,xgboost,c:repmgr.exe,command line,0.12197797000408173
+Qwen 2.5 72B,G5,xgboost,fd:c:\program_files\confer,file,0.10865704715251923
+Qwen 2.5 72B,G5,xgboost,p:vmtoolsd.exe,program / parent-child,0.0881880447268486
+Qwen 2.5 72B,G5,xgboost,nd:192.168.1.1:53,network,0.08249791711568832
+Qwen 2.5 72B,G5,xgboost,c:vmtoolsd.exe,command line,0.07247330993413925
+Qwen 2.5 72B,G5,xgboost,c:muuid,command line,0.05133931338787079
+Qwen 2.5 72B,G5,xgboost,e:process_terminate:svchost.exe,program / parent-child,0.030521150678396225
+Qwen 2.5 72B,G5,xgboost,p:sysmon.exe,program / parent-child,0.0287190992385149
+Qwen 2.5 72B,G5,xgboost,e:process_create:repmgr.exe,program / parent-child,0.02394927479326725
+Qwen 2.5 72B,G5,xgboost,f:vmtoolsd.exe:dll,file,0.02176203392446041
+Qwen 2.5 72B,G5,xgboost,fd:c:\windows\system32,file,0.020565731450915337
+Qwen 2.5 72B,G5,xgboost,c:files,command line,0.016482075676321983
+Qwen 2.5 72B,G5,xgboost,na:allowed,network,0.013464797288179398
+Qwen 2.5 72B,G5,xgboost,e:process_create:vmtoolsd.exe,program / parent-child,0.012986484915018082
+Qwen 2.5 72B,G6,logreg,c:windows,command line,0.11575659230199399
+Qwen 2.5 72B,G6,logreg,c:system32,command line,0.09407391542212717
+Qwen 2.5 72B,G6,logreg,c:microsoft,command line,0.044094891740914924
+Qwen 2.5 72B,G6,logreg,c:files,command line,0.04319414375810983
+Qwen 2.5 72B,G6,logreg,c:program,command line,0.04301964027747723
+Qwen 2.5 72B,G6,logreg,fd:c:\users\<user>\appdata\roaming,file,0.04122629755994597
+Qwen 2.5 72B,G6,logreg,c:global,command line,0.040421540944409896
+Qwen 2.5 72B,G6,logreg,c:muuid,command line,0.03998588152505807
+Qwen 2.5 72B,G6,logreg,p:dllhost.exe,program / parent-child,0.03343267122210665
+Qwen 2.5 72B,G6,logreg,c:mozilla,command line,0.03258294798318398
+Qwen 2.5 72B,G6,logreg,c:search,command line,0.030816715555655558
+Qwen 2.5 72B,G6,logreg,pc:searchindexer.exe>searchfilterhost.exe,program / parent-child,0.029178403385353165
+Qwen 2.5 72B,G6,logreg,pc:searchindexer.exe>searchprotocolhost.exe,program / parent-child,0.029128556405959027
+Qwen 2.5 72B,G6,logreg,fd:c:,file,0.02545846943672086
+Qwen 2.5 72B,G6,logreg,nd:192.168.223.2:53,network,0.01875122683255894
+Qwen 2.5 72B,G6,xgboost,p:repmgr.exe,program / parent-child,0.2974320352077484
+Qwen 2.5 72B,G6,xgboost,e:process_terminate:wmiprvse.exe,program / parent-child,0.10297282785177231
+Qwen 2.5 72B,G6,xgboost,nd:192.168.1.1:53,network,0.0803038626909256
+Qwen 2.5 72B,G6,xgboost,c:repmgr.exe,command line,0.0576770082116127
+Qwen 2.5 72B,G6,xgboost,e:process_create:vmtoolsd.exe,program / parent-child,0.0494629330933094
+Qwen 2.5 72B,G6,xgboost,fd:c:\program_files\confer,file,0.043762724846601486
+Qwen 2.5 72B,G6,xgboost,c:files,command line,0.038164325058460236
+Qwen 2.5 72B,G6,xgboost,c:windows,command line,0.0341915600001812
+Qwen 2.5 72B,G6,xgboost,e:process_create:repmgr.exe,program / parent-child,0.028517968952655792
+Qwen 2.5 72B,G6,xgboost,e:process_terminate:svchost.exe,program / parent-child,0.022763770073652267
+Qwen 2.5 72B,G6,xgboost,e:process_terminate:tpautoconnect.exe,program / parent-child,0.02197275310754776
+Qwen 2.5 72B,G6,xgboost,c:microsoft,command line,0.021736841648817062
+Qwen 2.5 72B,G6,xgboost,fd:c:\users\<user>\appdata\roaming,file,0.01989862695336342
+Qwen 2.5 72B,G6,xgboost,p:sysmon.exe,program / parent-child,0.01821023039519787
+Qwen 2.5 72B,G6,xgboost,fd:c:\windows\system32,file,0.014791416935622692
+GPT-4.1-mini,G1,logreg,c:muuid,command line,0.11313338578010333
+GPT-4.1-mini,G1,logreg,c:windows,command line,0.10823535226223888
+GPT-4.1-mini,G1,logreg,c:system32,command line,0.1014267166735797
+GPT-4.1-mini,G1,logreg,c:files,command line,0.07717372145182728
+GPT-4.1-mini,G1,logreg,c:program,command line,0.07426056741564797
+GPT-4.1-mini,G1,logreg,c:mozilla,command line,0.04881811388840377
+GPT-4.1-mini,G1,logreg,pc:searchindexer.exe>searchfilterhost.exe,program / parent-child,0.04553264071241397
+GPT-4.1-mini,G1,logreg,pc:searchindexer.exe>searchprotocolhost.exe,program / parent-child,0.0395860245869764
+GPT-4.1-mini,G1,logreg,p:dllhost.exe,program / parent-child,0.028242493141283197
+GPT-4.1-mini,G1,logreg,c:microsoft,command line,0.027872132145663826
+GPT-4.1-mini,G1,logreg,c:firefox,command line,0.021513113272477683
+GPT-4.1-mini,G1,logreg,p:searchprotocolhost.exe,program / parent-child,0.0158023247014579
+GPT-4.1-mini,G1,logreg,c:http,command line,0.015708918106015678
+GPT-4.1-mini,G1,logreg,p:conhost.exe,program / parent-child,0.015585116523128049
+GPT-4.1-mini,G1,logreg,e:process_create:dllhost.exe,program / parent-child,0.014991264518801822
+GPT-4.1-mini,G1,xgboost,f:vmtoolsd.exe:exe,file,0.2719646692276001
+GPT-4.1-mini,G1,xgboost,c:vmtoolsd.exe,command line,0.13992831110954285
+GPT-4.1-mini,G1,xgboost,c:muuid,command line,0.08956493437290192
+GPT-4.1-mini,G1,xgboost,c:repmgr.exe,command line,0.07910586893558502
+GPT-4.1-mini,G1,xgboost,p:repmgr.exe,program / parent-child,0.07147929817438126
+GPT-4.1-mini,G1,xgboost,e:process_create:vmtoolsd.exe,program / parent-child,0.04270973801612854
+GPT-4.1-mini,G1,xgboost,n:wmiprvse.exe:135,network,0.03702607750892639
+GPT-4.1-mini,G1,xgboost,fd:c:\windows\system32,file,0.035364434123039246
+GPT-4.1-mini,G1,xgboost,p:vmtoolsd.exe,program / parent-child,0.030087530612945557
+GPT-4.1-mini,G1,xgboost,c:status,command line,0.026809511706233025
+GPT-4.1-mini,G1,xgboost,c:query,command line,0.02100825309753418
+GPT-4.1-mini,G1,xgboost,c:netsvcs,command line,0.020956283435225487
+GPT-4.1-mini,G1,xgboost,p:tpautoconnect.exe,program / parent-child,0.015473251231014729
+GPT-4.1-mini,G1,xgboost,c:new-window,command line,0.013226276263594627
+GPT-4.1-mini,G1,xgboost,p:wmiprvse.exe,program / parent-child,0.012458751909434795
+GPT-4.1-mini,G2,logreg,c:muuid,command line,0.1536966979103334
+GPT-4.1-mini,G2,logreg,c:windows,command line,0.10115106414689354
+GPT-4.1-mini,G2,logreg,c:system32,command line,0.08490255461132809
+GPT-4.1-mini,G2,logreg,c:files,command line,0.07138447674044929
+GPT-4.1-mini,G2,logreg,c:program,command line,0.07034974592580065
+GPT-4.1-mini,G2,logreg,c:mozilla,command line,0.031675793549461456
+GPT-4.1-mini,G2,logreg,p:dllhost.exe,program / parent-child,0.028502790592769618
+GPT-4.1-mini,G2,logreg,p:conhost.exe,program / parent-child,0.028278869105779217
+GPT-4.1-mini,G2,logreg,pc:searchindexer.exe>searchprotocolhost.exe,program / parent-child,0.024784918112722244
+GPT-4.1-mini,G2,logreg,pc:searchindexer.exe>searchfilterhost.exe,program / parent-child,0.023098270885915845
+GPT-4.1-mini,G2,logreg,c:http,command line,0.022811728543600095
+GPT-4.1-mini,G2,logreg,c:microsoft,command line,0.021476379714436472
+GPT-4.1-mini,G2,logreg,e:process_create:conhost.exe,program / parent-child,0.016639794237296356
+GPT-4.1-mini,G2,logreg,c:user,command line,0.016630223925366533
+GPT-4.1-mini,G2,logreg,e:process_create:dllhost.exe,program / parent-child,0.01505644031176067
+GPT-4.1-mini,G2,xgboost,f:vmtoolsd.exe:exe,file,0.33668553829193115
+GPT-4.1-mini,G2,xgboost,p:vmtoolsd.exe,program / parent-child,0.0932639017701149
+GPT-4.1-mini,G2,xgboost,c:muuid,command line,0.04922748729586601
+GPT-4.1-mini,G2,xgboost,c:repmgr.exe,command line,0.03795481473207474
+GPT-4.1-mini,G2,xgboost,c:status,command line,0.03732062503695488
+GPT-4.1-mini,G2,xgboost,p:wmiprvse.exe,program / parent-child,0.036415357142686844
+GPT-4.1-mini,G2,xgboost,c:user,command line,0.03472130745649338
+GPT-4.1-mini,G2,xgboost,c:vmtoolsd.exe,command line,0.031787656247615814
+GPT-4.1-mini,G2,xgboost,pc:svchost.exe>wmiprvse.exe,program / parent-child,0.0316016748547554
+GPT-4.1-mini,G2,xgboost,e:process_terminate:repmgr.exe,program / parent-child,0.026628214865922928
+GPT-4.1-mini,G2,xgboost,p:repmgr.exe,program / parent-child,0.026292188093066216
+GPT-4.1-mini,G2,xgboost,n:svchost.exe:53,network,0.023810511454939842
+GPT-4.1-mini,G2,xgboost,f:wmiprvse.exe:exe,file,0.01855599693953991
+GPT-4.1-mini,G2,xgboost,c:start,command line,0.01773844100534916
+GPT-4.1-mini,G2,xgboost,c:sync,command line,0.01722043938934803
+GPT-4.1-mini,G3,logreg,c:muuid,command line,0.14561886265027582
+GPT-4.1-mini,G3,logreg,c:windows,command line,0.10388184383028791
+GPT-4.1-mini,G3,logreg,c:system32,command line,0.08606979313114775
+GPT-4.1-mini,G3,logreg,c:program,command line,0.06355153710605661
+GPT-4.1-mini,G3,logreg,c:files,command line,0.06354054214042872
+GPT-4.1-mini,G3,logreg,c:mozilla,command line,0.04282275650174905
+GPT-4.1-mini,G3,logreg,pc:searchindexer.exe>searchfilterhost.exe,program / parent-child,0.03563130397774486
+GPT-4.1-mini,G3,logreg,pc:searchindexer.exe>searchprotocolhost.exe,program / parent-child,0.034953650109480594
+GPT-4.1-mini,G3,logreg,p:dllhost.exe,program / parent-child,0.032324254537896016
+GPT-4.1-mini,G3,logreg,c:microsoft,command line,0.020205408528765102
+GPT-4.1-mini,G3,logreg,c:firefox,command line,0.01994902273548802
+GPT-4.1-mini,G3,logreg,c:http,command line,0.018581586352589836
+GPT-4.1-mini,G3,logreg,p:searchprotocolhost.exe,program / parent-child,0.017674708109136992
+GPT-4.1-mini,G3,logreg,e:process_create:dllhost.exe,program / parent-child,0.017644261383192885
+GPT-4.1-mini,G3,logreg,p:conhost.exe,program / parent-child,0.01655071500984998
+GPT-4.1-mini,G3,xgboost,c:vmtoolsd.exe,command line,0.2842217981815338
+GPT-4.1-mini,G3,xgboost,f:vmtoolsd.exe:exe,file,0.24426017701625824
+GPT-4.1-mini,G3,xgboost,c:muuid,command line,0.0649457722902298
+GPT-4.1-mini,G3,xgboost,c:netsvcs,command line,0.06317895650863647
+GPT-4.1-mini,G3,xgboost,p:sysmon.exe,program / parent-child,0.038755789399147034
+GPT-4.1-mini,G3,xgboost,e:process_create:repmgr.exe,program / parent-child,0.03467646986246109
+GPT-4.1-mini,G3,xgboost,c:repmgr.exe,command line,0.03425217419862747
+GPT-4.1-mini,G3,xgboost,c:status,command line,0.028828317299485207
+GPT-4.1-mini,G3,xgboost,p:repmgr.exe,program / parent-child,0.027226075530052185
+GPT-4.1-mini,G3,xgboost,c:sync,command line,0.027095047757029533
+GPT-4.1-mini,G3,xgboost,f:wmiprvse.exe:exe,file,0.016734104603528976
+GPT-4.1-mini,G3,xgboost,pc:svchost.exe>wmiprvse.exe,program / parent-child,0.013927721418440342
+GPT-4.1-mini,G3,xgboost,e:process_create:tpautoconnect.exe,program / parent-child,0.013391038402915001
+GPT-4.1-mini,G3,xgboost,e:process_terminate:repmgr.exe,program / parent-child,0.007212334778159857
+GPT-4.1-mini,G3,xgboost,n:explorer.exe:443,network,0.006664002314209938
+GPT-4.1-mini,G4,logreg,c:muuid,command line,0.1528383066341506
+GPT-4.1-mini,G4,logreg,c:windows,command line,0.09229457562453416
+GPT-4.1-mini,G4,logreg,c:system32,command line,0.08697560348241898
+GPT-4.1-mini,G4,logreg,c:files,command line,0.06038228008059307
+GPT-4.1-mini,G4,logreg,c:program,command line,0.0587580611537486
+GPT-4.1-mini,G4,logreg,c:mozilla,command line,0.051262711719469764
+GPT-4.1-mini,G4,logreg,pc:searchindexer.exe>searchfilterhost.exe,program / parent-child,0.03812154729958763
+GPT-4.1-mini,G4,logreg,pc:searchindexer.exe>searchprotocolhost.exe,program / parent-child,0.03797663859874681
+GPT-4.1-mini,G4,logreg,p:dllhost.exe,program / parent-child,0.026122945353425915
+GPT-4.1-mini,G4,logreg,c:firefox,command line,0.02463317347222493
+GPT-4.1-mini,G4,logreg,c:microsoft,command line,0.01795935981054649
+GPT-4.1-mini,G4,logreg,p:searchprotocolhost.exe,program / parent-child,0.0172521972108146
+GPT-4.1-mini,G4,logreg,c:user,command line,0.016424321075742435
+GPT-4.1-mini,G4,logreg,c:temp,command line,0.015087972973909644
+GPT-4.1-mini,G4,logreg,c:users,command line,0.015013317563394595
+GPT-4.1-mini,G4,xgboost,f:vmtoolsd.exe:exe,file,0.3690187931060791
+GPT-4.1-mini,G4,xgboost,p:repmgr.exe,program / parent-child,0.12887418270111084
+GPT-4.1-mini,G4,xgboost,c:status,command line,0.07706639915704727
+GPT-4.1-mini,G4,xgboost,p:vmtoolsd.exe,program / parent-child,0.07625630497932434
+GPT-4.1-mini,G4,xgboost,c:muuid,command line,0.06236087158322334
+GPT-4.1-mini,G4,xgboost,c:netsvcs,command line,0.03962435945868492
+GPT-4.1-mini,G4,xgboost,c:repmgr.exe,command line,0.03201869875192642
+GPT-4.1-mini,G4,xgboost,c:vmtoolsd.exe,command line,0.030797408893704414
+GPT-4.1-mini,G4,xgboost,pc:svchost.exe>wmiprvse.exe,program / parent-child,0.018068332225084305
+GPT-4.1-mini,G4,xgboost,c:wmiprvse.exe,command line,0.015334459021687508
+GPT-4.1-mini,G4,xgboost,e:process_terminate:repmgr.exe,program / parent-child,0.014739871956408024
+GPT-4.1-mini,G4,xgboost,c:example.com,command line,0.011509304866194725
+GPT-4.1-mini,G4,xgboost,nd:151.101.1.69:443,network,0.01066824235022068
+GPT-4.1-mini,G4,xgboost,f:wmiprvse.exe:exe,file,0.008795609697699547
+GPT-4.1-mini,G4,xgboost,p:wmiprvse.exe,program / parent-child,0.008128148503601551
+GPT-4.1-mini,G5,logreg,c:muuid,command line,0.12803389424504488
+GPT-4.1-mini,G5,logreg,c:windows,command line,0.11980591584819013
+GPT-4.1-mini,G5,logreg,c:system32,command line,0.09061600814325388
+GPT-4.1-mini,G5,logreg,c:files,command line,0.059972527224768236
+GPT-4.1-mini,G5,logreg,c:program,command line,0.05858718340030107
+GPT-4.1-mini,G5,logreg,c:mozilla,command line,0.040059046855309206
+GPT-4.1-mini,G5,logreg,p:dllhost.exe,program / parent-child,0.039918290142992044
+GPT-4.1-mini,G5,logreg,pc:searchindexer.exe>searchprotocolhost.exe,program / parent-child,0.03405442498735467
+GPT-4.1-mini,G5,logreg,pc:searchindexer.exe>searchfilterhost.exe,program / parent-child,0.03331092565911621
+GPT-4.1-mini,G5,logreg,c:microsoft,command line,0.03063554226952828
+GPT-4.1-mini,G5,logreg,e:process_create:dllhost.exe,program / parent-child,0.021394042058718546
+GPT-4.1-mini,G5,logreg,c:dllhost.exe,command line,0.018964975552448075
+GPT-4.1-mini,G5,logreg,p:searchprotocolhost.exe,program / parent-child,0.018837124048908135
+GPT-4.1-mini,G5,logreg,c:firefox,command line,0.016087088347107346
+GPT-4.1-mini,G5,logreg,e:process_terminate:dllhost.exe,program / parent-child,0.014952093438954504
+GPT-4.1-mini,G5,xgboost,e:process_create:vmtoolsd.exe,program / parent-child,0.21739810705184937
+GPT-4.1-mini,G5,xgboost,f:vmtoolsd.exe:exe,file,0.15155714750289917
+GPT-4.1-mini,G5,xgboost,p:repmgr.exe,program / parent-child,0.08957831561565399
+GPT-4.1-mini,G5,xgboost,c:vmtoolsd.exe,command line,0.05013146251440048
+GPT-4.1-mini,G5,xgboost,c:status,command line,0.04805632680654526
+GPT-4.1-mini,G5,xgboost,c:netsvcs,command line,0.045301906764507294
+GPT-4.1-mini,G5,xgboost,p:vmtoolsd.exe,program / parent-child,0.04453151300549507
+GPT-4.1-mini,G5,xgboost,c:muuid,command line,0.041984736919403076
+GPT-4.1-mini,G5,xgboost,pc:svchost.exe>wmiprvse.exe,program / parent-child,0.03835929557681084
+GPT-4.1-mini,G5,xgboost,e:process_create:repmgr.exe,program / parent-child,0.035456616431474686
+GPT-4.1-mini,G5,xgboost,c:start,command line,0.0269264318048954
+GPT-4.1-mini,G5,xgboost,fd:c:\program_files\vmware\tools,file,0.020000118762254715
+GPT-4.1-mini,G5,xgboost,c:repmgr.exe,command line,0.01836506463587284
+GPT-4.1-mini,G5,xgboost,e:process_terminate:repmgr.exe,program / parent-child,0.018168536946177483
+GPT-4.1-mini,G5,xgboost,c:new-window,command line,0.01748282089829445
+GPT-4.1-mini,G6,logreg,c:muuid,command line,0.2695428106594756
+GPT-4.1-mini,G6,logreg,c:windows,command line,0.0818951119742643
+GPT-4.1-mini,G6,logreg,c:system32,command line,0.07484521504829778
+GPT-4.1-mini,G6,logreg,c:files,command line,0.048418824897449565
+GPT-4.1-mini,G6,logreg,c:program,command line,0.04776864738449464
+GPT-4.1-mini,G6,logreg,c:user,command line,0.03839205277691622
+GPT-4.1-mini,G6,logreg,c:users,command line,0.03399918478189906
+GPT-4.1-mini,G6,logreg,f:repmgr.exe:-,file,0.03379099722105688
+GPT-4.1-mini,G6,logreg,fd:c:\users\<user>\appdata\roaming,file,0.0306894622803876
+GPT-4.1-mini,G6,logreg,c:mozilla,command line,0.019950532719139057
+GPT-4.1-mini,G6,logreg,p:conhost.exe,program / parent-child,0.018698070920316234
+GPT-4.1-mini,G6,logreg,f:wmiprvse.exe:-,file,0.018494061219702998
+GPT-4.1-mini,G6,logreg,pc:searchindexer.exe>searchprotocolhost.exe,program / parent-child,0.015898259361502323
+GPT-4.1-mini,G6,logreg,f:vmtoolsd.exe:-,file,0.015881631312792563
+GPT-4.1-mini,G6,logreg,p:dllhost.exe,program / parent-child,0.015767107971463825
+GPT-4.1-mini,G6,xgboost,f:vmtoolsd.exe:exe,file,0.22924278676509857
+GPT-4.1-mini,G6,xgboost,p:repmgr.exe,program / parent-child,0.1333932876586914
+GPT-4.1-mini,G6,xgboost,c:files,command line,0.06366965919733047
+GPT-4.1-mini,G6,xgboost,p:sysmon.exe,program / parent-child,0.05466321483254433
+GPT-4.1-mini,G6,xgboost,c:wmiprvse.exe,command line,0.04687952250242233
+GPT-4.1-mini,G6,xgboost,e:process_create:vmtoolsd.exe,program / parent-child,0.042442239820957184
+GPT-4.1-mini,G6,xgboost,c:repmgr.exe,command line,0.036470286548137665
+GPT-4.1-mini,G6,xgboost,c:vmtoolsd.exe,command line,0.03621113672852516
+GPT-4.1-mini,G6,xgboost,c:muuid,command line,0.03485890477895737
+GPT-4.1-mini,G6,xgboost,e:process_terminate:repmgr.exe,program / parent-child,0.026248393580317497
+GPT-4.1-mini,G6,xgboost,c:sync,command line,0.02519272454082966
+GPT-4.1-mini,G6,xgboost,c:status,command line,0.024414272978901863
+GPT-4.1-mini,G6,xgboost,c:tpautoconnect.exe,command line,0.021260617300868034
+GPT-4.1-mini,G6,xgboost,p:tpautoconnect.exe,program / parent-child,0.01924101822078228
+GPT-4.1-mini,G6,xgboost,c:new-window,command line,0.017720501869916916
+GPT-4.1,G1,logreg,c:muuid,command line,0.09680322943532085
+GPT-4.1,G1,logreg,c:windows,command line,0.08566805500158181
+GPT-4.1,G1,logreg,c:system32,command line,0.08072050258969354
+GPT-4.1,G1,logreg,c:program,command line,0.04660518581963347
+GPT-4.1,G1,logreg,c:files,command line,0.04546664399205072
+GPT-4.1,G1,logreg,pc:searchindexer.exe>searchfilterhost.exe,program / parent-child,0.04025406544861098
+GPT-4.1,G1,logreg,c:user,command line,0.03963723378183923
+GPT-4.1,G1,logreg,c:users,command line,0.039225347051200364
+GPT-4.1,G1,logreg,p:dllhost.exe,program / parent-child,0.03195761024783655
+GPT-4.1,G1,logreg,c:mozilla,command line,0.030597472716846284
+GPT-4.1,G1,logreg,c:microsoft,command line,0.02839924255873078
+GPT-4.1,G1,logreg,nd:192.168.223.2:53,network,0.028391544291676948
+GPT-4.1,G1,logreg,c:appdata,command line,0.021288677851175743
+GPT-4.1,G1,logreg,c:local,command line,0.01810488844524242
+GPT-4.1,G1,logreg,c:http,command line,0.017961895651976808
+GPT-4.1,G1,xgboost,c:vmtoolsd.exe,command line,0.3315691649913788
+GPT-4.1,G1,xgboost,p:sysmon.exe,program / parent-child,0.08845332264900208
+GPT-4.1,G1,xgboost,c:tpautoconnect.exe,command line,0.0644053965806961
+GPT-4.1,G1,xgboost,e:process_terminate:wmiprvse.exe,program / parent-child,0.05094483494758606
+GPT-4.1,G1,xgboost,fd:c:\windows\system32\drivers,file,0.04948437586426735
+GPT-4.1,G1,xgboost,fd:c:\windows\system32\wbem\repository,file,0.04861275106668472
+GPT-4.1,G1,xgboost,p:repmgr.exe,program / parent-child,0.04316442087292671
+GPT-4.1,G1,xgboost,nd:192.168.1.1:53,network,0.03890283405780792
+GPT-4.1,G1,xgboost,p:vmtoolsd.exe,program / parent-child,0.02795264683663845
+GPT-4.1,G1,xgboost,n:wmiprvse.exe:135,network,0.025781448930501938
+GPT-4.1,G1,xgboost,p:tpautoconnect.exe,program / parent-child,0.023602822795510292
+GPT-4.1,G1,xgboost,fd:c:\program_files\vmware\vmware_tools,file,0.023198401555418968
+GPT-4.1,G1,xgboost,pc:svchost.exe>wmiprvse.exe,program / parent-child,0.016807356849312782
+GPT-4.1,G1,xgboost,fd:c:\windows\system32\drivers\etc,file,0.016752544790506363
+GPT-4.1,G1,xgboost,n:firefox.exe:443,network,0.016037074849009514
+GPT-4.1,G2,logreg,c:windows,command line,0.09033532032033445
+GPT-4.1,G2,logreg,c:system32,command line,0.07241553213762635
+GPT-4.1,G2,logreg,c:muuid,command line,0.06372172244699376
+GPT-4.1,G2,logreg,c:microsoft,command line,0.050272636073078136
+GPT-4.1,G2,logreg,p:dllhost.exe,program / parent-child,0.04693004573347286
+GPT-4.1,G2,logreg,pc:searchindexer.exe>searchfilterhost.exe,program / parent-child,0.04560275639750071
+GPT-4.1,G2,logreg,c:mozilla,command line,0.03805734256290116
+GPT-4.1,G2,logreg,c:program,command line,0.03749291689902502
+GPT-4.1,G2,logreg,c:files,command line,0.03621432556959147
+GPT-4.1,G2,logreg,e:process_terminate:dllhost.exe,program / parent-child,0.024975564815908957
+GPT-4.1,G2,logreg,pc:searchindexer.exe>searchprotocolhost.exe,program / parent-child,0.022429643374237963
+GPT-4.1,G2,logreg,c:user,command line,0.021238690978584347
+GPT-4.1,G2,logreg,c:users,command line,0.020720183898194064
+GPT-4.1,G2,logreg,c:search,command line,0.020102989384253617
+GPT-4.1,G2,logreg,c:dllhost.exe,command line,0.02001640474947904
+GPT-4.1,G2,xgboost,c:vmtoolsd.exe,command line,0.27985572814941406
+GPT-4.1,G2,xgboost,p:sysmon.exe,program / parent-child,0.1319691687822342
+GPT-4.1,G2,xgboost,fd:c:\windows\system32\drivers,file,0.08732208609580994
+GPT-4.1,G2,xgboost,n:wmiprvse.exe:135,network,0.07698839157819748
+GPT-4.1,G2,xgboost,c:repmgr.exe,command line,0.06924974918365479
+GPT-4.1,G2,xgboost,p:repmgr.exe,program / parent-child,0.066820427775383
+GPT-4.1,G2,xgboost,fd:c:\windows\system32\config,file,0.04275083541870117
+GPT-4.1,G2,xgboost,f:vmtoolsd.exe:log,file,0.04081134870648384
+GPT-4.1,G2,xgboost,p:vmtoolsd.exe,program / parent-child,0.02544504776597023
+GPT-4.1,G2,xgboost,nd:192.168.1.1:53,network,0.021303635090589523
+GPT-4.1,G2,xgboost,pc:svchost.exe>wmiprvse.exe,program / parent-child,0.01827012561261654
+GPT-4.1,G2,xgboost,p:tpautoconnect.exe,program / parent-child,0.017536891624331474
+GPT-4.1,G2,xgboost,f:repmgr.exe:log,file,0.014711380936205387
+GPT-4.1,G2,xgboost,n:firefox.exe:443,network,0.012832695618271828
+GPT-4.1,G2,xgboost,e:process_terminate:wmiprvse.exe,program / parent-child,0.01167804840952158
+GPT-4.1,G3,logreg,c:windows,command line,0.09641002894212714
+GPT-4.1,G3,logreg,c:system32,command line,0.08204759864956285
+GPT-4.1,G3,logreg,c:muuid,command line,0.06880639230183824
+GPT-4.1,G3,logreg,pc:searchindexer.exe>searchfilterhost.exe,program / parent-child,0.05279107537337753
+GPT-4.1,G3,logreg,p:dllhost.exe,program / parent-child,0.051656098404537824
+GPT-4.1,G3,logreg,c:mozilla,command line,0.04202622600235749
+GPT-4.1,G3,logreg,c:program,command line,0.03702217077060782
+GPT-4.1,G3,logreg,c:files,command line,0.03558212068781625
+GPT-4.1,G3,logreg,c:microsoft,command line,0.034868997444241615
+GPT-4.1,G3,logreg,e:process_terminate:dllhost.exe,program / parent-child,0.027560614063008276
+GPT-4.1,G3,logreg,pc:searchindexer.exe>searchprotocolhost.exe,program / parent-child,0.025627362363262535
+GPT-4.1,G3,logreg,c:dllhost.exe,command line,0.021595900228367968
+GPT-4.1,G3,logreg,e:process_create:dllhost.exe,program / parent-child,0.021595900228367968
+GPT-4.1,G3,logreg,c:user,command line,0.019386363103330823
+GPT-4.1,G3,logreg,c:users,command line,0.01856064599891717
+GPT-4.1,G3,xgboost,p:sysmon.exe,program / parent-child,0.2970294952392578
+GPT-4.1,G3,xgboost,p:vmtoolsd.exe,program / parent-child,0.12945011258125305
+GPT-4.1,G3,xgboost,fd:c:\windows\system32\drivers,file,0.10643315315246582
+GPT-4.1,G3,xgboost,e:process_terminate:wmiprvse.exe,program / parent-child,0.07316939532756805
+GPT-4.1,G3,xgboost,fd:c:\windows\system32\drivers\etc,file,0.0540938600897789
+GPT-4.1,G3,xgboost,n:wmiprvse.exe:135,network,0.04867425188422203
+GPT-4.1,G3,xgboost,pc:svchost.exe>wmiprvse.exe,program / parent-child,0.04853784292936325
+GPT-4.1,G3,xgboost,fd:c:\windows\system32\config,file,0.03473404422402382
+GPT-4.1,G3,xgboost,nd:192.168.1.1:53,network,0.03168781101703644
+GPT-4.1,G3,xgboost,c:sysmon.exe,command line,0.026119500398635864
+GPT-4.1,G3,xgboost,c:query,command line,0.025623472407460213
+GPT-4.1,G3,xgboost,c:vmtoolsd.exe,command line,0.02425394020974636
+GPT-4.1,G3,xgboost,f:wmiprvse.exe:mof,file,0.015130742453038692
+GPT-4.1,G3,xgboost,p:repmgr.exe,program / parent-child,0.01509544625878334
+GPT-4.1,G3,xgboost,e:process_terminate:firefox.exe,program / parent-child,0.008441139943897724
+GPT-4.1,G4,logreg,c:windows,command line,0.07925562696650147
+GPT-4.1,G4,logreg,c:muuid,command line,0.0791027562750477
+GPT-4.1,G4,logreg,c:system32,command line,0.06984182171921353
+GPT-4.1,G4,logreg,c:mozilla,command line,0.055188436178216976
+GPT-4.1,G4,logreg,c:program,command line,0.054096886407736494
+GPT-4.1,G4,logreg,c:files,command line,0.05388773730014793
+GPT-4.1,G4,logreg,pc:searchindexer.exe>searchfilterhost.exe,program / parent-child,0.04221703726646789
+GPT-4.1,G4,logreg,c:microsoft,command line,0.04219172031506786
+GPT-4.1,G4,logreg,p:dllhost.exe,program / parent-child,0.03703748654010009
+GPT-4.1,G4,logreg,c:firefox,command line,0.026582879413762063
+GPT-4.1,G4,logreg,c:user,command line,0.020429169592496205
+GPT-4.1,G4,logreg,c:users,command line,0.019579018162255424
+GPT-4.1,G4,logreg,nd:192.168.223.2:53,network,0.01897505174302486
+GPT-4.1,G4,logreg,f:firefox.exe:-,file,0.018882825193999347
+GPT-4.1,G4,logreg,pc:searchindexer.exe>searchprotocolhost.exe,program / parent-child,0.018342723492964445
+GPT-4.1,G4,xgboost,c:tpautoconnect.exe,command line,0.2219039797782898
+GPT-4.1,G4,xgboost,c:vmtoolsd.exe,command line,0.1825268566608429
+GPT-4.1,G4,xgboost,e:process_terminate:wmiprvse.exe,program / parent-child,0.0905766636133194
+GPT-4.1,G4,xgboost,n:wmiprvse.exe:135,network,0.06362919509410858
+GPT-4.1,G4,xgboost,fd:c:\windows\system32\drivers\etc,file,0.06360354274511337
+GPT-4.1,G4,xgboost,fd:c:\windows\system32\wbem\repository,file,0.04922081530094147
+GPT-4.1,G4,xgboost,fd:c:\windows\system32\drivers,file,0.045045383274555206
+GPT-4.1,G4,xgboost,p:repmgr.exe,program / parent-child,0.033359676599502563
+GPT-4.1,G4,xgboost,pc:svchost.exe>wmiprvse.exe,program / parent-child,0.03163355961441994
+GPT-4.1,G4,xgboost,p:wmiprvse.exe,program / parent-child,0.02783779427409172
+GPT-4.1,G4,xgboost,c:sysmon.exe,command line,0.02554807811975479
+GPT-4.1,G4,xgboost,fd:c:\windows\system32\wbem\logs,file,0.023017775267362595
+GPT-4.1,G4,xgboost,fd:c:\windows\system32,file,0.017911363393068314
+GPT-4.1,G4,xgboost,c:wmiprvse.exe,command line,0.01225757785141468
+GPT-4.1,G4,xgboost,nd:192.168.1.1:53,network,0.010665303096175194
+GPT-4.1,G5,logreg,c:muuid,command line,0.08651608318711525
+GPT-4.1,G5,logreg,c:windows,command line,0.0846675045905186
+GPT-4.1,G5,logreg,c:system32,command line,0.0776423893359855
+GPT-4.1,G5,logreg,c:user,command line,0.060104519155317726
+GPT-4.1,G5,logreg,c:users,command line,0.05856209699958928
+GPT-4.1,G5,logreg,c:program,command line,0.0427801255281575
+GPT-4.1,G5,logreg,c:files,command line,0.0410584838378643
+GPT-4.1,G5,logreg,c:local,command line,0.03201660555267956
+GPT-4.1,G5,logreg,c:appdata,command line,0.028502483231642683
+GPT-4.1,G5,logreg,pc:searchindexer.exe>searchfilterhost.exe,program / parent-child,0.028087642703070858
+GPT-4.1,G5,logreg,c:microsoft,command line,0.024790926963993723
+GPT-4.1,G5,logreg,p:dllhost.exe,program / parent-child,0.024753470915945215
+GPT-4.1,G5,logreg,c:mozilla,command line,0.02441800331992542
+GPT-4.1,G5,logreg,p:conhost.exe,program / parent-child,0.021144099669920886
+GPT-4.1,G5,logreg,c:type,command line,0.018885126614617824
+GPT-4.1,G5,xgboost,c:vmtoolsd.exe,command line,0.30264055728912354
+GPT-4.1,G5,xgboost,c:tpautoconnect.exe,command line,0.09458281099796295
+GPT-4.1,G5,xgboost,c:sysmon.exe,command line,0.09058540314435959
+GPT-4.1,G5,xgboost,fd:c:\windows\system32\drivers,file,0.08822007477283478
+GPT-4.1,G5,xgboost,p:repmgr.exe,program / parent-child,0.05385451763868332
+GPT-4.1,G5,xgboost,fd:c:\windows\system32\drivers\etc,file,0.04268309101462364
+GPT-4.1,G5,xgboost,n:wmiprvse.exe:135,network,0.04169771447777748
+GPT-4.1,G5,xgboost,p:tpautoconnect.exe,program / parent-child,0.030227506533265114
+GPT-4.1,G5,xgboost,e:process_terminate:wmiprvse.exe,program / parent-child,0.028176963329315186
+GPT-4.1,G5,xgboost,c:start,command line,0.0251984391361475
+GPT-4.1,G5,xgboost,n:vmtoolsd.exe:902,network,0.023835986852645874
+GPT-4.1,G5,xgboost,fd:c:\windows\system32\wbem\repository,file,0.019675107672810555
+GPT-4.1,G5,xgboost,fd:c:\windows\system32\config,file,0.0187038853764534
+GPT-4.1,G5,xgboost,nd:192.168.1.1:53,network,0.01760171540081501
+GPT-4.1,G5,xgboost,c:wmiprvse.exe,command line,0.01645469106733799
+GPT-4.1,G6,logreg,c:windows,command line,0.09141921141707114
+GPT-4.1,G6,logreg,c:system32,command line,0.08311550897621635
+GPT-4.1,G6,logreg,c:muuid,command line,0.07479230076765946
+GPT-4.1,G6,logreg,p:dllhost.exe,program / parent-child,0.05076194339421988
+GPT-4.1,G6,logreg,pc:searchindexer.exe>searchfilterhost.exe,program / parent-child,0.04244442331895823
+GPT-4.1,G6,logreg,c:program,command line,0.04165886525766508
+GPT-4.1,G6,logreg,c:files,command line,0.041550569308865234
+GPT-4.1,G6,logreg,c:mozilla,command line,0.03952605532815719
+GPT-4.1,G6,logreg,c:microsoft,command line,0.03831252849552011
+GPT-4.1,G6,logreg,e:process_terminate:dllhost.exe,program / parent-child,0.025775165933774588
+GPT-4.1,G6,logreg,pc:searchindexer.exe>searchprotocolhost.exe,program / parent-child,0.024173995159073154
+GPT-4.1,G6,logreg,c:dllhost.exe,command line,0.02175851152948381
+GPT-4.1,G6,logreg,e:process_create:dllhost.exe,program / parent-child,0.02175851152948381
+GPT-4.1,G6,logreg,c:processid,command line,0.01862381264577407
+GPT-4.1,G6,logreg,c:users,command line,0.018364165116772534
+GPT-4.1,G6,xgboost,c:vmtoolsd.exe,command line,0.1960984617471695
+GPT-4.1,G6,xgboost,fd:c:\windows\system32\drivers,file,0.17082753777503967
+GPT-4.1,G6,xgboost,e:process_terminate:wmiprvse.exe,program / parent-child,0.10774071514606476
+GPT-4.1,G6,xgboost,p:tpautoconnect.exe,program / parent-child,0.08315645158290863
+GPT-4.1,G6,xgboost,p:repmgr.exe,program / parent-child,0.054932259023189545
+GPT-4.1,G6,xgboost,p:sysmon.exe,program / parent-child,0.054009150713682175
+GPT-4.1,G6,xgboost,fd:c:\windows\system32\drivers\etc,file,0.05257542058825493
+GPT-4.1,G6,xgboost,pc:svchost.exe>wmiprvse.exe,program / parent-child,0.03282482922077179
+GPT-4.1,G6,xgboost,c:tpautoconnect.exe,command line,0.032592449337244034
+GPT-4.1,G6,xgboost,fd:c:\windows\system32\wbem\repository,file,0.032306309789419174
+GPT-4.1,G6,xgboost,n:wmiprvse.exe:135,network,0.03158773109316826
+GPT-4.1,G6,xgboost,nd:192.168.1.1:53,network,0.030775656923651695
+GPT-4.1,G6,xgboost,fd:c:\windows\system32\config,file,0.01893264800310135
+GPT-4.1,G6,xgboost,f:repmgr.exe:log,file,0.01652776449918747
+GPT-4.1,G6,xgboost,c:query,command line,0.012945369817316532
+GPT-5-mini,G1,logreg,c:muuid,command line,0.11157684451430766
+GPT-5-mini,G1,logreg,c:windows,command line,0.09616802899121432
+GPT-5-mini,G1,logreg,c:system32,command line,0.08706486795704854
+GPT-5-mini,G1,logreg,c:program,command line,0.07004985933754984
+GPT-5-mini,G1,logreg,c:files,command line,0.06859643670396585
+GPT-5-mini,G1,logreg,fd:c:\windows\system32,file,0.0473340109561956
+GPT-5-mini,G1,logreg,c:microsoft,command line,0.03524551973665747
+GPT-5-mini,G1,logreg,c:mozilla,command line,0.03522727399363442
+GPT-5-mini,G1,logreg,p:conhost.exe,program / parent-child,0.024984583474815157
+GPT-5-mini,G1,logreg,c:http,command line,0.024578309346479928
+GPT-5-mini,G1,logreg,fd:c:\program_files\confer,file,0.022850247169325988
+GPT-5-mini,G1,logreg,p:dllhost.exe,program / parent-child,0.021648761805809328
+GPT-5-mini,G1,logreg,c:users,command line,0.01707294997129186
+GPT-5-mini,G1,logreg,c:user,command line,0.016718980196201445
+GPT-5-mini,G1,logreg,c:firefox,command line,0.016302534932888437
+GPT-5-mini,G1,xgboost,p:tpautoconnect.exe,program / parent-child,0.21399833261966705
+GPT-5-mini,G1,xgboost,e:process_create:vmtoolsd.exe,program / parent-child,0.13842804729938507
+GPT-5-mini,G1,xgboost,p:sysmon.exe,program / parent-child,0.12029402703046799
+GPT-5-mini,G1,xgboost,e:process_terminate:repmgr.exe,program / parent-child,0.11064861714839935
+GPT-5-mini,G1,xgboost,f:vmtoolsd.exe:log,file,0.07541510462760925
+GPT-5-mini,G1,xgboost,p:repmgr.exe,program / parent-child,0.05986938253045082
+GPT-5-mini,G1,xgboost,c:sync,command line,0.0381581075489521
+GPT-5-mini,G1,xgboost,fd:c:\program_files\confer,file,0.029970528557896614
+GPT-5-mini,G1,xgboost,fd:c:\windows\system32\drivers,file,0.02588067203760147
+GPT-5-mini,G1,xgboost,fd:c:\users\<user>\downloads,file,0.023146700114011765
+GPT-5-mini,G1,xgboost,c:sysmon.exe,command line,0.019507048651576042
+GPT-5-mini,G1,xgboost,p:vmtoolsd.exe,program / parent-child,0.018052667379379272
+GPT-5-mini,G1,xgboost,f:mmc.exe:msc,file,0.01308051310479641
+GPT-5-mini,G1,xgboost,c:service,command line,0.011005318723618984
+GPT-5-mini,G1,xgboost,c:vmtoolsd.exe,command line,0.010546335019171238
+GPT-5-mini,G2,logreg,c:muuid,command line,0.1393914405258447
+GPT-5-mini,G2,logreg,c:windows,command line,0.12772381156973134
+GPT-5-mini,G2,logreg,c:system32,command line,0.12286417251308598
+GPT-5-mini,G2,logreg,fd:c:\windows\system32,file,0.051222543015077705
+GPT-5-mini,G2,logreg,c:program,command line,0.04310127546613997
+GPT-5-mini,G2,logreg,c:files,command line,0.04249196287791542
+GPT-5-mini,G2,logreg,fd:c:\program_files\confer,file,0.027806108148679953
+GPT-5-mini,G2,logreg,c:user,command line,0.026491985569698194
+GPT-5-mini,G2,logreg,c:users,command line,0.025769121293528652
+GPT-5-mini,G2,logreg,c:microsoft,command line,0.025501215830966328
+GPT-5-mini,G2,logreg,p:conhost.exe,program / parent-child,0.02414145044585033
+GPT-5-mini,G2,logreg,c:flash,command line,0.022019064881862244
+GPT-5-mini,G2,logreg,c:mozilla,command line,0.019100960540712402
+GPT-5-mini,G2,logreg,p:dllhost.exe,program / parent-child,0.0179271725900457
+GPT-5-mini,G2,logreg,c:http,command line,0.014301077269672393
+GPT-5-mini,G2,xgboost,c:sysmon.exe,command line,0.2745651602745056
+GPT-5-mini,G2,xgboost,e:process_create:vmtoolsd.exe,program / parent-child,0.09548509865999222
+GPT-5-mini,G2,xgboost,e:process_terminate:repmgr.exe,program / parent-child,0.0944748967885971
+GPT-5-mini,G2,xgboost,f:vmtoolsd.exe:log,file,0.07045666128396988
+GPT-5-mini,G2,xgboost,c:system32,command line,0.05351547524333
+GPT-5-mini,G2,xgboost,n:svchost.exe:53,network,0.04533484950661659
+GPT-5-mini,G2,xgboost,c:files,command line,0.03876187652349472
+GPT-5-mini,G2,xgboost,p:sysmon.exe,program / parent-child,0.03293357044458389
+GPT-5-mini,G2,xgboost,c:tpautoconnect.exe,command line,0.02845306508243084
+GPT-5-mini,G2,xgboost,c:service,command line,0.02162862941622734
+GPT-5-mini,G2,xgboost,fd:c:\windows\system32\drivers,file,0.02139776386320591
+GPT-5-mini,G2,xgboost,c:sync,command line,0.01958441734313965
+GPT-5-mini,G2,xgboost,p:tpautoconnect.exe,program / parent-child,0.01645793579518795
+GPT-5-mini,G2,xgboost,n:vmtoolsd.exe:902,network,0.015087849460542202
+GPT-5-mini,G2,xgboost,p:repmgr.exe,program / parent-child,0.012653308920562267
+GPT-5-mini,G3,logreg,c:muuid,command line,0.1226013687006222
+GPT-5-mini,G3,logreg,c:windows,command line,0.10818242343427532
+GPT-5-mini,G3,logreg,c:system32,command line,0.09681948458075292
+GPT-5-mini,G3,logreg,c:program,command line,0.06569419160642376
+GPT-5-mini,G3,logreg,c:files,command line,0.06436120316318382
+GPT-5-mini,G3,logreg,fd:c:\windows\system32,file,0.043173403104473096
+GPT-5-mini,G3,logreg,c:microsoft,command line,0.03905413418992221
+GPT-5-mini,G3,logreg,c:mozilla,command line,0.03792918574172735
+GPT-5-mini,G3,logreg,fd:c:\program_files\confer,file,0.023654599779328267
+GPT-5-mini,G3,logreg,c:http,command line,0.021383773126437598
+GPT-5-mini,G3,logreg,p:dllhost.exe,program / parent-child,0.020715224289346832
+GPT-5-mini,G3,logreg,c:search,command line,0.019897337192623304
+GPT-5-mini,G3,logreg,c:firefox,command line,0.017737538983208363
+GPT-5-mini,G3,logreg,c:global,command line,0.016827234504058833
+GPT-5-mini,G3,logreg,p:conhost.exe,program / parent-child,0.015469174609947869
+GPT-5-mini,G3,xgboost,c:sysmon.exe,command line,0.18020540475845337
+GPT-5-mini,G3,xgboost,e:process_create:vmtoolsd.exe,program / parent-child,0.13144615292549133
+GPT-5-mini,G3,xgboost,p:vmtoolsd.exe,program / parent-child,0.12004142999649048
+GPT-5-mini,G3,xgboost,e:process_terminate:repmgr.exe,program / parent-child,0.11226869374513626
+GPT-5-mini,G3,xgboost,p:repmgr.exe,program / parent-child,0.09307516366243362
+GPT-5-mini,G3,xgboost,fd:c:\windows\system32\drivers,file,0.08034111559391022
+GPT-5-mini,G3,xgboost,c:repmgr.exe,command line,0.06479436159133911
+GPT-5-mini,G3,xgboost,f:vmtoolsd.exe:log,file,0.03401941806077957
+GPT-5-mini,G3,xgboost,pc:repmgr.exe>repwmiutils.exe,program / parent-child,0.027411889284849167
+GPT-5-mini,G3,xgboost,p:tpautoconnect.exe,program / parent-child,0.026556232944130898
+GPT-5-mini,G3,xgboost,f:svchost.exe:sys,file,0.014700394123792648
+GPT-5-mini,G3,xgboost,na:allowed,network,0.01433044858276844
+GPT-5-mini,G3,xgboost,fd:c:\program_files\vmware\tools,file,0.012940551154315472
+GPT-5-mini,G3,xgboost,c:sync,command line,0.010871990583837032
+GPT-5-mini,G3,xgboost,f:mmc.exe:msc,file,0.009885532781481743
+GPT-5-mini,G4,logreg,c:muuid,command line,0.1599058916703783
+GPT-5-mini,G4,logreg,c:windows,command line,0.11305387463828456
+GPT-5-mini,G4,logreg,c:system32,command line,0.10916907195118992
+GPT-5-mini,G4,logreg,fd:c:\windows\system32,file,0.057616345398584456
+GPT-5-mini,G4,logreg,c:program,command line,0.05261571181195998
+GPT-5-mini,G4,logreg,c:files,command line,0.051436528427861554
+GPT-5-mini,G4,logreg,fd:c:\program_files\confer,file,0.028863458159866143
+GPT-5-mini,G4,logreg,c:microsoft,command line,0.028812897579262177
+GPT-5-mini,G4,logreg,c:flash,command line,0.02461464896582216
+GPT-5-mini,G4,logreg,p:conhost.exe,program / parent-child,0.023809616990804954
+GPT-5-mini,G4,logreg,c:mozilla,command line,0.023451785643441057
+GPT-5-mini,G4,logreg,c:user,command line,0.01966085479803761
+GPT-5-mini,G4,logreg,c:users,command line,0.01871102934963781
+GPT-5-mini,G4,logreg,c:http,command line,0.014177662483227696
+GPT-5-mini,G4,logreg,e:process_create:conhost.exe,program / parent-child,0.014036907336227193
+GPT-5-mini,G4,xgboost,c:sysmon.exe,command line,0.22932331264019012
+GPT-5-mini,G4,xgboost,p:tpautoconnect.exe,program / parent-child,0.15374699234962463
+GPT-5-mini,G4,xgboost,c:program,command line,0.09593851864337921
+GPT-5-mini,G4,xgboost,e:process_terminate:repmgr.exe,program / parent-child,0.08400307595729828
+GPT-5-mini,G4,xgboost,p:repmgr.exe,program / parent-child,0.06388512998819351
+GPT-5-mini,G4,xgboost,f:vmtoolsd.exe:log,file,0.057203374803066254
+GPT-5-mini,G4,xgboost,fd:c:\windows\system32\drivers,file,0.04453926160931587
+GPT-5-mini,G4,xgboost,c:repmgr.exe,command line,0.044040266424417496
+GPT-5-mini,G4,xgboost,c:http,command line,0.033948902040719986
+GPT-5-mini,G4,xgboost,e:process_create:wmiprvse.exe,program / parent-child,0.027876809239387512
+GPT-5-mini,G4,xgboost,fd:c:\program_files\vmware\tools,file,0.026590436697006226
+GPT-5-mini,G4,xgboost,pc:repmgr.exe>repwmiutils.exe,program / parent-child,0.026085542514920235
+GPT-5-mini,G4,xgboost,n:vmtoolsd.exe:902,network,0.022312138229608536
+GPT-5-mini,G4,xgboost,e:process_create:vmtoolsd.exe,program / parent-child,0.014194993302226067
+GPT-5-mini,G4,xgboost,c:files,command line,0.012910421006381512
+GPT-5-mini,G5,logreg,c:muuid,command line,0.1576639290590597
+GPT-5-mini,G5,logreg,c:windows,command line,0.11768342178761988
+GPT-5-mini,G5,logreg,c:system32,command line,0.11014051449606008
+GPT-5-mini,G5,logreg,fd:c:\windows\system32,file,0.062331401755590835
+GPT-5-mini,G5,logreg,c:program,command line,0.04416468963928014
+GPT-5-mini,G5,logreg,c:files,command line,0.04331402702917635
+GPT-5-mini,G5,logreg,fd:c:\program_files\confer,file,0.0374546758123201
+GPT-5-mini,G5,logreg,p:conhost.exe,program / parent-child,0.026760656356885463
+GPT-5-mini,G5,logreg,c:microsoft,command line,0.02371759730433647
+GPT-5-mini,G5,logreg,c:flash,command line,0.021985502224853553
+GPT-5-mini,G5,logreg,c:mozilla,command line,0.020646277389549543
+GPT-5-mini,G5,logreg,c:users,command line,0.018489487189129294
+GPT-5-mini,G5,logreg,c:user,command line,0.01809950732278705
+GPT-5-mini,G5,logreg,c:http,command line,0.015983363848799545
+GPT-5-mini,G5,logreg,fd:c:\users\<user>\appdata\local,file,0.01592905676437195
+GPT-5-mini,G5,xgboost,c:sysmon.exe,command line,0.2038695216178894
+GPT-5-mini,G5,xgboost,e:process_terminate:repmgr.exe,program / parent-child,0.14343035221099854
+GPT-5-mini,G5,xgboost,e:process_create:vmtoolsd.exe,program / parent-child,0.11026349663734436
+GPT-5-mini,G5,xgboost,p:repmgr.exe,program / parent-child,0.07475010305643082
+GPT-5-mini,G5,xgboost,p:vmtoolsd.exe,program / parent-child,0.055929649621248245
+GPT-5-mini,G5,xgboost,fd:c:\program_files\vmware\tools,file,0.042550139129161835
+GPT-5-mini,G5,xgboost,pc:repmgr.exe>repwmiutils.exe,program / parent-child,0.04191401228308678
+GPT-5-mini,G5,xgboost,c:repmgr.exe,command line,0.03329632058739662
+GPT-5-mini,G5,xgboost,c:muuid,command line,0.03232550621032715
+GPT-5-mini,G5,xgboost,c:sync,command line,0.03175928816199303
+GPT-5-mini,G5,xgboost,c:system32,command line,0.02783861570060253
+GPT-5-mini,G5,xgboost,f:vmtoolsd.exe:log,file,0.026008129119873047
+GPT-5-mini,G5,xgboost,fd:c:\program_files\confer,file,0.01989295892417431
+GPT-5-mini,G5,xgboost,p:tpautoconnect.exe,program / parent-child,0.019526639953255653
+GPT-5-mini,G5,xgboost,c:user,command line,0.016736844554543495
+GPT-5-mini,G6,logreg,c:muuid,command line,0.1452730998834068
+GPT-5-mini,G6,logreg,c:windows,command line,0.10751816399743742
+GPT-5-mini,G6,logreg,c:system32,command line,0.09989948673924523
+GPT-5-mini,G6,logreg,c:program,command line,0.055788210697641345
+GPT-5-mini,G6,logreg,c:files,command line,0.05494154869170511
+GPT-5-mini,G6,logreg,fd:c:\windows\system32,file,0.0462270400246259
+GPT-5-mini,G6,logreg,fd:c:\program_files\confer,file,0.033531206004466435
+GPT-5-mini,G6,logreg,c:microsoft,command line,0.030663281389196332
+GPT-5-mini,G6,logreg,c:mozilla,command line,0.025455972893674225
+GPT-5-mini,G6,logreg,p:conhost.exe,program / parent-child,0.025285486610861475
+GPT-5-mini,G6,logreg,p:dllhost.exe,program / parent-child,0.024770288044848886
+GPT-5-mini,G6,logreg,c:flash,command line,0.019135480677712747
+GPT-5-mini,G6,logreg,c:http,command line,0.01897596808750174
+GPT-5-mini,G6,logreg,e:process_create:dllhost.exe,program / parent-child,0.01452282510619009
+GPT-5-mini,G6,logreg,c:global,command line,0.013986885405683604
+GPT-5-mini,G6,xgboost,c:sysmon.exe,command line,0.23789232969284058
+GPT-5-mini,G6,xgboost,e:process_create:vmtoolsd.exe,program / parent-child,0.12008488178253174
+GPT-5-mini,G6,xgboost,p:tpautoconnect.exe,program / parent-child,0.11739074438810349
+GPT-5-mini,G6,xgboost,p:repmgr.exe,program / parent-child,0.1021478995680809
+GPT-5-mini,G6,xgboost,c:repmgr.exe,command line,0.07935214042663574
+GPT-5-mini,G6,xgboost,fd:c:\windows\system32\drivers,file,0.05438908562064171
+GPT-5-mini,G6,xgboost,f:vmtoolsd.exe:log,file,0.04896044358611107
+GPT-5-mini,G6,xgboost,e:process_terminate:repmgr.exe,program / parent-child,0.044543396681547165
+GPT-5-mini,G6,xgboost,nd:151.101.1.69:443,network,0.02284148894250393
+GPT-5-mini,G6,xgboost,fd:c:\users\<user>\downloads,file,0.018406270071864128
+GPT-5-mini,G6,xgboost,fd:c:\program_files\vmware\tools,file,0.017341477796435356
+GPT-5-mini,G6,xgboost,c:service,command line,0.01426529511809349
+GPT-5-mini,G6,xgboost,f:vmtoolsd.exe:dll,file,0.013136395253241062
+GPT-5-mini,G6,xgboost,f:repmgr.exe:log,file,0.010956766083836555
+GPT-5-mini,G6,xgboost,c:status,command line,0.00997292622923851
+Foundation-Sec 8B,G1,logreg,c:windows,command line,0.10400163835302931
+Foundation-Sec 8B,G1,logreg,c:system32,command line,0.09124789941826981
+Foundation-Sec 8B,G1,logreg,c:files,command line,0.0644958187227258
+Foundation-Sec 8B,G1,logreg,c:program,command line,0.06355921791107402
+Foundation-Sec 8B,G1,logreg,p:dllhost.exe,program / parent-child,0.04532905167194436
+Foundation-Sec 8B,G1,logreg,c:dllhost.exe,command line,0.03553107067433279
+Foundation-Sec 8B,G1,logreg,c:processid,command line,0.03553107067433279
+Foundation-Sec 8B,G1,logreg,c:microsoft,command line,0.03430606865402569
+Foundation-Sec 8B,G1,logreg,e:process_create:dllhost.exe,program / parent-child,0.03171493561653134
+Foundation-Sec 8B,G1,logreg,p:conhost.exe,program / parent-child,0.031486423303047725
+Foundation-Sec 8B,G1,logreg,c:mozilla,command line,0.02848685950227567
+Foundation-Sec 8B,G1,logreg,c:user,command line,0.027396938690441613
+Foundation-Sec 8B,G1,logreg,c:users,command line,0.023768982908591932
+Foundation-Sec 8B,G1,logreg,c:ab8902b4-09ca-4bb6-b78d-a8f59079a8d5,command line,0.019860457853263867
+Foundation-Sec 8B,G1,logreg,p:cmd.exe,program / parent-child,0.01800069687587825
+Foundation-Sec 8B,G1,xgboost,p:wmiprvse.exe,program / parent-child,0.3448997735977173
+Foundation-Sec 8B,G1,xgboost,p:vmtoolsd.exe,program / parent-child,0.2803723216056824
+Foundation-Sec 8B,G1,xgboost,p:svchost.exe,program / parent-child,0.07486747205257416
+Foundation-Sec 8B,G1,xgboost,e:process_create:svchost.exe,program / parent-child,0.05110294744372368
+Foundation-Sec 8B,G1,xgboost,c:system32,command line,0.036684513092041016
+Foundation-Sec 8B,G1,xgboost,e:process_create:vmtoolsd.exe,program / parent-child,0.02832609973847866
+Foundation-Sec 8B,G1,xgboost,n:vmtoolsd.exe:902,network,0.02809141017496586
+Foundation-Sec 8B,G1,xgboost,f:tpautoconnect.exe:dll,file,0.024680746719241142
+Foundation-Sec 8B,G1,xgboost,e:process_create:tpautoconnect.exe,program / parent-child,0.019982684403657913
+Foundation-Sec 8B,G1,xgboost,p:chrome.exe,program / parent-child,0.018659885972738266
+Foundation-Sec 8B,G1,xgboost,p:repmgr.exe,program / parent-child,0.01811830885708332
+Foundation-Sec 8B,G1,xgboost,e:process_create:chrome.exe,program / parent-child,0.0176357701420784
+Foundation-Sec 8B,G1,xgboost,c:windows,command line,0.008726549334824085
+Foundation-Sec 8B,G1,xgboost,c:x86,command line,0.006530297454446554
+Foundation-Sec 8B,G1,xgboost,c:user,command line,0.0062335580587387085
+Foundation-Sec 8B,G2,logreg,c:windows,command line,0.08220305702587898
+Foundation-Sec 8B,G2,logreg,c:system32,command line,0.07632054275991991
+Foundation-Sec 8B,G2,logreg,c:dllhost.exe,command line,0.06260325918325807
+Foundation-Sec 8B,G2,logreg,c:processid,command line,0.06260325918325807
+Foundation-Sec 8B,G2,logreg,p:dllhost.exe,program / parent-child,0.06236329147583467
+Foundation-Sec 8B,G2,logreg,c:files,command line,0.047994696890836734
+Foundation-Sec 8B,G2,logreg,c:program,command line,0.046517850731106924
+Foundation-Sec 8B,G2,logreg,e:process_create:dllhost.exe,program / parent-child,0.045215005181164926
+Foundation-Sec 8B,G2,logreg,c:user,command line,0.03853719036083619
+Foundation-Sec 8B,G2,logreg,c:users,command line,0.038440474675794284
+Foundation-Sec 8B,G2,logreg,c:mozilla,command line,0.030524341357214196
+Foundation-Sec 8B,G2,logreg,p:conhost.exe,program / parent-child,0.029216791684856323
+Foundation-Sec 8B,G2,logreg,p:cmd.exe,program / parent-child,0.02756010675603703
+Foundation-Sec 8B,G2,logreg,c:firefox,command line,0.02210487897725564
+Foundation-Sec 8B,G2,logreg,c:microsoft,command line,0.02176948340939097
+Foundation-Sec 8B,G2,xgboost,p:vmtoolsd.exe,program / parent-child,0.2722521424293518
+Foundation-Sec 8B,G2,xgboost,p:repmgr.exe,program / parent-child,0.15848328173160553
+Foundation-Sec 8B,G2,xgboost,p:wmiprvse.exe,program / parent-child,0.11758551746606827
+Foundation-Sec 8B,G2,xgboost,p:svchost.exe,program / parent-child,0.09482312947511673
+Foundation-Sec 8B,G2,xgboost,c:program,command line,0.0669093132019043
+Foundation-Sec 8B,G2,xgboost,n:vmtoolsd.exe:902,network,0.05753352865576744
+Foundation-Sec 8B,G2,xgboost,e:process_create:svchost.exe,program / parent-child,0.04821665212512016
+Foundation-Sec 8B,G2,xgboost,c:files,command line,0.0346708670258522
+Foundation-Sec 8B,G2,xgboost,p:tpautoconnect.exe,program / parent-child,0.03400227054953575
+Foundation-Sec 8B,G2,xgboost,e:process_terminate:chrome.exe,program / parent-child,0.014988047070801258
+Foundation-Sec 8B,G2,xgboost,n:firefox.exe:443,network,0.013776980340480804
+Foundation-Sec 8B,G2,xgboost,c:users,command line,0.011262399144470692
+Foundation-Sec 8B,G2,xgboost,f:repmgr.exe:exe,file,0.00810646265745163
+Foundation-Sec 8B,G2,xgboost,e:process_create:vmtoolsd.exe,program / parent-child,0.0075819226913154125
+Foundation-Sec 8B,G2,xgboost,p:chrome.exe,program / parent-child,0.0061405436135828495
+Foundation-Sec 8B,G3,logreg,c:windows,command line,0.07054533782046275
+Foundation-Sec 8B,G3,logreg,c:system32,command line,0.0645166317567965
+Foundation-Sec 8B,G3,logreg,p:dllhost.exe,program / parent-child,0.06192770257228309
+Foundation-Sec 8B,G3,logreg,c:mozilla,command line,0.04636363034802074
+Foundation-Sec 8B,G3,logreg,c:processid,command line,0.04622822245077365
+Foundation-Sec 8B,G3,logreg,c:dllhost.exe,command line,0.04622822245077365
+Foundation-Sec 8B,G3,logreg,c:files,command line,0.04595940233410245
+Foundation-Sec 8B,G3,logreg,c:program,command line,0.0453520978748587
+Foundation-Sec 8B,G3,logreg,e:process_create:dllhost.exe,program / parent-child,0.04154468850533421
+Foundation-Sec 8B,G3,logreg,c:firefox,command line,0.03051577797969714
+Foundation-Sec 8B,G3,logreg,c:user,command line,0.030256583118595776
+Foundation-Sec 8B,G3,logreg,c:users,command line,0.027662233160654942
+Foundation-Sec 8B,G3,logreg,c:microsoft,command line,0.026527701367138404
+Foundation-Sec 8B,G3,logreg,c:ab8902b4-09ca-4bb6-b78d-a8f59079a8d5,command line,0.02319278946331422
+Foundation-Sec 8B,G3,logreg,p:conhost.exe,program / parent-child,0.022054669530154437
+Foundation-Sec 8B,G3,xgboost,p:vmtoolsd.exe,program / parent-child,0.37667661905288696
+Foundation-Sec 8B,G3,xgboost,p:wmiprvse.exe,program / parent-child,0.12853507697582245
+Foundation-Sec 8B,G3,xgboost,c:program,command line,0.06912130862474442
+Foundation-Sec 8B,G3,xgboost,c:dllhost.exe,command line,0.053991105407476425
+Foundation-Sec 8B,G3,xgboost,e:process_create:svchost.exe,program / parent-child,0.05373169854283333
+Foundation-Sec 8B,G3,xgboost,p:svchost.exe,program / parent-child,0.05112127587199211
+Foundation-Sec 8B,G3,xgboost,p:tpautoconnect.exe,program / parent-child,0.05090442672371864
+Foundation-Sec 8B,G3,xgboost,e:process_create:vmtoolsd.exe,program / parent-child,0.03753935545682907
+Foundation-Sec 8B,G3,xgboost,n:vmtoolsd.exe:902,network,0.03640418127179146
+Foundation-Sec 8B,G3,xgboost,c:files,command line,0.026158872991800308
+Foundation-Sec 8B,G3,xgboost,p:dllhost.exe,program / parent-child,0.0209154412150383
+Foundation-Sec 8B,G3,xgboost,e:process_create:dllhost.exe,program / parent-child,0.0148440757766366
+Foundation-Sec 8B,G3,xgboost,p:repmgr.exe,program / parent-child,0.011479416862130165
+Foundation-Sec 8B,G3,xgboost,e:process_create:wmiprvse.exe,program / parent-child,0.01032381784170866
+Foundation-Sec 8B,G3,xgboost,p:chrome.exe,program / parent-child,0.009909168817102909
+Foundation-Sec 8B,G4,logreg,c:windows,command line,0.0971561961826831
+Foundation-Sec 8B,G4,logreg,c:system32,command line,0.08879215828666345
+Foundation-Sec 8B,G4,logreg,c:files,command line,0.06445722251600022
+Foundation-Sec 8B,G4,logreg,c:program,command line,0.06302297361960843
+Foundation-Sec 8B,G4,logreg,p:dllhost.exe,program / parent-child,0.05257756607910535
+Foundation-Sec 8B,G4,logreg,c:mozilla,command line,0.048081778457212475
+Foundation-Sec 8B,G4,logreg,c:dllhost.exe,command line,0.041912693891775016
+Foundation-Sec 8B,G4,logreg,c:processid,command line,0.041912693891775016
+Foundation-Sec 8B,G4,logreg,e:process_create:dllhost.exe,program / parent-child,0.034694933483922635
+Foundation-Sec 8B,G4,logreg,c:firefox,command line,0.030688026762000747
+Foundation-Sec 8B,G4,logreg,c:microsoft,command line,0.02814056145241411
+Foundation-Sec 8B,G4,logreg,c:user,command line,0.023915575638124898
+Foundation-Sec 8B,G4,logreg,c:users,command line,0.022990934818362795
+Foundation-Sec 8B,G4,logreg,p:conhost.exe,program / parent-child,0.021147455511068034
+Foundation-Sec 8B,G4,logreg,c:global,command line,0.02000956880151537
+Foundation-Sec 8B,G4,xgboost,p:vmtoolsd.exe,program / parent-child,0.34805041551589966
+Foundation-Sec 8B,G4,xgboost,p:wmiprvse.exe,program / parent-child,0.16110891103744507
+Foundation-Sec 8B,G4,xgboost,p:svchost.exe,program / parent-child,0.07693897187709808
+Foundation-Sec 8B,G4,xgboost,p:tpautoconnect.exe,program / parent-child,0.07004927843809128
+Foundation-Sec 8B,G4,xgboost,c:files,command line,0.04626227542757988
+Foundation-Sec 8B,G4,xgboost,c:mozilla,command line,0.042527854442596436
+Foundation-Sec 8B,G4,xgboost,e:process_create:tpautoconnect.exe,program / parent-child,0.03394763544201851
+Foundation-Sec 8B,G4,xgboost,na:allowed,network,0.03083539381623268
+Foundation-Sec 8B,G4,xgboost,n:wmiprvse.exe:135,network,0.022388972342014313
+Foundation-Sec 8B,G4,xgboost,c:system32,command line,0.022320367395877838
+Foundation-Sec 8B,G4,xgboost,n:vmtoolsd.exe:902,network,0.014696541242301464
+Foundation-Sec 8B,G4,xgboost,n:firefox.exe:443,network,0.014315484091639519
+Foundation-Sec 8B,G4,xgboost,c:dllhost.exe,command line,0.013109195977449417
+Foundation-Sec 8B,G4,xgboost,p:repmgr.exe,program / parent-child,0.012281529605388641
+Foundation-Sec 8B,G4,xgboost,e:process_create:svchost.exe,program / parent-child,0.009786335751414299
+Foundation-Sec 8B,G5,logreg,c:windows,command line,0.0963921217605076
+Foundation-Sec 8B,G5,logreg,c:system32,command line,0.08144439959783091
+Foundation-Sec 8B,G5,logreg,c:files,command line,0.05328675743202143
+Foundation-Sec 8B,G5,logreg,c:program,command line,0.05240444208396149
+Foundation-Sec 8B,G5,logreg,p:dllhost.exe,program / parent-child,0.04797417847169995
+Foundation-Sec 8B,G5,logreg,c:mozilla,command line,0.04573111860273187
+Foundation-Sec 8B,G5,logreg,c:microsoft,command line,0.04153912655196975
+Foundation-Sec 8B,G5,logreg,c:processid,command line,0.041476298535852114
+Foundation-Sec 8B,G5,logreg,c:dllhost.exe,command line,0.041476298535852114
+Foundation-Sec 8B,G5,logreg,e:process_create:dllhost.exe,program / parent-child,0.03162331248520049
+Foundation-Sec 8B,G5,logreg,c:user,command line,0.02672039965309538
+Foundation-Sec 8B,G5,logreg,c:global,command line,0.02606164287924951
+Foundation-Sec 8B,G5,logreg,c:users,command line,0.024846242997749242
+Foundation-Sec 8B,G5,logreg,c:firefox,command line,0.024254291873836823
+Foundation-Sec 8B,G5,logreg,c:search,command line,0.01885911469052635
+Foundation-Sec 8B,G5,xgboost,p:tpautoconnect.exe,program / parent-child,0.2060564011335373
+Foundation-Sec 8B,G5,xgboost,p:wmiprvse.exe,program / parent-child,0.1659071296453476
+Foundation-Sec 8B,G5,xgboost,e:process_create:vmtoolsd.exe,program / parent-child,0.08912763744592667
+Foundation-Sec 8B,G5,xgboost,c:files,command line,0.0849028080701828
+Foundation-Sec 8B,G5,xgboost,e:process_create:svchost.exe,program / parent-child,0.0648895874619484
+Foundation-Sec 8B,G5,xgboost,p:svchost.exe,program / parent-child,0.051062654703855515
+Foundation-Sec 8B,G5,xgboost,c:program,command line,0.045673005282878876
+Foundation-Sec 8B,G5,xgboost,c:windows,command line,0.04349333420395851
+Foundation-Sec 8B,G5,xgboost,n:vmtoolsd.exe:902,network,0.03411643207073212
+Foundation-Sec 8B,G5,xgboost,c:system32,command line,0.026096561923623085
+Foundation-Sec 8B,G5,xgboost,na:allowed,network,0.024392040446400642
+Foundation-Sec 8B,G5,xgboost,p:repmgr.exe,program / parent-child,0.019240254536271095
+Foundation-Sec 8B,G5,xgboost,n:wmiprvse.exe:135,network,0.018767988309264183
+Foundation-Sec 8B,G5,xgboost,e:process_create:tpautoconnect.exe,program / parent-child,0.01843482255935669
+Foundation-Sec 8B,G5,xgboost,p:vmtoolsd.exe,program / parent-child,0.013516535051167011
+Foundation-Sec 8B,G6,logreg,c:windows,command line,0.10713893374670777
+Foundation-Sec 8B,G6,logreg,c:system32,command line,0.09669058999456234
+Foundation-Sec 8B,G6,logreg,c:files,command line,0.05640817690023831
+Foundation-Sec 8B,G6,logreg,p:dllhost.exe,program / parent-child,0.055512847938927634
+Foundation-Sec 8B,G6,logreg,c:program,command line,0.054650277473761645
+Foundation-Sec 8B,G6,logreg,c:processid,command line,0.04332696442278883
+Foundation-Sec 8B,G6,logreg,c:dllhost.exe,command line,0.04332696442278883
+Foundation-Sec 8B,G6,logreg,e:process_create:dllhost.exe,program / parent-child,0.03748360425699552
+Foundation-Sec 8B,G6,logreg,c:microsoft,command line,0.03615546471647368
+Foundation-Sec 8B,G6,logreg,c:mozilla,command line,0.03548209135654119
+Foundation-Sec 8B,G6,logreg,c:user,command line,0.02434315071618822
+Foundation-Sec 8B,G6,logreg,p:conhost.exe,program / parent-child,0.02411622733386244
+Foundation-Sec 8B,G6,logreg,c:users,command line,0.0233807192868822
+Foundation-Sec 8B,G6,logreg,c:firefox,command line,0.017907430448905706
+Foundation-Sec 8B,G6,logreg,c:global,command line,0.017647330094142998
+Foundation-Sec 8B,G6,xgboost,p:wmiprvse.exe,program / parent-child,0.30005374550819397
+Foundation-Sec 8B,G6,xgboost,p:vmtoolsd.exe,program / parent-child,0.1333167552947998
+Foundation-Sec 8B,G6,xgboost,p:tpautoconnect.exe,program / parent-child,0.0984569787979126
+Foundation-Sec 8B,G6,xgboost,p:svchost.exe,program / parent-child,0.08481462299823761
+Foundation-Sec 8B,G6,xgboost,e:process_create:svchost.exe,program / parent-child,0.07242817431688309
+Foundation-Sec 8B,G6,xgboost,c:windows,command line,0.05233369022607803
+Foundation-Sec 8B,G6,xgboost,p:repmgr.exe,program / parent-child,0.045805152505636215
+Foundation-Sec 8B,G6,xgboost,e:process_create:vmtoolsd.exe,program / parent-child,0.04555923491716385
+Foundation-Sec 8B,G6,xgboost,e:process_create:wmiprvse.exe,program / parent-child,0.031035736203193665
+Foundation-Sec 8B,G6,xgboost,c:system32,command line,0.01746325194835663
+Foundation-Sec 8B,G6,xgboost,e:process_create:tpautoconnect.exe,program / parent-child,0.015571516007184982
+Foundation-Sec 8B,G6,xgboost,n:vmtoolsd.exe:902,network,0.01449592038989067
+Foundation-Sec 8B,G6,xgboost,n:wmiprvse.exe:135,network,0.014205334708094597
+Foundation-Sec 8B,G6,xgboost,e:process_create:chrome.exe,program / parent-child,0.011586131528019905
+Foundation-Sec 8B,G6,xgboost,nd:8.8.8.8:53,network,0.010300744324922562

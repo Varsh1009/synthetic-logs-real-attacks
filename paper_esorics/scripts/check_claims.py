@@ -55,6 +55,15 @@ def _scar():
     d = pd.read_csv(RES / 'gnn_scarcity_final.csv')
     d = d[(d.detector == 'gnn') & (~d.masked) & (d.k <= 5) & d.train_on.str.startswith('real k + all twins')]
     return d.groupby(['train_on', 'k']).AUPRC.mean().groupby('train_on').mean()
+
+# review experiments (Jan 2027): word attribution, unseen attacks, few-shot normal twins
+fa = json.load(open(RES / 'feature_attribution' / 'summary.json'))
+tp = json.load(open(RES / 'feature_attribution' / 'token_presence.json'))
+rx = json.load(open(RES / 'review_experiments' / 'summary.json'))
+def fav(det, key, k=None, f=min, gens=GPTS):
+    vals = [fa[f'{g}|{det}'][key] if k is None else fa[f'{g}|{det}'][key][str(k)] for g in gens]
+    return lambda: 100 * f(vals) if key.startswith(('share', 'FPR')) else f(vals)
+def tpv(tok, f, kind='normal'): return lambda: f(tp[f'{g} {kind}'][tok] for g in GPTS)
 CLAIMS = [
     # data and labels (Sec. 4)
     ('attack windows', 68, lambda: la['attack_windows'], 0),
@@ -203,6 +212,36 @@ CLAIMS = [
     ('realism, smallest exact p', 0.21, lambda: min(v['p_exact'] for v in ru), 2),
     ('GPT-4.1 loses rounds (word)', 6, rounds_lost(W, 'GPT-4.1'), 0),
     ('Qwen 72B loses rounds (graph)', 6, rounds_lost(G, 'Qwen 2.5 72B'), 0),
+    # review experiments
+    ('top-10 words share, LR, GPT lowest (%)', 53, fav('logreg', 'share_top10'), 0),
+    ('top-10 words share, LR, GPT highest (%)', 64, fav('logreg', 'share_top10', f=max), 0),
+    ('top-10 words share, XGB, GPT lowest (%)', 78, fav('xgboost', 'share_top10'), 0),
+    ('top-10 words share, XGB, GPT highest (%)', 82, fav('xgboost', 'share_top10', f=max), 0),
+    ('normal twins starting vmtoolsd/repmgr, lowest (%)', 94, lambda: min(min(tp[f'{g} normal'][t] for g in GPTS) for t in ('p:vmtoolsd.exe', 'p:repmgr.exe')), 0),
+    ('normal twins starting vmtoolsd/repmgr, highest (%)', 98, lambda: max(max(tp[f'{g} normal'][t] for g in GPTS) for t in ('p:vmtoolsd.exe', 'p:repmgr.exe')), 0),
+    ('real normal windows starting vmtoolsd/repmgr (%)', 0, lambda: max(tp['real normal'][t] for t in ('p:vmtoolsd.exe', 'p:repmgr.exe')), 0),
+    ('GPT normal twins with muuid, lowest (%)', 1, tpv('c:muuid', min), 0),
+    ('GPT normal twins with muuid, highest (%)', 8, tpv('c:muuid', max), 0),
+    ('false alarms after removing 50 words, lowest (%)', 0.5, lambda: 100 * min(fa[f'{g}|{d}']['FPR_by_k']['50'] for g in GPTS for d in ('logreg', 'xgboost')), 1),
+    ('false alarms after removing 50 words, highest (%)', 14, lambda: 100 * max(fa[f'{g}|{d}']['FPR_by_k']['50'] for g in GPTS for d in ('logreg', 'xgboost')), 0),
+    ('LR AUPRC after removing 50 words, GPT lowest', 0.46, fav('logreg', 'AUPRC_by_k', 50), 2),
+    ('LR AUPRC after removing 50 words, GPT highest', 0.50, fav('logreg', 'AUPRC_by_k', 50, max), 2),
+    ('XGB AUPRC after removing 50 words, GPT lowest', 0.08, fav('xgboost', 'AUPRC_by_k', 50), 2),
+    ('XGB AUPRC after removing 50 words, GPT highest', 0.22, fav('xgboost', 'AUPRC_by_k', 50, max), 2),
+    ('LR AUPRC, real seeds', 0.69, s('logreg', RS, 'AUPRC'), 2),
+    ('XGB AUPRC, real seeds', 0.44, s('xgboost', RS, 'AUPRC'), 2),
+    ('unseen: real only AUPRC', 0.80, lambda: rx['unseen']['real only']['AUPRC'], 2),
+    ('unseen: + described attacks AUPRC', 0.79, lambda: rx['unseen']['real + specific']['AUPRC'], 2),
+    ('unseen: + generic attacks AUPRC', 0.78, lambda: rx['unseen']['real + generic']['AUPRC'], 2),
+    ('unseen: described better than real only, rounds', 2, lambda: rx['unseen']['real + specific']['rounds_better'], 0),
+    ('unseen: described beats generic, rounds', 6, lambda: rx['unseen']['specific_vs_generic']['rounds_better'], 0),
+    ('few-shot: false alarms one example (%)', 29, lambda: 100 * rx['fewshot']['one example']['FPR'], 0),
+    ('few-shot: false alarms three examples (%)', 4.1, lambda: 100 * rx['fewshot']['three examples']['FPR'], 1),
+    ('few-shot: rounds with fewer false alarms', 6, lambda: rx['fewshot']['FPR_rounds_better'], 0),
+    ('few-shot: AUPRC one example', 0.25, lambda: rx['fewshot']['one example']['AUPRC'], 2),
+    ('few-shot: AUPRC three examples', 0.28, lambda: rx['fewshot']['three examples']['AUPRC'], 2),
+    ('few-shot: recall one example (%)', 85, lambda: 100 * rx['fewshot']['one example']['recall'], 0),
+    ('few-shot: recall three examples (%)', 59, lambda: 100 * rx['fewshot']['three examples']['recall'], 0),
 ]
 
 bad = 0

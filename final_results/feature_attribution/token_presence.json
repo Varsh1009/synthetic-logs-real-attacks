@@ -1,0 +1,58 @@
+{
+ "real normal": {
+  "p:vmtoolsd.exe": 0.03315649867374005,
+  "p:repmgr.exe": 0.03315649867374005,
+  "p:sysmon.exe": 0.016578249336870025,
+  "p:tpautoconnect.exe": 0.016578249336870025,
+  "c:muuid": 99.75132625994695
+ },
+ "real attack": {
+  "p:vmtoolsd.exe": 2.941176470588235,
+  "p:repmgr.exe": 1.4705882352941175,
+  "p:sysmon.exe": 1.4705882352941175,
+  "p:tpautoconnect.exe": 2.941176470588235,
+  "c:muuid": 100.0
+ },
+ "GPT-4.1-mini normal": {
+  "p:vmtoolsd.exe": 95.11111111111111,
+  "p:repmgr.exe": 97.77777777777777,
+  "p:sysmon.exe": 75.77777777777777,
+  "p:tpautoconnect.exe": 92.88888888888889,
+  "c:muuid": 8.444444444444445
+ },
+ "GPT-4.1-mini attack": {
+  "p:vmtoolsd.exe": 28.030303030303028,
+  "p:repmgr.exe": 45.45454545454545,
+  "p:sysmon.exe": 12.878787878787879,
+  "p:tpautoconnect.exe": 42.42424242424242,
+  "c:muuid": 32.57575757575758
+ },
+ "GPT-4.1 normal": {
+  "p:vmtoolsd.exe": 94.22222222222221,
+  "p:repmgr.exe": 97.11111111111111,
+  "p:sysmon.exe": 87.55555555555556,
+  "p:tpautoconnect.exe": 96.66666666666667,
+  "c:muuid": 1.7777777777777777
+ },
+ "GPT-4.1 attack": {
+  "p:vmtoolsd.exe": 27.27272727272727,
+  "p:repmgr.exe": 47.72727272727273,
+  "p:sysmon.exe": 14.393939393939394,
+  "p:tpautoconnect.exe": 43.18181818181818,
+  "c:muuid": 10.606060606060606
+ },
+ "GPT-5-mini normal": {
+  "p:vmtoolsd.exe": 95.33333333333334,
+  "p:repmgr.exe": 97.77777777777777,
+  "p:sysmon.exe": 85.11111111111111,
+  "p:tpautoconnect.exe": 92.44444444444444,
+  "c:muuid": 0.8888888888888888
+ },
+ "GPT-5-mini attack": {
+  "p:vmtoolsd.exe": 28.78787878787879,
+  "p:repmgr.exe": 48.484848484848484,
+  "p:sysmon.exe": 12.878787878787879,
+  "p:tpautoconnect.exe": 37.878787878787875,
+  "c:muuid": 21.96969696969697
+ }
+}

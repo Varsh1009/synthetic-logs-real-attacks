@@ -1,0 +1,48 @@
+{
+ "unseen": {
+  "real only": {
+   "AUPRC": 0.7991,
+   "FPR": 0.0004,
+   "recall": 0.6145,
+   "n_synth": 0.0
+  },
+  "real + specific": {
+   "AUPRC": 0.7913,
+   "FPR": 0.0005,
+   "recall": 0.6136,
+   "n_synth": 30.0,
+   "rounds_better": 2,
+   "wilcoxon_p": 0.6875
+  },
+  "real + generic": {
+   "AUPRC": 0.7769,
+   "FPR": 0.001,
+   "recall": 0.6402,
+   "n_synth": 30.0,
+   "rounds_better": 2,
+   "wilcoxon_p": 0.21875
+  },
+  "specific_vs_generic": {
+   "rounds_better": 6,
+   "wilcoxon_p": 0.03125
+  }
+ },
+ "fewshot": {
+  "one example": {
+   "AUPRC": 0.2529,
+   "FPR": 0.2895,
+   "recall": 0.8545,
+   "FAR_own_twins": 0.0002
+  },
+  "three examples": {
+   "AUPRC": 0.281,
+   "FPR": 0.0409,
+   "recall": 0.5919,
+   "FAR_own_twins": 0.0024
+  },
+  "AUPRC_rounds_better": 4,
+  "AUPRC_wilcoxon_p": 0.3125,
+  "FPR_rounds_better": 6,
+  "FPR_wilcoxon_p": 0.03125
+ }
+}

@@ -1,0 +1,184 @@
+{
+ "Mistral 7B": {
+  "0": {
+   "AUPRC": 0.3304,
+   "FPR": 0.0198,
+   "recall": 0.6183,
+   "FAR_own_twins": 0.0013
+  },
+  "10": {
+   "AUPRC": 0.3315,
+   "FPR": 0.0183,
+   "recall": 0.649,
+   "FAR_own_twins": 0.0011
+  },
+  "50": {
+   "AUPRC": 0.262,
+   "FPR": 0.169,
+   "recall": 0.7454,
+   "FAR_own_twins": 0.0049
+  },
+  "200": {
+   "AUPRC": 0.2145,
+   "FPR": 0.4541,
+   "recall": 0.7972,
+   "FAR_own_twins": 0.0058
+  }
+ },
+ "Qwen 2.5 7B": {
+  "0": {
+   "AUPRC": 0.3516,
+   "FPR": 0.0758,
+   "recall": 0.806,
+   "FAR_own_twins": 0.0004
+  },
+  "10": {
+   "AUPRC": 0.3642,
+   "FPR": 0.0632,
+   "recall": 0.8008,
+   "FAR_own_twins": 0.0
+  },
+  "50": {
+   "AUPRC": 0.2485,
+   "FPR": 0.1319,
+   "recall": 0.8432,
+   "FAR_own_twins": 0.0004
+  },
+  "200": {
+   "AUPRC": 0.209,
+   "FPR": 0.547,
+   "recall": 0.8583,
+   "FAR_own_twins": 0.0016
+  }
+ },
+ "Qwen 2.5 72B": {
+  "0": {
+   "AUPRC": 0.3454,
+   "FPR": 0.0968,
+   "recall": 0.8335,
+   "FAR_own_twins": 0.0002
+  },
+  "10": {
+   "AUPRC": 0.3224,
+   "FPR": 0.1054,
+   "recall": 0.8309,
+   "FAR_own_twins": 0.0
+  },
+  "50": {
+   "AUPRC": 0.3029,
+   "FPR": 0.3832,
+   "recall": 0.8958,
+   "FAR_own_twins": 0.0
+  },
+  "200": {
+   "AUPRC": 0.1939,
+   "FPR": 0.6569,
+   "recall": 0.9271,
+   "FAR_own_twins": 0.0002
+  }
+ },
+ "GPT-4.1-mini": {
+  "0": {
+   "AUPRC": 0.2529,
+   "FPR": 0.2895,
+   "recall": 0.8545,
+   "FAR_own_twins": 0.0002
+  },
+  "10": {
+   "AUPRC": 0.2414,
+   "FPR": 0.3323,
+   "recall": 0.8439,
+   "FAR_own_twins": 0.0002
+  },
+  "50": {
+   "AUPRC": 0.1998,
+   "FPR": 0.6073,
+   "recall": 0.943,
+   "FAR_own_twins": 0.0002
+  },
+  "200": {
+   "AUPRC": 0.1335,
+   "FPR": 0.6827,
+   "recall": 0.9482,
+   "FAR_own_twins": 0.0
+  }
+ },
+ "GPT-4.1": {
+  "0": {
+   "AUPRC": 0.2436,
+   "FPR": 0.4889,
+   "recall": 0.9242,
+   "FAR_own_twins": 0.0002
+  },
+  "10": {
+   "AUPRC": 0.2433,
+   "FPR": 0.4683,
+   "recall": 0.9173,
+   "FAR_own_twins": 0.0
+  },
+  "50": {
+   "AUPRC": 0.1768,
+   "FPR": 0.6526,
+   "recall": 0.9512,
+   "FAR_own_twins": 0.0
+  },
+  "200": {
+   "AUPRC": 0.1269,
+   "FPR": 0.6865,
+   "recall": 0.9547,
+   "FAR_own_twins": 0.0
+  }
+ },
+ "GPT-5-mini": {
+  "0": {
+   "AUPRC": 0.1832,
+   "FPR": 0.5186,
+   "recall": 0.8596,
+   "FAR_own_twins": 0.0027
+  },
+  "10": {
+   "AUPRC": 0.1739,
+   "FPR": 0.5144,
+   "recall": 0.8487,
+   "FAR_own_twins": 0.0033
+  },
+  "50": {
+   "AUPRC": 0.1659,
+   "FPR": 0.5531,
+   "recall": 0.8541,
+   "FAR_own_twins": 0.0027
+  },
+  "200": {
+   "AUPRC": 0.1179,
+   "FPR": 0.6821,
+   "recall": 0.9516,
+   "FAR_own_twins": 0.0016
+  }
+ },
+ "Foundation-Sec 8B": {
+  "0": {
+   "AUPRC": 0.2729,
+   "FPR": 0.0293,
+   "recall": 0.6483,
+   "FAR_own_twins": 0.0007
+  },
+  "10": {
+   "AUPRC": 0.2589,
+   "FPR": 0.0239,
+   "recall": 0.6645,
+   "FAR_own_twins": 0.0004
+  },
+  "50": {
+   "AUPRC": 0.1978,
+   "FPR": 0.1498,
+   "recall": 0.7368,
+   "FAR_own_twins": 0.0004
+  },
+  "200": {
+   "AUPRC": 0.1296,
+   "FPR": 0.5453,
+   "recall": 0.7423,
+   "FAR_own_twins": 0.0002
+  }
+ }
+}
