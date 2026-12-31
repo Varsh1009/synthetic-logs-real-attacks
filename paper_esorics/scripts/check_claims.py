@@ -60,6 +60,8 @@ def _scar():
 fa = json.load(open(RES / 'feature_attribution' / 'summary.json'))
 tp = json.load(open(RES / 'feature_attribution' / 'token_presence.json'))
 rx = json.load(open(RES / 'review_experiments' / 'summary.json'))
+ad = json.load(open(RES / 'adfa_mini' / 'summary.json'))
+adm = ad['means']
 def fav(det, key, k=None, f=min, gens=GPTS):
     vals = [fa[f'{g}|{det}'][key] if k is None else fa[f'{g}|{det}'][key][str(k)] for g in gens]
     return lambda: 100 * f(vals) if key.startswith(('share', 'FPR')) else f(vals)
@@ -242,6 +244,17 @@ CLAIMS = [
     ('few-shot: AUPRC three examples', 0.28, lambda: rx['fewshot']['three examples']['AUPRC'], 2),
     ('few-shot: recall one example (%)', 85, lambda: 100 * rx['fewshot']['one example']['recall'], 0),
     ('few-shot: recall three examples (%)', 59, lambda: 100 * rx['fewshot']['three examples']['recall'], 0),
+    ('ADFA: twins AUPRC', 0.20, lambda: adm['Twins']['AUPRC'], 2),
+    ('ADFA: real seeds AUPRC', 0.28, lambda: adm['Real seeds']['AUPRC'], 2),
+    ('ADFA: all real AUPRC', 0.30, lambda: adm['All real']['AUPRC'], 2),
+    ('ADFA: twins false alarms (%)', 26, lambda: 100 * adm['Twins']['FPR'], 0),
+    ('ADFA: real seeds false alarms (%)', 17, lambda: 100 * adm['Real seeds']['FPR'], 0),
+    ('ADFA: all real false alarms (%)', 14, lambda: 100 * adm['All real']['FPR'], 0),
+    ('ADFA: twins flag own normal twins (%)', 8, lambda: 100 * adm['Twins']['FAR_own_twins'], 0),
+    ('ADFA: rounds twins lower AUPRC', 6, lambda: ad['twins_vs_seeds']['rounds_twins_lower'], 0),
+    ('ADFA: rounds twins more false alarms', 6, lambda: ad['twins_vs_seeds']['rounds_more_false_alarms'], 0),
+    ('ADFA: attack traces', 746, lambda: ad['n']['attacks'], 0),
+    ('ADFA: normal test traces', 4372, lambda: ad['n']['normal_test'], 0),
 ]
 
 bad = 0
