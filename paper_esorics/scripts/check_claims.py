@@ -84,6 +84,8 @@ def _cvc(det):
         d = (p.loc['real + ' + g] - p.loc['real + ' + RS]).values; h = stats.t.ppf(.975, 5) * d.std(ddof=1) / np.sqrt(6)
         out += [d.mean() - h, d.mean() + h]
     return out
+sma = json.load(open(RES / 'startmark' / 'attack_starts.json'))
+SMA_SETS = ('gpt-4.1-mini_startmark3', 'gpt-4.1_startmark3', 'gpt-5-mini_startmark3')
 CLAIMS = [
     # data and labels (Sec. 4)
     ('attack windows', 68, lambda: la['attack_windows'], 0),
@@ -323,6 +325,10 @@ CLAIMS = [
     ('start-mark: recall highest (%)', 10, lambda: max(_sm(g, 'recall') for g in GPTS) * 100, 0),
     ('start-mark: recall at real threshold lowest (%)', 29, lambda: min(_sm(g, 'recall_real_thr') for g in GPTS) * 100, 0),
     ('start-mark: recall at real threshold highest (%)', 33, lambda: max(_sm(g, 'recall_real_thr') for g in GPTS) * 100, 0),
+    ('start-mark: attack twins starting background programs, lowest (%)', 50, lambda: min(sma[d]['attack twins'] for d in SMA_SETS), 0),
+    ('start-mark: attack twins starting background programs, highest (%)', 51, lambda: max(sma[d]['attack twins'] for d in SMA_SETS), 0),
+    ('real attack windows starting background programs (%)', 3, lambda: sma['real attack windows'], 0),
+    ('real normal windows starting vmtoolsd/repmgr, highest (%)', 0.03, lambda: max(r1a['real_normal_where'][b]['started'] for b in ('vmtoolsd.exe', 'repmgr.exe')), 2),
     ('start-mark: real seeds recall at real threshold (%)', 63, lambda: smk['mean']['Real seeds | real']['recall_real_thr'] * 100, 0),
 ]
 

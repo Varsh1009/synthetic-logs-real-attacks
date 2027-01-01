@@ -1,0 +1,40 @@
+{
+ "real attack windows": 2.941176470588235,
+ "real normal windows": 0.03315649867374005,
+ "gpt-4.1-mini": {
+  "attack twins": 50.75757575757576,
+  "normal twins": 98.22222222222223,
+  "n_attack": 132,
+  "n_normal": 450
+ },
+ "gpt-4.1": {
+  "attack twins": 50.0,
+  "normal twins": 98.0,
+  "n_attack": 132,
+  "n_normal": 450
+ },
+ "gpt-5-mini": {
+  "attack twins": 50.75757575757576,
+  "normal twins": 98.44444444444444,
+  "n_attack": 132,
+  "n_normal": 450
+ },
+ "gpt-4.1-mini_startmark3": {
+  "attack twins": 50.75757575757576,
+  "normal twins": 0.0,
+  "n_attack": 132,
+  "n_normal": 450
+ },
+ "gpt-4.1_startmark3": {
+  "attack twins": 50.0,
+  "normal twins": 0.0,
+  "n_attack": 132,
+  "n_normal": 450
+ },
+ "gpt-5-mini_startmark3": {
+  "attack twins": 50.75757575757576,
+  "normal twins": 0.8888888888888888,
+  "n_attack": 132,
+  "n_normal": 450
+ }
+}

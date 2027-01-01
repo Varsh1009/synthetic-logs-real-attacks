@@ -16,7 +16,7 @@ In this paper, we close this gap with a controlled comparison. Seven LLMs rewrit
 \item RQ5: Can larger or specialized models, additional review, or another generation method improve the training data?
 \end{itemize}
 
-We find that a simple classifier separates twins from real windows almost perfectly (RQ1). The twins name the correct programs, but only 5--9\% of their parent--child links match (RQ2). In all six test rounds, every detector trained on twins does worse than its same-size real baseline, and adding twins to real training data gives little more than adding copies of real logs (RQ3). TF-IDF detectors trained on twins from the three GPT models raise false alarms on 29--52\% of real normal windows, compared with 0.9\% for the same-size real baseline and at most 0.3\% on normal twins from the same generator (RQ4). None of the improved generators closes the gap (RQ5).
+We find that a simple classifier separates twins from real windows almost perfectly (RQ1). The twins name the correct programs, but only 5--9\% of their parent--child links match (RQ2). In all six test rounds, every detector trained on twins does worse than its same-size real baseline, and adding twins to real training data gives little more than adding copies of real logs (RQ3). TF-IDF detectors trained on twins from the three GPT models raise false alarms on 29--52\% of real normal windows, compared with 0.9\% for the same-size real baseline and at most 0.3\% on normal twins from the same generator (RQ4). None of the improved generators closes the gap, not even a prompt that removes the false alarms (RQ5).
 
 In summary, we make the following contributions:
 \begin{itemize}
