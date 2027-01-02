@@ -8,7 +8,7 @@
 Figure~\ref{fig:pipeline} gives an overview of our methodology. It has four stages: (1) we cut real logs into labeled windows, (2) LLMs rewrite selected windows into twins, (3) we train detectors on twins, real windows or both, and (4) we test every detector on real windows of an exploit it has not seen. This section describes the first two stages and the checker that we use to inspect twins. Section~\ref{sec:setup} describes the last two.
 
 \subsection{Log Processing and Labeling}
-We use ATLASv2~\cite{riddle2023atlasv2}, which contains logs from two Windows~7 hosts. Two researchers used these hosts as their main workstations, about eight hours a day, and then carried out ten attacks. We use the Sysmon and Windows Security logs, a 12\,GB archive of XML files. The normal logs have timestamps from July 15 to 19, 2022, and the attack logs from July 19 and 20.
+We use the Sysmon and Windows Security logs of ATLASv2~\cite{riddle2023atlasv2}, recorded on two Windows~7 hosts that two researchers used as their everyday workstations before carrying out ten attacks. The normal logs span July 15 to 19, 2022, and the attack logs July 19 and 20.
 
 We remove duplicates, keep process, file, network and logon events, and trim each attack file to the time of its own attack. We then cut the logs of each host into two-minute windows, a length that usually keeps an attack step together and still fits into a prompt. Process events are kept in full, with time, program, parent, command line and user. File and network events are far more numerous, so we summarize them as counts per program and target. User and host names are replaced by \texttt{<user>} and \texttt{<host>}.
 
